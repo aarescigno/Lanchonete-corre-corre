@@ -507,7 +507,8 @@ function buildJoca(grid){
   }
   c.appendChild(duo); grid.appendChild(c);
   if (game.cursoMsg) grid.appendChild(el('p', 'cursomsg', game.cursoMsg));
-  JOCA_CURSOS.filter(q => !q.item && cursoDaniVis(q, game.ponto)).forEach(q => {
+  const maxN = jocaNivelXp(sv) === jMax;   // v12.12.2: como a Dani, no nível máximo os cursos sem item (só experiência) que ele não fez somem
+  JOCA_CURSOS.filter(q => !q.item && cursoDaniVis(q, game.ponto) && !(maxN && !sv.jocaCursos[q.id])).forEach(q => {
     const feito = !!sv.jocaCursos[q.id], card = el('div', 'item' + (feito ? ' own' : ''));
     card.appendChild(upgradeIcon('joca'));
     card.appendChild(el('b', null, 'Curso de ' + q.nome));

@@ -4,6 +4,13 @@ Registro das ideias e dos retornos de quem jogou, com o texto original, e de ond
 
 ---
 
+## 28/11 — usuário: os cursos do Joca no nível máximo
+> "Esses cursos para o Joca, depois que ele atinge nível máximo, não tem nenhum propósito também. Então seria bom que eles sumissem nessa situação."
+
+**Destino:** v12.12.2, `docs/spec-v12.12.2.md` (entregue em 28/11).
+
+---
+
 ## 27/11 — usuário: a Dani perde uma tarefa na chegada à Avenida
 > "ao iniciar a avenida brasil as atividades que a Dani estiver fazendo devem se manter, uma delas se desativou na passagem" (e, na pergunta: "era outra tarefa, ela estava com cafezinho e doce e uma delas estava desmarcada"; a folha estava paga)
 
