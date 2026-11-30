@@ -4,6 +4,17 @@ Registro das ideias e dos retornos de quem jogou, com o texto original, e de ond
 
 ---
 
+## 30/11 — usuário: melhorias da Bia e da lanchonete nos pontos altos
+> "Tô sentindo falta de ter upgrades para BIA, de ter upgrades de melhorias do ambiente, do salão, sabe? Não do salão, melhorias da lanchonete. Parece que essas coisas ficaram velhas e se perderam agora que eu cheguei na Avenida Brasil, sabe?"
+
+Conferido no código (v12.12.2): as melhorias da Bia (`BIA_IDS`: Tênis novos, Tênis de corrida, Bandeja, Livrinho de Sudoku) são todas da Garagem; as da lanchonete (`UPGRADES`: Cafeteira, Ventilador, Triturador, Jogo de pratos) também, e só a água troca por ponto (Jarra de suco, Águas saborizadas) e a Louça fina entra no Terraço. Na Avenida, de novo, só a água e os sofás da espera.
+
+**Destino:** aberto; precisa de etapa nova, planejada com o Opus (entrevista com o usuário).
+
+---
+
+---
+
 ## 28/11 — usuário: os cursos do Joca no nível máximo
 > "Esses cursos para o Joca, depois que ele atinge nível máximo, não tem nenhum propósito também. Então seria bom que eles sumissem nessa situação."
 
