@@ -10,7 +10,7 @@
    ============================================================ */
 const KITCHEN_SLOTS = 3;
 const BEBIDAS_MAO = { coffee:1, juice:1, suco:1, doce:1, cafeesp:1, drink:1 };   // v9.2 (v9.5: o drink do Anselmo): o doce da geladeirinha conta como bebida nas mãos
-function trayOk(items){
+function trayOk(items, grande){   // v12.13: a Bandeja grande: 4 bebidas, ou 3 itens com prato, ou 3 pilhas de louça
   let d = 0, k = 0, s = 0;
   for (const h of items){
     if (h.kind === 'dish' || h.kind === 'marmita') d++;
@@ -18,28 +18,35 @@ function trayOk(items){
     else if (h.kind === 'dirty') s++;
     else return false;                 // comanda não vai na bandeja
   }
-  if (s) return d === 0 && k === 0 && s <= 2;
+  if (s) return d === 0 && k === 0 && s <= (grande ? 3 : 2);
+  if (grande) return (d === 0 && k <= 4) || d + k <= 3;
   return (k === 0 && d <= 2) || (d === 0 && k <= 3) || (d <= 1 && k <= 1);
 }
-/* divide os itens em [bandeja ou 1ª mão, outra mão]; null se não couberem */
-function handLayout(items, tray, maxTickets){
+/* divide os itens em [bandeja ou 1ª mão, outra mão]; null se não couberem. `tray`: false, true (a bandeja) ou 'grande' (v12.13, a Bandeja grande).
+   v12.13, a Pochete (`pochete`): as comandas vão nela e não ocupam mão: devolve [bandeja ou 1ª mão, outra mão, comandas] e o resto segue a regra de quando não há comanda */
+function handLayout(items, tray, maxTickets, pochete){
   if (maxTickets == null) maxTickets = KITCHEN_SLOTS;
+  const grande = tray === 'grande';
   const tickets = items.filter(h => h.kind === 'ticket'), rest = items.filter(h => h.kind !== 'ticket');
   if (tickets.length > maxTickets) return null;
-  if (tickets.length){
+  if (tickets.length && !pochete){
     // a mão sem bandeja fica com as comandas; o resto vai na bandeja (ou na outra mão, 1 item)
-    if (tray ? !trayOk(rest) : rest.length > 1) return null;
+    if (tray ? !trayOk(rest, grande) : rest.length > 1) return null;
     return [rest, tickets];
   }
-  if (!tray) return rest.length <= 2 ? [rest.slice(0,1), rest.slice(1,2)] : null;
-  if (trayOk(rest)) return [rest, []];
-  // tenta deixar na mão livre primeiro a louça suja, depois qualquer item
-  const order = rest.map((h,i) => i).sort((a,b) => (rest[b].kind === 'dirty') - (rest[a].kind === 'dirty'));
-  for (const i of order){
-    const others = rest.filter((h,j) => j !== i);
-    if (trayOk(others)) return [others, [rest[i]]];
+  let maos;
+  if (!tray) maos = rest.length <= 2 ? [rest.slice(0,1), rest.slice(1,2)] : null;
+  else if (trayOk(rest, grande)) maos = [rest, []];
+  else {
+    // tenta deixar na mão livre primeiro a louça suja, depois qualquer item
+    const order = rest.map((h,i) => i).sort((a,b) => (rest[b].kind === 'dirty') - (rest[a].kind === 'dirty'));
+    for (const i of order){
+      const others = rest.filter((h,j) => j !== i);
+      if (trayOk(others, grande)){ maos = [others, [rest[i]]]; break; }
+    }
   }
-  return null;
+  if (!maos) return null;
+  return pochete ? maos.concat([tickets]) : maos;
 }
 
 /* a marmita (v8.6) na mão de quem leva: o mesmo objeto, sem o lugar na janela de prontos */
@@ -66,9 +73,10 @@ class Waitress {
     return true;
   }
   reacaoAnda(dt){ if (!this.reacao) return; this.reacao.t += dt; if (this.reacao.t >= BIA_REACAO.dur - 1e-9) this.reacao = null; }
-  get speed(){ const u = this.g.up; return BIA_SPEED.base * (u.corrida ? BIA_SPEED.corrida : u.tenis ? BIA_SPEED.tenis : 1); }
-  get tray(){ return !!this.g.up.bandeja; }
-  layout(items){ return handLayout(items || this.hands, this.tray, this.g.kitchen.slots); }
+  get speed(){ const u = this.g.up; return BIA_SPEED.base * (u.amortece ? BIA_SPEED.amortece : u.corrida ? BIA_SPEED.corrida : u.tenis ? BIA_SPEED.tenis : 1); }
+  get tray(){ const u = this.g.up; return u.bandejaG ? 'grande' : !!u.bandeja; }   // v12.13: 'grande' com a Bandeja grande (truthy)
+  get pilha(){ return WASH.perPile * (this.g.up.luvas ? LUVAS.lava : 1); }   // v12.13: o tempo de cada pilha na pia (as Luvas só valem para a Bia)
+  layout(items){ return handLayout(items || this.hands, this.tray, this.g.kitchen.slots, !!this.g.up.pochete); }
   canTake(kind){ return !!this.layout(this.hands.concat([{ kind }])); }
   /* quantos itens comuns (comanda, louça) ainda cabem */
   free(){ let n = 0; const extra = []; while (n < 3){ extra.push({ kind:'dirty' }); if (!this.layout(this.hands.concat(extra))) break; n++; } return n; }
@@ -144,7 +152,7 @@ class Waitress {
       const carry = this.hands.some(h => h.kind === 'dirty');
       a.busy = !carry && g.ajud.some(h => h.washing);
       a.wash = carry || a.busy ? 0 : g.kitchen.sinkN;
-      return WASH.base + WASH.perPile * a.wash;
+      return WASH.base + this.pilha * a.wash;
     }
     if (a.type === 'trash'){
       const drinks = this.hands.filter(h => BEBIDAS_MAO[h.kind]).length;
@@ -181,8 +189,8 @@ class Waitress {
       const d = this.doing;
       if (d && d.type === 'sink' && d.wash > 0){
         if (d.done === undefined) d.done = 0;
-        const el = WASH.base + WASH.perPile * d.wash - this.timer;
-        while (d.done < d.wash && el >= WASH.base + WASH.perPile * (d.done + 1) - 1e-6){
+        const el = WASH.base + this.pilha * d.wash - this.timer;
+        while (d.done < d.wash && el >= WASH.base + this.pilha * (d.done + 1) - 1e-6){
           if (!this.g.washPiles(1)){ this.timer = 0; break; }
           d.done++;
           this.g.addText(this.x, this.y - 100, '+1 prato', PAL.faixa, 13); Sfx.wash();
@@ -446,6 +454,7 @@ class Waitress {
       grp.setState('ordered');
       g.drinkPedir(grp);   // v9.5: os drinks vão para a fila do Anselmo
       grp.gain(1);
+      if (g.up.gala && g.mode === 'carreira' && grp.vip && !t.cami){ grp.gain(GALA.coracao); grp.gala = true; }   // v12.13: o Uniforme de gala: a mesa VIP dela sai mais feliz (a gorjeta vem na conta)
       g.score('take', cx, cy - 40, 0, grp);
       Sfx.blip();
     } else if (v === 'bill'){

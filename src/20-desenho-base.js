@@ -1158,7 +1158,7 @@ function drawBia(ctx,b,x,y,o){
   rr(ctx,1-sw,-14,6,13,2.5); fs(ctx,skin,2);
   ell(ctx,-4+sw,-0.5,6,3); fs(ctx,'#fff',2);
   ell(ctx,4-sw,-0.5,6,3); fs(ctx,'#fff',2);
-  ctx.fillStyle = PAL.formica; ctx.fillRect(-8+sw,-2.5,5,1.8); ctx.fillRect(2-sw,-2.5,5,1.8);
+  ctx.fillStyle = o.amortece ? '#3FB8A8' : PAL.formica; ctx.fillRect(-8+sw,-2.5,5,1.8); ctx.fillRect(2-sw,-2.5,5,1.8);   // v12.13: o Tênis de amortecimento: a faixa verde-água
   // saia (e, da camisa em diante, a camisa por cima do tronco)
   ctx.beginPath(); ctx.moveTo(-10,-32+bob); ctx.lineTo(10,-32+bob); ctx.lineTo(15,-14); ctx.lineTo(-15,-14); ctx.closePath(); fs(ctx,saia,2.5);
   if (rp >= 3){ ctx.beginPath(); ctx.moveTo(-10,-32+bob); ctx.lineTo(10,-32+bob); ctx.lineTo(11.5,-19); ctx.lineTo(-11.5,-19); ctx.closePath(); fs(ctx,blusa,2.2); }
@@ -1203,8 +1203,9 @@ function drawBia(ctx,b,x,y,o){
     }
   };
   braco(-10,aE); braco(10,aD);
-  circ(ctx,aE[0],aE[1]+2,3.8); fs(ctx,skin,1.8);
-  circ(ctx,aD[0],aD[1]+(o.maos ? 0 : (o.wave?-2:2)),3.8); fs(ctx,skin,1.8);
+  const mao = o.luvas ? '#F2C84B' : skin, rm = o.luvas ? 4.4 : 3.8;   // v12.13: as Luvas de borracha, amarelas, enquanto ela lava
+  circ(ctx,aE[0],aE[1]+2,rm); fs(ctx,mao,1.8);
+  circ(ctx,aD[0],aD[1]+(o.maos ? 0 : (o.wave?-2:2)),rm); fs(ctx,mao,1.8);
   if (R === 'punho'){   // v11.8: o punho fechado: a mão maior e os dedos marcados
     circ(ctx,aD[0],aD[1]-1,4.6); fs(ctx,skin,1.8);
     ctx.strokeStyle = PAL.tinta; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(aD[0]-2.6,aD[1]-0.4); ctx.lineTo(aD[0]+2.6,aD[1]-0.4); ctx.moveTo(aD[0]-2.6,aD[1]+1.6); ctx.lineTo(aD[0]+2.6,aD[1]+1.6); ctx.stroke();
@@ -1224,6 +1225,11 @@ function drawBia(ctx,b,x,y,o){
     ctx.strokeStyle = '#8E2446'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(0,0,1.4,0.4,Math.PI*1.6); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(1.6,2.2); ctx.lineTo(4,3.6); ctx.lineTo(2.2,0.8); ctx.closePath(); fs(ctx,C.folha,1.1); ctx.restore();
   }
+  if (o.gala && rp === 4){   // v12.13: o Uniforme de gala: a gravata-borboleta vinho no colarinho, por cima do colete
+    ctx.beginPath(); ctx.moveTo(0,-31.2+bob); ctx.lineTo(-5.4,-34+bob); ctx.lineTo(-5.4,-28.4+bob); ctx.closePath(); fs(ctx,'#7A2E3B',1.5);
+    ctx.beginPath(); ctx.moveTo(0,-31.2+bob); ctx.lineTo(5.4,-34+bob); ctx.lineTo(5.4,-28.4+bob); ctx.closePath(); fs(ctx,'#7A2E3B',1.5);
+    rr(ctx,-1.7,-33+bob,3.4,3.6,1.2); fs(ctx,'#9A3C4C',1.3);
+  }
   // avental: 1 e 2 inteiro (peitilho), 3 e 4 de cintura
   if (rp <= 2){
     ctx.beginPath(); ctx.moveTo(-8,-30+bob); ctx.lineTo(8,-30+bob); ctx.lineTo(11,-12); ctx.lineTo(-11,-12); ctx.closePath(); fs(ctx,rp === 1 ? C.florido : PAL.alerta,2.4);
@@ -1240,6 +1246,11 @@ function drawBia(ctx,b,x,y,o){
     ctx.strokeStyle = PAL.tinta; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-11,-20); ctx.lineTo(-14,-24); ctx.moveTo(11,-20); ctx.lineTo(14,-24); ctx.stroke();
     rr(ctx,-4.5,-16,9,5.2,1.5); fs(ctx,rp === 3 ? '#F58A4E' : '#2B3340',1.5);
     if (rp === 4){ ctx.strokeStyle = PAL.creme; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-14,-10.4); ctx.lineTo(14,-10.4); ctx.moveTo(-9.8,-19.8); ctx.lineTo(9.8,-19.8); ctx.stroke(); }   // o debrum claro do avental escuro
+  }
+  if (o.pochete){   // v12.13: a pochete vinho na cintura, de lado, por cima do avental (em todas as roupas)
+    ctx.strokeStyle = '#4E1B26'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-12,-17.5); ctx.lineTo(11,-17.5); ctx.stroke();
+    rr(ctx,6,-19.5,10,8.5,3); fs(ctx,'#7A2E3B',1.7); ctx.strokeStyle = '#4E1B26'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(7.6,-16.4); ctx.lineTo(14.4,-16.4); ctx.stroke();
+    rr(ctx,11,-15.2,2.6,1.8,0.6); fs(ctx,PAL.mostarda,0.8);
   }
   // cabeça e cabelo (1 solto com o puff; 2 rabo; 3 rabo alto; 4 coque)
   const hy = -46 + bob + (R === 'cabeca' ? 4 * env : R === 'respira' ? -2.5 * env : R === 'cintura' ? -2 * env : R === 'suspiro' ? 1.2 * env : 0), ph2 = moving ? Math.sin(ph) * 2.2 : (RM ? 0 : Math.sin((o.t||0)*2.2) * 0.8);
