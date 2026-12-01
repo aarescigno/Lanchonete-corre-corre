@@ -20,6 +20,8 @@ Origem: retorno do Renan Martorelli (beta-tester) e conversa com o Arthur (15/10
 | 19c | O couvert cinza e a cabecinha nos cursos | v12.11.2 | feita em 27/11 (`docs/spec-v12.11.2.md`; `smoke127`; `cursoCabeca`) |
 | 20a | As dancinhas escondidas (os 5 toques na equipe) | v12.12 | feita em 28/11 (`docs/spec-v12.12.md`; `smoke128`; `g.eggs`, `danca`, `eggAt`) |
 | 20b | Os outros segredos e a dança da equipe | v12.12.1 | feita em 28/11 (`docs/spec-v12.12.1.md`; `smoke129`; `g.dancou`, `g.festa`) |
+| 21a | As melhorias novas da Bia | v12.13 | planejada em 01/12 (`docs/spec-v12.13.md`, aprovada) |
+| 21b | As melhorias novas da lanchonete | v12.13.1 | planejada em 01/12 (`docs/spec-v12.13.1.md`, aprovada); depois da 21a |
 
 ---
 
@@ -81,6 +83,13 @@ Origem: retorno do Renan Martorelli (beta-tester) e conversa com o Arthur (15/10
 > - **O Terraço mede pela equipe toda** (Joca, Cami, Anselmo e a confeitaria): é ela que passa ~90% das metas.
 > - **Regra da 3f em todas as sessões:** cartão novo da lojinha só com nome, preço e "?"; toda novidade ganha ficha no `MANUAL` (sem números), revelada quando aparece na história.
 > Ordem: 4a-1 (o ponto e a refeição completa, v10) → 4a-2 (o VIP exigente e a reputação, v10.1) → 4a-3 (a cozinha: alta gastronomia, a Lia e a alta confeitaria, v10.2) → 4a-4 (o salão e o bar: Cami, Joca e Anselmo, v10.3) → 4a-5 (música, flores e rebalanceamento, v10.4). Cada uma é uma versão, com PR e merge. As "Checagens de fim de sessão" da etapa 3 valem para todas.
+
+## Etapa 21 — As melhorias novas da Bia e da lanchonete nos pontos altos (21a, v12.13; 21b, v12.13.1)
+Retorno de 30/11 (`docs/PROPOSTAS.md`): as melhorias da Bia e da lanchonete paravam na Garagem. Planejada em 01/12 (Opus), com entrevista, em 2 sessões, na ordem:
+- **21a** (`docs/spec-v12.13.md`): Luvas de borracha (área industrial), Bandeja grande (Avenida, troca da Bandeja) e Uniforme de gala (Terraço), desenhados na Bia.
+  **Modelo:** Sonnet, esforço médio (três itens com regras e valores dados; desenho pequeno)
+- **21b** (`docs/spec-v12.13.1.md`): Cardápio na mesa e Compactador (área industrial, troca do Triturador), Campainha no passe e Ar-condicionado (Avenida, troca do Ventilador), desenhados no salão e na cozinha.
+  **Modelo:** Sonnet, esforço médio (quatro itens com regras e valores dados; desenho com coordenadas dadas)
 
 ## Etapa 19 — O salão, a espera e a lojinha: retornos de 27/11 (19a, v12.11; 19b, v12.11.1; 19c, v12.11.2)
 Planejada em 27/11 (Opus) e dividida em 3 sessões, na ordem:

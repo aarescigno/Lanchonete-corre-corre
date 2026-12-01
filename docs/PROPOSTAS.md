@@ -9,7 +9,7 @@ Registro das ideias e dos retornos de quem jogou, com o texto original, e de ond
 
 Conferido no código (v12.12.2): as melhorias da Bia (`BIA_IDS`: Tênis novos, Tênis de corrida, Bandeja, Livrinho de Sudoku) são todas da Garagem; as da lanchonete (`UPGRADES`: Cafeteira, Ventilador, Triturador, Jogo de pratos) também, e só a água troca por ponto (Jarra de suco, Águas saborizadas) e a Louça fina entra no Terraço. Na Avenida, de novo, só a água e os sofás da espera.
 
-**Destino:** aberto; precisa de etapa nova, planejada com o Opus (entrevista com o usuário).
+**Destino:** Etapa 21 do `docs/PLANO.md`, planejada em 01/12 com entrevista (escolhas: "criar novos e evoluir existentes, Bia e lanchonete podem ir em etapas diferentes"): 21a, `docs/spec-v12.13.md` (Luvas de borracha, Bandeja grande, Uniforme de gala); 21b, `docs/spec-v12.13.1.md` (Cardápio na mesa, Compactador, Campainha no passe, Ar-condicionado).
 
 ---
 
