@@ -104,11 +104,11 @@ function render(g, ctx){
   const b = g.bia;
   items.push({ y:b.y, f:() => {
     const eb = g.eggP('bia'), py = eb && !RM ? -8 * Math.sin(Math.PI * eb) : 0;   // v12.12: a dancinha dos 5 toques (o que ela leva sobe junto no pulinho)
-    drawBia(ctx,b,b.x,b.y,{ moving:b.moving, ph:b.walkPh, flip:b.dir, t:tm, lava:b.washing && !RM, roupa:roupaBia(g), reacao:b.reacao ? { id:b.reacao.id, p:b.reacao.t / BIA_REACAO.dur } : null, egg:eb });
+    drawBia(ctx,b,b.x,b.y,{ moving:b.moving, ph:b.walkPh, flip:b.dir, t:tm, lava:b.washing && !RM, roupa:roupaBia(g), luvas:!!(g.up.luvas && b.washing), amortece:!!g.up.amortece, pochete:!!g.up.pochete, gala:!!g.up.gala, reacao:b.reacao ? { id:b.reacao.id, p:b.reacao.t / BIA_REACAO.dur } : null, egg:eb });
     const lay = b.layout() || [b.hands.slice(0,1), b.hands.slice(1,2)];
-    lay.forEach((its,i) => {
+    lay.slice(0,2).forEach((its,i) => {   // v12.13: a 3ª lista (as comandas da Pochete) não vai nas mãos
       const hx = b.x + (i ? 20 : -20);
-      if (i === 0 && b.tray && its.length){ ell(ctx,hx,b.y-20+py,its.length > 1 ? 20 : 14,5); fs(ctx,PAL.inox,2); }
+      if (i === 0 && b.tray && its.length){ ell(ctx,hx,b.y-20+py,(its.length > 1 ? 20 : 14) * (b.tray === 'grande' ? 1.3 : 1),5); fs(ctx,PAL.inox,2); }   // v12.13: a Bandeja grande, 30% mais larga
       if (its.length === 1) drawHandItem(ctx,its[0],hx,b.y - 28 + py,0.75);
       else its.forEach((h,k) => drawHandItem(ctx,h,hx + (k-(its.length-1)/2)*13,b.y - 27 - (k%2)*3 + py,0.6,true));
     });

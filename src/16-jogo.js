@@ -686,7 +686,7 @@ class Game {
   collectBill(g, t, semCorrente){
     // v8.3.8: os corações viram gorjeta (no máximo +10%; com 1 ou 2, desconto), mais a da executiva e a do VIP;
     // v8.5.2: o suco e o cafezinho da mesa entram aqui também, pelo preço (bebConta)
-    let amount = Math.round(g.bill * (1 + (GORJETA[g.hearts] + g.T.tip + (g.vip ? (g.exigente ? EXIGENTE.tip + (g.hearts === 5 ? EXIGENTE.generosa : 0) : VIP.tip) : 0) + (g.cafePede && g.coffee ? g.T.cafeTip : 0)) * (g.emprata ? EMPRATA.gorjeta : 1))) + g.bebConta;   // v12.10.1: o empratamento: gorjeta x EMPRATA.gorjeta
+    let amount = Math.round(g.bill * (1 + (GORJETA[g.hearts] + g.T.tip + (g.vip ? (g.exigente ? EXIGENTE.tip + (g.hearts === 5 ? EXIGENTE.generosa : 0) : VIP.tip) : 0) + (g.cafePede && g.coffee ? g.T.cafeTip : 0) + (g.gala ? GALA.gorjeta : 0)) * (g.emprata ? EMPRATA.gorjeta : 1))) + g.bebConta;   // v12.13: o Uniforme de gala soma GALA.gorjeta às outras parcelas   // v12.10.1: o empratamento: gorjeta x EMPRATA.gorjeta
     // v10.5.1: no Terraço, com música ao vivo, a mesa às vezes fica para mais uma rodada (a conta sobe e os ingredientes também)
     const mu = musicaOk(this.ponto) ? musicaDe(this.save.equipe) : null;
     let rodada = false;
@@ -1893,11 +1893,13 @@ class Game {
     if (!u || !this.cartaoAberto(upgradeCartao(id))) return false;
     if (id === 'maquina' && (!this.ponto.bebida || this.ponto.bebida === 'coquetel')) return false;   // v10.3: no Terraço o carrinho vem do curso do Anselmo
     if (u.nivel && this.ponto.nivel < u.nivel) return false;   // v10.1: a Louça fina é do Terraço   // v10: o Terraço Suíça não serve bebida na espera (até a 4a-4)
-    const cost = upgradeDe(u, this.ponto).cost;
+    if (upSai(u, this.ponto.nivel)) return false;   // v12.13: o degrau acima dele já é vendido neste ponto
+    const cost = u.de ? upPreco(u, this.up) : upgradeDe(u, this.ponto).cost;   // v12.13: a escada cobra só a troca
     if ((!u.multi && this.up[id]) || (u.req && !this.up[u.req]) || this.save.bank < cost) return false;
     this.save.bank -= cost;
     if (u.multi) this.up[id] = pratosDe(this.up) + 1;   // Jogo de pratos (v8.3.6): acumula
     else this.up[id] = true;
+    (u.de || []).forEach(d => { this.up[d] = true; });   // v12.13: o degrau novo traz os de baixo ligados
     caixaGasto(this.save, 'mel', cost);
     writeSave(this.save);
     Sfx.coin();
@@ -2606,7 +2608,7 @@ class Game {
     const u = UPGRADES.find(x => x.id === id);
     if (!DEV.on || !u || (id === 'maquina' && (!this.ponto.bebida || this.ponto.bebida === 'coquetel'))) return false;
     if (this.up[id]){ delete this.up[id]; UPGRADES.forEach(v => { if (v.req === id) delete this.up[v.id]; }); }
-    else { this.up[id] = u.multi ? 1 : true; if (u.req) this.up[u.req] = true; }
+    else { this.up[id] = u.multi ? 1 : true; if (u.req) this.up[u.req] = true; (u.de || []).forEach(d => { this.up[d] = true; }); }
     writeSave(this.save);
     return true;
   }

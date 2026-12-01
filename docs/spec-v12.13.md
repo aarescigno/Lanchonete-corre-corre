@@ -1,6 +1,6 @@
 # v12.13 — As melhorias novas da Bia (etapa 21a)
 
-**Situação:** aprovada (01/12)
+**Situação:** entregue em 01/12
 **Origem:** retorno do usuário em 30/11 (`docs/PROPOSTAS.md`, "melhorias da Bia e da lanchonete nos pontos altos"); entrevista de 01/12.
 
 ## Objetivo
@@ -118,14 +118,14 @@ A Bia volta a ganhar coisas depois da Garagem. Na área industrial ela ganha as 
 - `tests/bot.js`: o bot compra as cinco (as Luvas na área industrial, a grande, o amortecimento e a pochete na Avenida, o uniforme no Terraço) como as outras melhorias da Bia.
 
 ## Tarefas
-- [ ] T1 Smoke novo `smoke131` com os critérios de aceite (falhando) e no `run_all.sh`.
-- [ ] T2 Constantes, `UPGRADES`, `BIA_IDS`, fichas do Manual e ícones do Manual.
-- [ ] T3 A escada de degraus (`upPreco`, `buy`, sair da lojinha), as Luvas (tempo da pia da Bia), a Bandeja grande (`trayOk`) e o Tênis de amortecimento.
-- [ ] T3b A Pochete (`handLayout` com a 3ª lista, os usos do layout, o HUD).
-- [ ] T4 O Uniforme de gala (coração na anotação, gorjeta na conta).
-- [ ] T5 Desenho: ícones, bandeja larga, luvas amarelas, gravata-borboleta, pochete, tênis e o HUD; captura `shot_v12_13.js` conferida e apagada.
-- [ ] T6 Bot e balanceamento (CA16).
-- [ ] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `smoke86`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
+- [x] T1 Smoke novo `smoke131` com os critérios de aceite (falhando) e no `run_all.sh`.
+- [x] T2 Constantes, `UPGRADES`, `BIA_IDS`, fichas do Manual e ícones do Manual.
+- [x] T3 A escada de degraus (`upPreco`, `buy`, sair da lojinha), as Luvas (tempo da pia da Bia), a Bandeja grande (`trayOk`) e o Tênis de amortecimento.
+- [x] T3b A Pochete (`handLayout` com a 3ª lista, os usos do layout, o HUD).
+- [x] T4 O Uniforme de gala (coração na anotação, gorjeta na conta).
+- [x] T5 Desenho: ícones, bandeja larga, luvas amarelas, gravata-borboleta, pochete, tênis e o HUD; captura `shot_v12_13.js` conferida e apagada.
+- [x] T6 Bot e balanceamento (CA16).
+- [x] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `smoke86`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
 
 ## Avisos para a execução
 - A Louça fina já usa o campo `nivel` em `UPGRADES` e o filtro em `upgradeCartoes`. As Luvas, a Pochete e o Uniforme só precisam dele. A escada (`de`, `upPreco`) é a novidade, e a 21b e a 21c vão reaproveitá-la: deixe-a genérica.
@@ -142,6 +142,17 @@ A Bia volta a ganhar coisas depois da Garagem. Na área industrial ela ganha as 
 Nenhuma.
 
 ## Desvios
-(no fechamento)
+- **CA6 pelo `trayOk`:** os limites da bandeja (3 pratos, 4 bebidas, 3 pilhas; a recusa de 4 pratos, 5 bebidas e louça junto de prato) são conferidos no `trayOk`, não no `handLayout`: o `handLayout` ainda aceita 1 item a mais na mão livre (como já era com a Bandeja comum: 3 pratos = 2 na bandeja e 1 na mão). O smoke também confere que os 3 pratos vão todos na bandeja grande.
+- **`tray` aceita `'grande'`:** a assinatura de `handLayout` ficou `(items, tray, maxTickets, pochete)` como na spec, mas o parâmetro `tray` vale `false`, `true` ou `'grande'` (a Bandeja grande); `Waitress.tray` devolve `'grande'` com `up.bandejaG` (truthy, o HUD, o desenho e o bot seguem como antes).
+- **`buy` recusa o que a lojinha não vende:** `buy(id)` devolve `false` para um item que já saiu da lojinha pela escada (`upSai`), como a Bandeja comum na Avenida. O `carreira.js` só compra o que o ponto vende.
+- **Desligar no modo dev não cascateia pela escada:** ligar a `bandejaG` liga a `bandeja` e ligar o `amortece` liga o `corrida` e o `tenis`; desligar um degrau de baixo não desliga o de cima (só o `req` antigo, `tenis` → `corrida`, segue).
+- **Comandas na Pochete fora do desenho das mãos:** a 3ª lista do `handLayout` aparece só no quadrinho "POCHETE" do HUD; na Bia, as mãos desenham só as duas primeiras listas.
+- **Manual:** são 5 fichas novas (a spec dizia "3 fichas" na lista de partes); o `smoke53` agora espera 90 fichas e o `smoke5`, 15 melhorias.
+- **HUD:** com a grande, o título ("BANDEJA GRANDE · MÃO") fica em 9 px e as pétalas da Rosa recuam 7 px para não encostar nele.
+- **Balanceamento (CA16, `EQUIPE=auto`, 20 rodadas, dias 8 a 10; "passou" = metas cumpridas):** Avenida, sem as cinco (`BIA_NOVAS=0`) 46/60 (77%), com elas 56/60 (93%); Terraço, sem 0/60, com 4/60 (7%). Os dois ficam abaixo de 97%: nenhum ajuste (`GALA.gorjeta`, `BIA_SPEED.amortece` e as bebidas da grande ficaram como na spec).
+
+## Testes medidos
+- `smoke131`: 35 checagens (CA1 a CA15), todas verdes; `smoke5`, `smoke15`, `smoke53` e `smoke86` ajustados à nova contagem e à `VERSAO` v12.13.
+- Captura `shot_v12_13.js` (CA17) conferida em recortes ampliados e apagada: a bandeja larga com 3 pratos, a pochete e os tênis verde-água na Avenida; o HUD com "BANDEJA GRANDE · MÃO" e o quadrinho "POCHETE"; as luvas amarelas na pia (área industrial); a gravata-borboleta no Terraço; os 5 ícones na seção Bia (modo dev).
 
 **Modelo:** Sonnet, esforço alto (cinco itens com regras e valores dados, mas a Pochete mexe na regra das mãos, que muitas partes usam)

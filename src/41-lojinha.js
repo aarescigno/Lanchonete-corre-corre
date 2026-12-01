@@ -119,6 +119,27 @@ function upgradeIcon(id){
     } else if (id === 'bandeja'){
       ell(c,0,6,17,5); fs(c,PAL.inox,2);
       drawIcon(c,'juice',-8,-4,0.55); drawIcon(c,'juice',0,-5,0.55); drawIcon(c,'coffee',9,-1,0.5);
+    } else if (id === 'luvas'){   // v12.13: o par de luvas de borracha amarelas, com o punho
+      [[-9,-1],[9,1]].forEach(([x,r]) => { c.save(); c.translate(x,2); c.rotate(r * 0.1); rr(c,-5.5,6,11,8,2); fs(c,'#E9B72E',1.8); rr(c,-7,-6,14,14,5); fs(c,'#F2C84B',2);
+        [[-6,-4],[-2,-6],[2,-6],[6,-4]].forEach(f => { rr(c,f[0]-1.8,f[1]-9,3.6,9,1.8); fs(c,'#F2C84B',1.5); });
+        c.restore(); });
+      c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(-13,-4,2,5); c.fillRect(5,-3,2,5);
+    } else if (id === 'bandejaG'){   // v12.13: a bandeja de inox, maior, com 3 pratinhos
+      ell(c,0,7,22,6); fs(c,PAL.inox,2);
+      [-12,0,12].forEach((x,i) => { ell(c,x,1 - (i === 1 ? 1 : 0),8.5,3); fs(c,'#fff',1.6); ell(c,x,0 - (i === 1 ? 1 : 0),4.6,1.6); fs(c,'#f2f0e8',1); });
+    } else if (id === 'amortece'){   // v12.13: o tênis branco com a faixa verde-água e o solado de gel
+      c.beginPath(); c.moveTo(-14,4); c.lineTo(-14,-9); c.lineTo(-6,-11); c.lineTo(0,-3); c.lineTo(12,1); c.quadraticCurveTo(16,3,14,7); c.lineTo(-14,7); c.closePath(); fs(c,'#fff',2);
+      c.fillStyle = '#3FB8A8'; c.beginPath(); c.moveTo(-14,-1); c.lineTo(-2,-1); c.lineTo(2,3); c.lineTo(-14,3); c.closePath(); c.fill();
+      rr(c,-15,6,30,5,2.5); fs(c,'#BFE9E2',1.8); c.strokeStyle = '#3FB8A8'; c.lineWidth = 1; [-8,-2,4,10].forEach(x => { c.beginPath(); c.moveTo(x,7); c.lineTo(x,10); c.stroke(); });
+      c.strokeStyle = PAL.tinta; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-3,-6); c.lineTo(0,-8); c.moveTo(0,-3.5); c.lineTo(3,-5.5); c.stroke();
+    } else if (id === 'pochete'){   // v12.13: a pochete vinho: a bolsinha, o zíper e a cinta
+      c.strokeStyle = '#4E1B26'; c.lineWidth = 3; c.beginPath(); c.moveTo(-19,-9); c.lineTo(-11,-8); c.moveTo(11,-8); c.lineTo(19,-9); c.stroke();
+      rr(c,-12,-9,24,17,6); fs(c,'#7A2E3B',2); c.strokeStyle = '#4E1B26'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-9,-3); c.lineTo(9,-3); c.stroke();
+      rr(c,5,-5,5,3.4,1.2); fs(c,PAL.mostarda,1.2); rr(c,-8,0,16,6,3); fs(c,'#8E3A49',1.4);
+    } else if (id === 'gala'){   // v12.13: a gravata-borboleta vinho
+      c.beginPath(); c.moveTo(0,0); c.lineTo(-15,-9); c.lineTo(-15,9); c.closePath(); fs(c,'#7A2E3B',2);
+      c.beginPath(); c.moveTo(0,0); c.lineTo(15,-9); c.lineTo(15,9); c.closePath(); fs(c,'#7A2E3B',2);
+      rr(c,-4,-5,8,10,2.5); fs(c,'#9A3C4C',1.8); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-12,-3); c.lineTo(-5,-1); c.moveTo(12,-3); c.lineTo(5,-1); c.stroke();
     } else if (id === 'triturador'){
       rr(c,-11,-14,22,16,3); fs(c,'#8E99A6',2); rr(c,-13,-17,26,5,2); fs(c,PAL.cromo,1.6);
       rr(c,-10,2,20,12,3); fs(c,PAL.inox,1.8);
@@ -1392,11 +1413,11 @@ function buildGurugol(grid){
 function buildMelhorias(grid){ upgradeCartoes(grid, false); if (game.ponto.nivel >= 2) buildAssento(grid); buildEntrete(grid); }   // v12.8.2: a TV, o som, as TVs, o couvert e a música ao vivo aparecem nas Melhorias e no Luxo (desde a v10.7 só no Luxo); o assento da espera fica   // v9.1: as TVs são só da área industrial; na Avenida, os sofás
 function upgradeCartoes(grid, bia){
   // os Tênis de corrida (v7.3) só aparecem depois dos Tênis novos, no lugar deles (a grade continua com 6); no modo dev, todas
-  UPGRADES.filter(u => (BIA_IDS.indexOf(u.id) >= 0) === bia).filter(u => u.id !== 'maquina' || (game.ponto.bebida && game.ponto.bebida !== 'coquetel')).filter(u => !u.nivel || devLivre() || game.ponto.nivel >= u.nivel).filter(u => devLivre() || (u.req ? game.up[u.req] : !(game.up[u.id] && UPGRADES.some(v => v.req === u.id)))).forEach(u => {
+  UPGRADES.filter(u => (BIA_IDS.indexOf(u.id) >= 0) === bia).filter(u => u.id !== 'maquina' || (game.ponto.bebida && game.ponto.bebida !== 'coquetel')).filter(u => !u.nivel || devLivre() || game.ponto.nivel >= u.nivel).filter(u => devLivre() || !upSai(u, game.ponto.nivel)).filter(u => devLivre() || (u.req ? game.up[u.req] : !(game.up[u.id] && UPGRADES.some(v => v.req === u.id)))).forEach(u => {
     game.manualVer('l-' + u.id);   // v9.6.7: a ficha do Manual abre com o cartão
     const own = !!game.up[u.id], tem = u.multi ? pratosDe(game.up) : 0, fecha = !u.multi && own;   // o Jogo de pratos (v8.3.6) segue à venda
-    const card = el('div', 'item' + (own && !u.multi ? ' own' : '')), pv = upgradeDe(u, game.ponto);   // v9: a Água da torneira vira a Jarra de suco
-    card.appendChild(upgradeIcon(pv !== u ? (game.ponto.nivel >= 3 ? 'aguas' : 'jarra') : u.id));
+    const card = el('div', 'item' + (own && !u.multi ? ' own' : '')); const pv0 = upgradeDe(u, game.ponto), pv = u.de ? Object.assign({}, pv0, { cost:upPreco(u, game.up) }) : pv0;   // v9: a Água da torneira vira a Jarra de suco; v12.13: a escada cobra só a troca
+    card.appendChild(upgradeIcon(pv0 !== u ? (game.ponto.nivel >= 3 ? 'aguas' : 'jarra') : u.id));
     card.appendChild(el('b', null, pv.name));
     if (tem) card.appendChild(el('span', null, 'Você tem ' + tem));
     card.setAttribute('data-ficha', 'l-' + u.id);

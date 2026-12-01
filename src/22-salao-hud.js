@@ -552,14 +552,17 @@ function drawHud(ctx,g,tm){
   ctx.save(); ctx.translate(HUDX.dir, 0);
   const tray = g.bia.tray;
   const lay = g.bia.layout() || [g.bia.hands.slice(0,1), g.bia.hands.slice(1,2)];
-  txt(ctx,tray ? 'BANDEJA · MÃO' : 'MÃOS',748,553,10,'#cfc7b0','center',FB);
-  if (g.save.rosa) for (let i=0;i<ROSA.max;i++) drawPetala(ctx,690 + i*13,552,0.85,-0.5 + i*0.9,i >= g.bia.petalas);   // v10.8: as pétalas na mão (as que faltam, apagadas), à esquerda do rótulo
-  for (let i=0;i<2;i++){
-    const hx = 700 + i*48, its = lay[i];
-    rr(ctx,hx,558,40,36,8); fs(ctx,its.length ? PAL.creme : '#3b362e',2.2);
+  const poch = !!g.up.pochete;   // v12.13: a Pochete: um 3º quadrinho menor com as comandas
+  txt(ctx,tray === 'grande' ? 'BANDEJA GRANDE · MÃO' : tray ? 'BANDEJA · MÃO' : 'MÃOS',749,553,tray === 'grande' ? 9 : 10,'#cfc7b0','center',FB);
+  if (poch) txt(ctx,'POCHETE',817,553,8,'#cfc7b0','center',FB);
+  if (g.save.rosa) for (let i=0;i<ROSA.max;i++) drawPetala(ctx,(tray === 'grande' ? 683 : 690) + i*13,552,0.85,-0.5 + i*0.9,i >= g.bia.petalas);   // v10.8: as pétalas na mão (as que faltam, apagadas), à esquerda do rótulo
+  for (let i=0;i<(poch ? 3 : 2);i++){
+    const small = i === 2, hx = 700 + i*48, its = lay[i] || [], bw = small ? 34 : 40;
+    rr(ctx,hx,558,bw,36,8); fs(ctx,its.length ? PAL.creme : '#3b362e',2.2);
     if (i === 0 && tray){ ctx.fillStyle = its.length ? 'rgba(142,153,166,.45)' : 'rgba(185,194,204,.25)'; ell(ctx,hx+20,586,17,4.5); ctx.fill(); }
-    if (its.length === 1) drawHandItem(ctx,its[0],hx+20,576,0.85);
-    else its.forEach((h,k) => drawHandItem(ctx,h,hx+20+(k-(its.length-1)/2)*(its.length>2?11:14),578,its.length>2?0.5:0.6,true));
+    const cx = hx + bw / 2;
+    if (its.length === 1) drawHandItem(ctx,its[0],cx,576,small ? 0.7 : 0.85);
+    else its.forEach((h,k) => drawHandItem(ctx,h,cx+(k-(its.length-1)/2)*(its.length>2 || small ? 10 : 14),578,its.length>2 || small ? 0.45 : 0.6,true));
   }
   // pausa e som
   rr(ctx,836,546,52,50,10); fs(ctx,PAL.creme,2.6);

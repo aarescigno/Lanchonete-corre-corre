@@ -2082,14 +2082,14 @@ function arcoOf(id){ return ARCO.find(a => a.id === id) || null; }
 /* v9.1.1: o dia da carreira em que o save chegou ao ponto de agora (save.pontoDia); n = o dia que terminou (padrão: o anterior ao save.dia,
    porque o fim do dia já avançou o save.dia). O 1º dia no ponto é 1 */
 function diaNoPonto(sv, n){ return (n == null ? sv.dia - 1 : n) - sv.pontoDia + 1; }
-const BIA_IDS = ['tenis', 'corrida', 'bandeja', 'sudoku'];
+const BIA_IDS = ['tenis', 'corrida', 'bandeja', 'sudoku', 'luvas', 'bandejaG', 'amortece', 'pochete', 'gala'];   // v12.13: as melhorias novas da Bia (área industrial, Avenida, Terraço)
 function upgradeCartao(id){ return BIA_IDS.indexOf(id) >= 0 ? 'bia' : 'melhorias'; }
 const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami:'Cami', anselmo:'Anselmo', lia:'Lia', braulio:'Bráulio' };   // v11.6: o Bráulio
 /* v11.16.1: verificar atualização (só no app e no site): ATU_TXT e a conta pura do estado ('erro', 'igual' ou 'nova') */
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.12.2';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.13';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */
@@ -2124,7 +2124,10 @@ const TREINO = { n:0, groups:1, types:['vovos'], nu:null, meta:0, expert:0, time
 const ENDLESS = { n:0, groups:0, types:['estudante','vovos','familia','executiva','entregador'], nu:null, meta:0, expert:0, time:0, speed:1, vip:0.12, juice:0.3, note:'', endless:true };
 
 /* Bia (v7.3): velocidade de base em px/s e o ganho de cada nível dos tênis */
-const BIA_SPEED = { base:300, tenis:1.1, corrida:1.2 };
+const BIA_SPEED = { base:300, tenis:1.1, corrida:1.2, amortece:1.3 };   // v12.13: o Tênis de amortecimento (Avenida em diante)
+/* v12.13: as Luvas de borracha: cada pilha que a Bia lava leva LUVAS.lava do tempo (só a Bia); o Uniforme de gala: em mesa VIP dela, 1 coração ao anotar e mais gorjeta na conta (só na carreira, fora das mesas da Cami) */
+const LUVAS = { lava:0.6 };
+const GALA = { coracao:1, gorjeta:0.05 };
 /* v11.8 (etapa 8h, docs/ARCO.md §11): as reações da Bia, gestos de `dur` s desenhados por cima do andar (sem efeito no jogo; desligados com movimento reduzido).
    `por`: o gesto de cada gatilho, o 1º na Garagem e na área industrial (nivel 1 e 2) e o 2º na Avenida e no Terraço (nivel 3 e 4) */
 const BIA_REACAO = { dur:0.8, por:{ mesa:['sorriso', 'punho'], bravo:['cabeca', 'respira'], meta:['suspiro', 'cintura'] } };
@@ -2146,8 +2149,21 @@ const UPGRADES = [
   { id:'ventilador', name:'Ventilador de teto',   cost:250 },   // v8.3.10: o cheiro da lixeira cheia voltou a incomodar
   { id:'triturador', name:'Triturador de lixo',   cost:180 },
   { id:'pratos',     name:'Jogo de pratos',       cost:300, multi:true },   // v8.3.6: acumula
-  { id:'louca',      name:'Louça fina',           cost:600, nivel:4 }   // v10.1: o campo `nivel` das melhorias: só aparece no ponto desse nível em diante (o Terraço Suíça)
+  { id:'louca',      name:'Louça fina',           cost:600, nivel:4 },   // v10.1: o campo `nivel` das melhorias: só aparece no ponto desse nível em diante (o Terraço Suíça)
+  // v12.13 (etapa 21a): as melhorias novas da Bia. `de` é a escada de degraus: os de baixo, do mais alto para o mais baixo (upPreco, upSai)
+  { id:'luvas',      name:'Luvas de borracha',    cost:180,  nivel:2 },
+  { id:'bandejaG',   name:'Bandeja grande',       cost:600,  de:['bandeja'], nivel:3 },
+  { id:'amortece',   name:'Tênis de amortecimento', cost:900, de:['corrida', 'tenis'], nivel:3 },
+  { id:'pochete',    name:'Pochete',              cost:450,  nivel:3 },
+  { id:'gala',       name:'Uniforme de gala',     cost:1500, nivel:4 }
 ];
+/* v12.13: a escada de degraus. O preço de quem tem um degrau de baixo é o cost menos 3/4 do cost do mais alto que já tem (de cima para baixo em `de`), para baixo de 5 em 5; sem nenhum, o cost */
+function upPreco(u, up){
+  const baixo = (u.de || []).map(id => UPGRADES.find(x => x.id === id)).find(d => d && up && up[d.id]);
+  return baixo ? Math.floor((u.cost - baixo.cost * 0.75) / 5) * 5 : u.cost;
+}
+/* o item sai da lojinha no ponto em que um degrau acima dele já é vendido (o `nivel` do de cima chegou) */
+function upSai(u, nivel){ return UPGRADES.some(v => v.de && v.de.indexOf(u.id) >= 0 && (!v.nivel || nivel >= v.nivel)); }
 
 /* a melhoria como o ponto a vende (a Água da torneira vira a Jarra de suco na área industrial e as Águas saborizadas na Avenida) */
 function upgradeDe(u, ponto){ const o = u.porNivel && u.porNivel[(ponto || PONTOS[0]).nivel]; return o ? Object.assign({}, u, o) : u; }
@@ -2317,6 +2333,11 @@ const MANUAL = [
   { id:'l-triturador', aba:'lojinha', nome:'Triturador de lixo', linha:'A lixeira enche mais devagar.' },
   { id:'l-pratos',     aba:'lojinha', nome:'Jogo de pratos', linha:'Mais pratos limpos na cozinha. Dá para comprar vários.' },
   { id:'l-louca',      aba:'lojinha', nome:'Louça fina', linha:'O prato da casa sai mais rápido, e a mesa fica mais bonita.' },   // v10.1
+  { id:'l-luvas',      aba:'lojinha', nome:'Luvas de borracha', linha:'A Bia lava a louça mais rápido.' },   // v12.13
+  { id:'l-bandejaG',   aba:'lojinha', nome:'Bandeja grande', linha:'A Bia leva ainda mais coisas de uma vez.' },
+  { id:'l-amortece',   aba:'lojinha', nome:'Tênis de amortecimento', linha:'A Bia anda ainda mais rápido.' },
+  { id:'l-pochete',    aba:'lojinha', nome:'Pochete', linha:'As comandas vão na pochete, e as mãos da Bia ficam livres.' },
+  { id:'l-gala',       aba:'lojinha', nome:'Uniforme de gala', linha:'A mesa VIP atendida pela Bia sai mais feliz e deixa mais gorjeta.' },
   { id:'l-tvsom',      aba:'lojinha', nome:'TV e som', linha:'Distraem quem está nas mesas: a paciência dura mais. Gastam luz.' },
   { id:'l-tvs',        aba:'lojinha', nome:'TVs com sertanejo', linha:'A paciência nas mesas dura mais; sem anúncios, mais ainda.' },
   { id:'l-assento',    aba:'lojinha', nome:'Assento da espera', linha:'Quem espera sentado perde a paciência mais devagar.' },
@@ -2401,7 +2422,7 @@ function manualTracosEquipe(quem, sv){
   const out = [];
   if (quem === 'bia'){
     out.push('duas mãos');
-    if (sv && sv.up && sv.up.bandeja) out.push('com a bandeja, leva mais');
+    if (sv && sv.up && sv.up.bandeja) out.push(sv.up.bandejaG ? 'com a bandeja grande, leva ainda mais' : 'com a bandeja, leva mais');
     return out;
   }
   const lv = STAFF[quem].levels;
