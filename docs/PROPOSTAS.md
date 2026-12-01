@@ -9,7 +9,9 @@ Registro das ideias e dos retornos de quem jogou, com o texto original, e de ond
 
 Conferido no código (v12.12.2): as melhorias da Bia (`BIA_IDS`: Tênis novos, Tênis de corrida, Bandeja, Livrinho de Sudoku) são todas da Garagem; as da lanchonete (`UPGRADES`: Cafeteira, Ventilador, Triturador, Jogo de pratos) também, e só a água troca por ponto (Jarra de suco, Águas saborizadas) e a Louça fina entra no Terraço. Na Avenida, de novo, só a água e os sofás da espera.
 
-**Destino:** Etapa 21 do `docs/PLANO.md`, planejada em 01/12 com entrevista (escolhas: "criar novos e evoluir existentes, Bia e lanchonete podem ir em etapas diferentes"): 21a, `docs/spec-v12.13.md` (Luvas de borracha, Bandeja grande, Uniforme de gala); 21b, `docs/spec-v12.13.1.md` (Cardápio na mesa, Compactador, Campainha no passe, Ar-condicionado).
+**Destino:** Etapa 21 do `docs/PLANO.md`, planejada em 01/12 com entrevista (escolhas: "criar novos e evoluir existentes, Bia e lanchonete podem ir em etapas diferentes"): 21a, `docs/spec-v12.13.md` (Luvas de borracha, Bandeja grande, Tênis de amortecimento, Pochete, Uniforme de gala); 21b, `docs/spec-v12.13.1.md` (Cardápio na mesa, Compactador, Campainha no passe, Ar-condicionado); 21c, `docs/spec-v12.13.2.md` (Lava-louças, Iluminação de jantar, Climatização central).
+
+Na mesma conversa, em 01/12: "Talvez eu queira mais coisas, liberadas a cada nível para bia e lanchonete, pode ser alternado o que recebe em mais quantidade, mas importante que todos recebam pelo menos um pouco a cada nível." (virou a alternância: a lanchonete recebe mais na área industrial e no Terraço, a Bia na Avenida).
 
 ---
 

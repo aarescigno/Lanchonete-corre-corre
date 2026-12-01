@@ -22,6 +22,7 @@ Origem: retorno do Renan Martorelli (beta-tester) e conversa com o Arthur (15/10
 | 20b | Os outros segredos e a dança da equipe | v12.12.1 | feita em 28/11 (`docs/spec-v12.12.1.md`; `smoke129`; `g.dancou`, `g.festa`) |
 | 21a | As melhorias novas da Bia | v12.13 | planejada em 01/12 (`docs/spec-v12.13.md`, aprovada) |
 | 21b | As melhorias novas da lanchonete | v12.13.1 | planejada em 01/12 (`docs/spec-v12.13.1.md`, aprovada); depois da 21a |
+| 21c | As melhorias novas da lanchonete no Terraço | v12.13.2 | planejada em 01/12 (`docs/spec-v12.13.2.md`, aprovada); depois da 21b |
 
 ---
 
@@ -84,12 +85,14 @@ Origem: retorno do Renan Martorelli (beta-tester) e conversa com o Arthur (15/10
 > - **Regra da 3f em todas as sessões:** cartão novo da lojinha só com nome, preço e "?"; toda novidade ganha ficha no `MANUAL` (sem números), revelada quando aparece na história.
 > Ordem: 4a-1 (o ponto e a refeição completa, v10) → 4a-2 (o VIP exigente e a reputação, v10.1) → 4a-3 (a cozinha: alta gastronomia, a Lia e a alta confeitaria, v10.2) → 4a-4 (o salão e o bar: Cami, Joca e Anselmo, v10.3) → 4a-5 (música, flores e rebalanceamento, v10.4). Cada uma é uma versão, com PR e merge. As "Checagens de fim de sessão" da etapa 3 valem para todas.
 
-## Etapa 21 — As melhorias novas da Bia e da lanchonete nos pontos altos (21a, v12.13; 21b, v12.13.1)
-Retorno de 30/11 (`docs/PROPOSTAS.md`): as melhorias da Bia e da lanchonete paravam na Garagem. Planejada em 01/12 (Opus), com entrevista, em 2 sessões, na ordem:
-- **21a** (`docs/spec-v12.13.md`): Luvas de borracha (área industrial), Bandeja grande (Avenida, troca da Bandeja) e Uniforme de gala (Terraço), desenhados na Bia.
-  **Modelo:** Sonnet, esforço médio (três itens com regras e valores dados; desenho pequeno)
+## Etapa 21 — As melhorias novas da Bia e da lanchonete nos pontos altos (21a, v12.13; 21b, v12.13.1; 21c, v12.13.2)
+Retorno de 30/11 (`docs/PROPOSTAS.md`): as melhorias da Bia e da lanchonete paravam na Garagem. A cada ponto, as duas recebem ao menos um item, e o lado que recebe mais alterna: a lanchonete na área industrial, a Bia na Avenida, a lanchonete no Terraço. Os degraus (o item novo acima de um velho) cobram a troca pela mesma conta (`upPreco`, da 21a). Planejada em 01/12 (Opus), com entrevista, em 3 sessões, na ordem:
+- **21a** (`docs/spec-v12.13.md`): Luvas de borracha (área industrial); Bandeja grande, Tênis de amortecimento e Pochete (Avenida); Uniforme de gala (Terraço), desenhados na Bia; a escada de degraus.
+  **Modelo:** Sonnet, esforço alto (cinco itens; a Pochete mexe na regra das mãos)
 - **21b** (`docs/spec-v12.13.1.md`): Cardápio na mesa e Compactador (área industrial, troca do Triturador), Campainha no passe e Ar-condicionado (Avenida, troca do Ventilador), desenhados no salão e na cozinha.
   **Modelo:** Sonnet, esforço médio (quatro itens com regras e valores dados; desenho com coordenadas dadas)
+- **21c** (`docs/spec-v12.13.2.md`): Lava-louças, Iluminação de jantar e Climatização central (troca do Ar-condicionado), no Terraço.
+  **Modelo:** Sonnet, esforço médio (três itens com regras, valores e coordenadas dados)
 
 ## Etapa 19 — O salão, a espera e a lojinha: retornos de 27/11 (19a, v12.11; 19b, v12.11.1; 19c, v12.11.2)
 Planejada em 27/11 (Opus) e dividida em 3 sessões, na ordem:

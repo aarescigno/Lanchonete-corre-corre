@@ -8,16 +8,20 @@ As melhorias da lanchonete deixam de parar na Garagem. Na área industrial chega
 
 ## Fora do escopo
 - As melhorias da Bia: `docs/spec-v12.13.md` (21a, feita antes desta).
-- Lava-louças, Cafeteira de 4 bocas, Gerador e Toldo: o usuário não escolheu.
+- Os itens novos da lanchonete no Terraço (Lava-louças, Iluminação de jantar, Climatização central): `docs/spec-v12.13.2.md` (21c).
+- Cafeteira de 4 bocas, Gerador e Toldo: o usuário não escolheu.
 
 ## Regras (decisões tomadas)
 - **Quatro melhorias novas em `UPGRADES`** (`src/10-constantes.js`), no grupo da lanchonete (fora de `BIA_IDS`), com o campo `nivel`:
   - `{ id:'cardMesa', name:'Cardápio na mesa', cost:200, nivel:2 }`;
-  - `{ id:'compactador', name:'Compactador', cost:450, troca:315, nivel:2 }` (o degrau acima do Triturador; 315 = 450 menos 3/4 de 180);
+  - `{ id:'compactador', name:'Compactador', cost:450, de:['triturador'], nivel:2 }` (o degrau acima do Triturador);
   - `{ id:'campainha', name:'Campainha no passe', cost:250, nivel:3 }`;
-  - `{ id:'arcond', name:'Ar-condicionado', cost:900, troca:710, nivel:3 }` (o degrau acima do Ventilador; 710 = 900 menos 3/4 de 250, arredondado para baixo).
-- **Troca:** quem já tem o item de baixo paga a `troca`, e quem não tem paga o `cost` e fica com os dois (`up.triturador` com `up.compactador`, `up.ventilador` com `up.arcond`). É a mesma regra da Bandeja grande da v12.13 (reaproveite o que ela fez em `buy` e em `upgradeCartoes`).
-- **Saem da lojinha:** do nível 2 em diante, o Triturador não é mais vendido. Do nível 3 em diante, o Ventilador também não. Comprado o degrau novo, ele fica como "Já comprado".
+  - `{ id:'arcond', name:'Ar-condicionado', cost:900, de:['ventilador'], nivel:3 }` (o degrau acima do Ventilador).
+- **Troca:** é a escada de degraus da v12.13 (`de` e `upPreco`), sem código novo. Os preços ficam assim:
+  - Compactador: R$ 315 com o Triturador (450 menos 3/4 de 180);
+  - Ar-condicionado: R$ 710 com o Ventilador (900 menos 3/4 de 250, arredondado para baixo de 5 em 5);
+  - sem o degrau de baixo, o preço cheio, e o jogador fica com os dois.
+- **Saem da lojinha** (pela mesma escada): do nível 2 em diante, o Triturador não é mais vendido. Do nível 3 em diante, o Ventilador também não. Comprado o degrau novo, ele fica como "Já comprado".
 - **Cardápio na mesa:** quem senta lê o cardápio em `CARD_MESA.ler` do tempo de hoje antes de chamar a Bia (o `timer` do estado `reading`, `src/12-clientes.js`), com `const CARD_MESA = { ler:0.6 }`. Vale para todos os grupos, inclusive o VIP e o exigente.
 - **Compactador:** `const COMPACTA = { tritura:15, cap:9 }`.
   - **Efeito:** com `up.compactador`, o lixo é moído a cada 15 s (no lugar dos `TRASH.tritura`, 30 s), e a lixeira cabe 9 em vez de `TRASH.cap` (6).
@@ -85,7 +89,7 @@ As melhorias da lanchonete deixam de parar na Garagem. Na área industrial chega
 
 ## Tarefas
 - [ ] T1 Smoke novo `smoke132` com os critérios de aceite (falhando) e no `run_all.sh`.
-- [ ] T2 Constantes, `UPGRADES`, fichas e ícones do Manual; a troca e o esconder na lojinha (reaproveitando a v12.13).
+- [ ] T2 Constantes, `UPGRADES` (com `de`), fichas e ícones do Manual.
 - [ ] T3 Cardápio na mesa e Ar-condicionado (clientes).
 - [ ] T4 Compactador (`trashCap` em todos os usos) e Campainha (`pratoPerde`/`pratoVapor` com o `up`, o som).
 - [ ] T5 Desenho: ícones, cardapinho, Compactador, campainha, Ar na parede; captura `shot_v12_13_1.js` conferida e apagada.
@@ -93,7 +97,7 @@ As melhorias da lanchonete deixam de parar na Garagem. Na área industrial chega
 - [ ] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `smoke86`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
 
 ## Avisos para a execução
-- Faça depois da v12.13: a troca (`troca` em `UPGRADES`, o preço no cartão e em `buy`) e o "sai da lojinha pelo nível" já vêm de lá. Aqui só se estende a mais dois pares.
+- Faça depois da v12.13: a escada de degraus (`de`, `upPreco`, o preço no cartão e em `buy`, o "sai da lojinha") já vem de lá. Aqui só se acrescentam dois degraus.
 - `TRASH.cap` aparece em 3 partes da lógica e no desenho da lixeira (`grep -n "TRASH.cap" src/`). Troque todos por `trashCap(up)` para não haver lixeira de 6 com regra de 9.
 - A Cami escolhe o prato pelo `age` (`src/15-dani.js:105`, `espera(q.age)`). Isso não muda: só a perda do prato frio usa a campainha.
 - O `smoke86` confere a lista do `#ov-ver`: atualize junto com a versão.
