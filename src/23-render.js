@@ -74,6 +74,7 @@ function render(g, ctx){
 
   // lista de desenháveis ordenados por y
   const items = [];
+  if (g.up.luzJantar && !menu){ drawLuzHalo(ctx); LUZ_X.forEach(x => items.push({ y:44, f:() => drawLuzPendente(ctx,x) })); }   // v12.13.2: a Iluminação de jantar (o halo por baixo de tudo)
   g.tables.forEach(t => items.push({ y:t.cy + 10, f:() => glowSprite(ctx,g,t,ctx => drawTable(ctx,g,t,tm,menu)) }));
   g.groups.forEach(grp => {
     if (grp.state === 'queue'){

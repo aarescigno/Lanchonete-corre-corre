@@ -536,7 +536,7 @@ table.rank tr.me td{background:#fbe7a8}
 
     <div class="ov show" id="ov-menu">
       <div class="panel menu-panel">
-        <span class="vtag" id="vtag" aria-label="Versão 12.13.1">v12.13.1</span>
+        <span class="vtag" id="vtag" aria-label="Versão 12.13.2">v12.13.2</span>
         <h1 class="title">Lanchonete <br>Corre-Corre</h1>
         <p class="tag">Ajude a Bia a atender a freguesia da esquina antes que o cafezinho esfrie!</p>
         <div class="lbl" id="menu-dia">História</div>
@@ -838,7 +838,8 @@ table.rank tr.me td{background:#fbe7a8}
       <div class="panel">
         <h2>Versões</h2>
         <ul class="verlist">
-          <li><b>v12.13.1</b><span class="cur">versão atual</span><br>01/12/2026 &mdash; A lanchonete ganha coisas novas conforme o ponto cresce: cardápio na mesa, compactador de lixo, campainha no passe e ar-condicionado.</li>
+          <li><b>v12.13.2</b><span class="cur">versão atual</span><br>03/12/2026 &mdash; No Terraço, a lanchonete ganha lava-louças, iluminação de jantar e climatização central.</li>
+          <li><b>v12.13.1</b><br>01/12/2026 &mdash; A lanchonete ganha coisas novas conforme o ponto cresce: cardápio na mesa, compactador de lixo, campainha no passe e ar-condicionado.</li>
           <li><b>v12.13</b><br>01/12/2026 &mdash; A Bia ganha coisas novas conforme o ponto cresce: luvas de borracha, bandeja grande, tênis de amortecimento, pochete e uniforme de gala.</li>
           <li><b>v12.12.2</b><br>28/11/2026 &mdash; No nível máximo, o Joca não mostra mais os cursos que não servem para nada.</li>
           <li><b>v12.12.1</b><br>28/11/2026 &mdash; Mais segredos para quem fuça: tem coisa nova no salão, na cozinha e na tela de abertura. E, se todo mundo dançar no mesmo dia, tem festa no fim.</li>
@@ -1713,7 +1714,7 @@ function decorOn(g, id){ return !!(g && g.save && g.save.decor && g.save.decor[i
 const LUXO = {
   endereco:[0, 10, 20, 40], pede:[20, 40, 60, 90], vip:0.1, exigAv:0.25, passo:20, nomes:['Endereço', 'Decoração', 'Móveis', 'Ambiente', 'Fama'], max:[40, 25, 20, 10, 5],
   assento:{ cadeira:1, banco:2, sofa:2, poltrona:3 }, louca:3, toalha:3, divulga:{ boca:0, panfleto:1, redes:2 }, nota:3, ambMax:3,
-  tv:2, som:2, tvs:[0, 3, 5], couvert:7, musica:[0, 8, 10], estrela:1   // v10.10: cada estrela do Michelzão vale 1 ponto de Fama
+  luz:2, tv:2, som:2, tvs:[0, 3, 5], couvert:7, musica:[0, 8, 10], estrela:1   // v10.10: cada estrela do Michelzão vale 1 ponto de Fama
 };
 /* o jogo de mesas: uma escada (cada degrau só depois do anterior); save.moveis = { madeira, acolch, linho, marmore } (0 ou 1) */
 const MOVEIS = [
@@ -1740,7 +1741,7 @@ function luxoPts(g){
   MOVEIS.forEach(x => { if (sv.moveis && sv.moveis[x.id]) mov += x.lux; });
   if (up.assento) mov += LUXO.assento[up.assento] || 0;
   if (up.louca) mov += LUXO.louca;
-  const amb = (eq.tv ? LUXO.tv : 0) + (eq.som ? LUXO.som : 0) + (up.tvs ? LUXO.tvs[eq.tvs || 0] || 0 : 0) + (eq.couvert ? LUXO.couvert : 0) + (LUXO.musica[eq.musica || 0] || 0);
+  const amb = (up.luzJantar ? LUXO.luz : 0) + (eq.tv ? LUXO.tv : 0) + (eq.som ? LUXO.som : 0) + (up.tvs ? LUXO.tvs[eq.tvs || 0] || 0 : 0) + (eq.couvert ? LUXO.couvert : 0) + (LUXO.musica[eq.musica || 0] || 0);
   const ge = avalGeral(sv.aval || []);
   const fama = (g.div ? LUXO.divulga[g.div.id] || 0 : 0) + (ge ? Math.round(LUXO.nota * clamp(avalFrac(ge.nota, avalTeto(g.ponto)), 0, 1)) : 0) + (sv.guia ? LUXO.estrela * (sv.guia.est || 0) : 0);
   const o = { end, dec, mov: Math.min(mov, LUXO.max[2]), amb: Math.min(amb, LUXO.max[3]), fama: Math.min(fama, LUXO.max[4]) };
@@ -1985,6 +1986,13 @@ const CARD_MESA = { ler:0.75 };
 const COMPACTA = { tritura:15, cap:9 };
 const CAMPAINHA = { quente:14 };
 const AR = { eat:0.75, pac:0.05 };
+/* v12.13.2 (etapa 21c): as melhorias novas da lanchonete no Terraço. Lava-louças: lava 1 pilha da pia a cada `seg` s; Iluminação de jantar: a paciência nas mesas cai `pac` mais devagar e soma `LUXO.luz` no Ambiente;
+   Climatização central (degrau acima do Ar): `eat` do tempo de comer e `pac` na paciência das mesas, no lugar do Ar e do Ventilador (CLIMA já é o clima de chuva, por isso CLIMA_CENTRAL) */
+const LAVA = { seg:10 };
+const LUZ = { pac:0.1 };
+const CLIMA_CENTRAL = { eat:0.65, pac:0.15 };
+/* a paciência nas mesas: a soma do maior entre a Climatização e o Ar com a Iluminação (patPer divide por 1 - isto) */
+function pacMesa(up){ if (!up) return 0; return Math.max(up.clima ? CLIMA_CENTRAL.pac : 0, up.arcond ? AR.pac : 0) + (up.luzJantar ? LUZ.pac : 0); }
 function trashCap(up){ return up && up.compactador ? COMPACTA.cap : TRASH.cap; }
 function pratoQuente(up){ return up && up.campainha ? CAMPAINHA.quente : PRATO.quente; }
 function pratoPerde(age, up){ return PRATO.perde * clamp((age - pratoQuente(up)) / PRATO.rampa, 0, 1); }
@@ -3007,7 +3015,7 @@ const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.13.1';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.13.2';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */
@@ -3078,7 +3086,11 @@ const UPGRADES = [
   { id:'cardMesa',   name:'Cardápio na mesa',     cost:200,  nivel:2 },
   { id:'compactador', name:'Compactador',         cost:450,  de:['triturador'], nivel:2 },
   { id:'campainha',  name:'Campainha no passe',   cost:250,  nivel:3 },
-  { id:'arcond',     name:'Ar-condicionado',      cost:900,  de:['ventilador'], nivel:3 }
+  { id:'arcond',     name:'Ar-condicionado',      cost:900,  de:['ventilador'], nivel:3 },
+  // v12.13.2 (etapa 21c): as melhorias novas da lanchonete no Terraço (a Climatização é o degrau acima do Ar e do Ventilador)
+  { id:'lavaLoucas', name:'Lava-louças',          cost:1200, nivel:4 },
+  { id:'luzJantar',  name:'Iluminação de jantar', cost:1000, nivel:4 },
+  { id:'clima',      name:'Climatização central', cost:2000, de:['arcond', 'ventilador'], nivel:4 }
 ];
 /* v12.13: a escada de degraus. O preço de quem tem um degrau de baixo é o cost menos 3/4 do cost do mais alto que já tem (de cima para baixo em `de`), para baixo de 5 em 5; sem nenhum, o cost */
 function upPreco(u, up){
@@ -3265,6 +3277,9 @@ const MANUAL = [
   { id:'l-compactador', aba:'lojinha', nome:'Compactador', linha:'Some com o lixo mais rápido, e a lixeira demora mais a encher.' },
   { id:'l-campainha',  aba:'lojinha', nome:'Campainha no passe', linha:'O prato pronto fica quente por mais tempo no passe.' },
   { id:'l-arcond',     aba:'lojinha', nome:'Ar-condicionado', linha:'A freguesia come mais rápido e espera na mesa com mais calma.' },
+  { id:'l-lavaLoucas', aba:'lojinha', nome:'Lava-louças', linha:'A louça deixada na pia se lava sozinha, aos poucos.' },   // v12.13.2
+  { id:'l-luzJantar',  aba:'lojinha', nome:'Iluminação de jantar', linha:'Luz baixa e quente: a freguesia espera na mesa com mais calma, e o salão fica mais bonito.' },
+  { id:'l-clima',      aba:'lojinha', nome:'Climatização central', linha:'A freguesia come ainda mais rápido e espera na mesa com mais calma.' },
   { id:'l-tvsom',      aba:'lojinha', nome:'TV e som', linha:'Distraem quem está nas mesas: a paciência dura mais. Gastam luz.' },
   { id:'l-tvs',        aba:'lojinha', nome:'TVs com sertanejo', linha:'A paciência nas mesas dura mais; sem anúncios, mais ainda.' },
   { id:'l-assento',    aba:'lojinha', nome:'Assento da espera', linha:'Quem espera sentado perde a paciência mais devagar.' },
@@ -4008,7 +4023,7 @@ class Group {
     const g = this.game, eq = g.save.equipe;
     const amb = ambienteEffect(eq) + g.ambienteEv;   // v10.6: no dia de jogo, a TV ligada acalma a espera
     if (amb && this.state !== 'queue') m /= 1 - amb;
-    if (g.up && g.up.arcond && this.state !== 'queue') m /= 1 - AR.pac;   // v12.13.1: o Ar-condicionado: nas mesas a paciência cai mais devagar
+    if (this.state !== 'queue'){ const pm = pacMesa(g.up); if (pm) m /= 1 - pm; }   // v12.13.1/2: o Ar, a Climatização e a Iluminação: nas mesas a paciência cai mais devagar (pacMesa)
     return m;
   }
   setState(s){
@@ -4366,6 +4381,14 @@ class Kitchen {
         if (this.game.washPiles(1)){ this.game.addText(862, 384, 'Tonhão lavou!', PAL.faixa, 14); Sfx.wash(); }
       }
     } else this.washT = 0;
+    // v12.13.2: o Lava-louças lava 1 pilha da pia a cada LAVA.seg segundos, sozinho (soma com quem estiver lavando)
+    if (this.game.up.lavaLoucas && this.sinkN > 0){
+      this.lavaT = (this.lavaT || 0) + dt;
+      if (this.lavaT >= LAVA.seg){
+        this.lavaT = 0;
+        if (this.game.washPiles(1)){ this.game.addText(862, 384, 'Lava-louças!', PAL.faixa, 14); Sfx.wash(); }
+      }
+    } else this.lavaT = 0;
   }
 }
 
@@ -5977,7 +6000,7 @@ class Game {
     const cx = t.cx, cy = t.cy;
     grp.setState('eating');
     const tp = grp.tempos ? (dish.tempo || 0) : -1;   // v10, a refeição completa: 0 a entrada (come em TEMPOS.entrada.eat do tempo e a cozinha recebe o principal), 1 o principal
-    grp.timer = rand(grp.T.eat[0], grp.T.eat[1]) * (this.up.arcond ? AR.eat : this.up.ventilador ? 0.85 : 1) * (tp === 0 ? TEMPOS.entrada.eat : 1);
+    grp.timer = rand(grp.T.eat[0], grp.T.eat[1]) * (this.up.clima ? CLIMA_CENTRAL.eat : this.up.arcond ? AR.eat : this.up.ventilador ? 0.85 : 1) * (tp === 0 ? TEMPOS.entrada.eat : 1);
     grp.eatTotal = grp.timer;
     if (tp >= 0){
       grp.notaPrato(tp, dish.q);
@@ -9953,7 +9976,8 @@ function drawWall(ctx,g,t){
   drawWallCommon(ctx,g,t);
   if (industrial(g) && g.up && g.up.tvs && g.state !== 'menu') drawTvsParede(ctx,g,t);
   drawLuxoParede(ctx,g,t);   // v10.7: o pisca-pisca, a cortina de chita e os quadros
-  if (g && g.up && g.up.arcond) drawArCond(ctx,AR_X,52,t);   // v12.13.1: o Ar-condicionado
+  if (g && g.up && g.up.clima) drawClimaCentral(ctx,AR_X,54,t);   // v12.13.2: a Climatização central no lugar do split
+  else if (g && g.up && g.up.arcond) drawArCond(ctx,AR_X,52,t);   // v12.13.1: o Ar-condicionado
 }
 /* v12.13.1: o split branco de 70×18 px na parede do fundo (o topo em y 52), com a grade cinza e três tracinhos de vento azul-claro (parados com movimento reduzido); (x) é o centro */
 const AR_X = 520;
@@ -9967,6 +9991,34 @@ function drawArCond(ctx,x,y,t){
   ctx.save(); ctx.strokeStyle = 'rgba(142,197,232,.8)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
   [-16,0,16].forEach((dx,i) => { const ph = (t * 0.9 + i * 0.33) % 1, yy = y + 22 + ph * 16; ctx.globalAlpha = 1 - ph; ctx.beginPath(); ctx.moveTo(x+dx,yy); ctx.quadraticCurveTo(x+dx+3,yy+3,x+dx,yy+6); ctx.stroke(); });
   ctx.restore();
+}
+/* v12.13.2: o painel branco comprido da Climatização central (120×14 px, o topo em y 54) com frisos cinza e três tracinhos de vento azul-claro (parados com movimento reduzido); (x) é o centro */
+function drawClimaCentral(ctx,x,y,t){
+  ctx.fillStyle = 'rgba(34,32,28,.18)'; ctx.fillRect(x-58,y+14,116,3);
+  rr(ctx,x-60,y,120,14,4); fs(ctx,'#F7F8F9',2);
+  ctx.strokeStyle = '#B9C0C6'; ctx.lineWidth = 1.2; [4.5,9].forEach(d => { ctx.beginPath(); ctx.moveTo(x-54,y+d); ctx.lineTo(x+54,y+d); ctx.stroke(); });
+  circ(ctx,x+54,y+3,1.5); ctx.fillStyle = PAL.ok; ctx.fill();
+  ctx.save(); ctx.strokeStyle = 'rgba(142,197,232,.8)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  [-30,0,30].forEach((dx,i) => { const ph = RM ? 0.3 : (t * 0.9 + i * 0.33) % 1, yy = y + 18 + ph * 16; ctx.globalAlpha = RM ? 0.8 : 1 - ph; ctx.beginPath(); ctx.moveTo(x+dx,yy); ctx.quadraticCurveTo(x+dx+3,yy+3,x+dx,yy+6); ctx.stroke(); });
+  ctx.restore();
+}
+/* v12.13.2: a Iluminação de jantar: três luminárias pendentes (fio do topo até y 40 e cúpula âmbar de 16 px) em x 300, 450 e 600, com um halo âmbar embaixo de cada uma (o halo vai por baixo das pessoas) */
+const LUZ_X = [300, 450, 600];
+function drawLuzHalo(ctx){
+  LUZ_X.forEach(x => { const gr = ctx.createRadialGradient(x,62,0,x,62,60); gr.addColorStop(0,'rgba(232,163,61,.18)'); gr.addColorStop(1,'rgba(232,163,61,0)'); ctx.fillStyle = gr; ctx.fillRect(x-60,2,120,120); });
+}
+function drawLuzPendente(ctx,x){
+  ctx.strokeStyle = PAL.tinta; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,40); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x-8,50); ctx.quadraticCurveTo(x-8,40,x,40); ctx.quadraticCurveTo(x+8,40,x+8,50); ctx.closePath(); fs(ctx,'#E8A33D',1.6);
+  circ(ctx,x,51,2.4); fs(ctx,'#FFE9A6',1);
+}
+/* v12.13.2: o Lava-louças: a máquina de inox de 34×30 px sob a bancada da pia (metade esquerda), com a luzinha verde (fixa parada, piscando 1 vez por segundo enquanto lava) */
+function drawLavaLoucas(ctx,g,t){
+  const x = 778, y = 492, lava = g.state !== 'menu' && g.kitchen.sinkN > 0;
+  rr(ctx,x,y,34,30,4); fs(ctx,PAL.inox,2.2);
+  rr(ctx,x+4,y+12,26,15,3); fs(ctx,PAL.cromoEsc,1.4); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(x+6,y+14,10,2);
+  const on = !lava || RM || (t % 1) < 0.5;
+  circ(ctx,x+28,y+6,2.2); ctx.fillStyle = on ? PAL.ok : '#2F6B43'; ctx.fill(); ctx.strokeStyle = PAL.tinta; ctx.lineWidth = 1; ctx.stroke();
 }
 /* v12.13.1: a campainha dourada de balcão no passe: meia esfera de 6 px de raio com o pino; dá um pulinho de 0,2 s quando toca */
 function drawCampainha(ctx,g){
@@ -12166,6 +12218,7 @@ function drawKitchen(ctx,g,t){
     for (let i=0;i<n;i++){ const cy = 435-(i%4)*4 - (i>3?2:0); ell(ctx,927,cy,16,4); fs(ctx,i%2?'#f2f0e8':'#fff',1.8); ctx.fillStyle = '#B5651D'; circ(ctx,921,cy,1.6); ctx.fill(); ctx.fillStyle = '#7A4A2A'; circ(ctx,933,cy + 0.4,1.3); ctx.fill(); }
     if (n >= 4){ drawMosca(ctx,842,432,t,0); drawMosca(ctx,842,432,t,3); }
     rr(ctx,r.x+8,r.y+r.h-12,r.w-12,10,3); fs(ctx,PAL.cromo,2.2);
+    if (g.up.lavaLoucas) drawLavaLoucas(ctx,g,t);   // v12.13.2
   });
   glow('sink');
   drawEspuma(ctx,g,t);
@@ -13023,6 +13076,7 @@ function render(g, ctx){
 
   // lista de desenháveis ordenados por y
   const items = [];
+  if (g.up.luzJantar && !menu){ drawLuzHalo(ctx); LUZ_X.forEach(x => items.push({ y:44, f:() => drawLuzPendente(ctx,x) })); }   // v12.13.2: a Iluminação de jantar (o halo por baixo de tudo)
   g.tables.forEach(t => items.push({ y:t.cy + 10, f:() => glowSprite(ctx,g,t,ctx => drawTable(ctx,g,t,tm,menu)) }));
   g.groups.forEach(grp => {
     if (grp.state === 'queue'){
@@ -17074,7 +17128,7 @@ const DES_BASICO = {
   }
 };
 /* o ícone da lojinha de cada ficha `l-` (o da Água da torneira e do assento segue o ponto) */
-const MANUAL_ICO = { 'l-tenis':'tenis', 'l-corrida':'corrida', 'l-cafeteira':'cafeteira', 'l-bandeja':'bandeja', 'l-sudoku':'sudoku', 'l-ventilador':'ventilador', 'l-triturador':'triturador', 'l-pratos':'pratos', 'l-louca':'louca', 'l-luvas':'luvas', 'l-bandejaG':'bandejaG', 'l-amortece':'amortece', 'l-pochete':'pochete', 'l-gala':'gala', 'l-cardMesa':'cardMesa', 'l-compactador':'compactador', 'l-campainha':'campainha', 'l-arcond':'arcond',
+const MANUAL_ICO = { 'l-tenis':'tenis', 'l-corrida':'corrida', 'l-cafeteira':'cafeteira', 'l-bandeja':'bandeja', 'l-sudoku':'sudoku', 'l-ventilador':'ventilador', 'l-triturador':'triturador', 'l-pratos':'pratos', 'l-louca':'louca', 'l-luvas':'luvas', 'l-bandejaG':'bandejaG', 'l-amortece':'amortece', 'l-pochete':'pochete', 'l-gala':'gala', 'l-cardMesa':'cardMesa', 'l-compactador':'compactador', 'l-campainha':'campainha', 'l-arcond':'arcond', 'l-lavaLoucas':'lavaLoucas', 'l-luzJantar':'luzJantar', 'l-clima':'clima',
   'l-tvsom':'ambiente', 'l-tvs':'tvs', 'l-couvert':'couvert', 'l-musica':'musica', 'l-fogao':'fogao-ind', 'l-cardapio':'cardapio', 'l-barraca':'barraca', 'l-salao':'g-salao', 'l-luxo':'luxo', 'l-manut':'m-fogao', 'l-divulga':'div-redes', 'l-banco':'banco', 'l-mudanca':'mudanca', 'l-caixa':'contas',
   'l-noite':'noite', 'p-industrial':'mudanca', 'p-avenida':'mudanca-av', 'p-terraco':'mudanca-te' };
 function manualIcone(f){
@@ -17355,6 +17409,14 @@ function upgradeIcon(id){
     } else if (id === 'arcond'){   // v12.13.1: o split branco com a grade e os tracinhos de vento
       rr(c,-18,-13,36,16,4); fs(c,'#F4F6F7',2); rr(c,-14,-3,28,4,1.5); fs(c,'#B9C0C6',1.2);
       c.strokeStyle = '#8EC5E8'; c.lineWidth = 2; c.lineCap = 'round'; [-10,0,10].forEach(x => { c.beginPath(); c.moveTo(x,7); c.quadraticCurveTo(x+3,11,x,15); c.stroke(); }); c.lineCap = 'butt';
+    } else if (id === 'lavaLoucas'){   // v12.13.2: a máquina de inox com a luzinha verde
+      rr(c,-15,-13,30,28,4); fs(c,PAL.inox,2); rr(c,-11,-1,22,12,3); fs(c,PAL.cromoEsc,1.4); circ(c,9,-8,2.4); fs(c,PAL.ok,1);
+    } else if (id === 'luzJantar'){   // v12.13.2: a luminária pendente âmbar
+      c.strokeStyle = PAL.tinta; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0,-18); c.lineTo(0,-6); c.stroke();
+      c.beginPath(); c.moveTo(-14,8); c.quadraticCurveTo(-14,-6,0,-6); c.quadraticCurveTo(14,-6,14,8); c.closePath(); fs(c,'#E8A33D',2); circ(c,0,10,3.4); fs(c,'#FFE9A6',1.2);
+    } else if (id === 'clima'){   // v12.13.2: o painel comprido com os tracinhos de vento
+      rr(c,-20,-12,40,13,3); fs(c,'#F7F8F9',2); c.strokeStyle = '#B9C0C6'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-16,-8); c.lineTo(16,-8); c.moveTo(-16,-4); c.lineTo(16,-4); c.stroke();
+      c.strokeStyle = '#8EC5E8'; c.lineWidth = 2; c.lineCap = 'round'; [-12,0,12].forEach(x => { c.beginPath(); c.moveTo(x,6); c.quadraticCurveTo(x+3,10,x,14); c.stroke(); }); c.lineCap = 'butt';
     } else if (id === 'triturador'){
       rr(c,-11,-14,22,16,3); fs(c,'#8E99A6',2); rr(c,-13,-17,26,5,2); fs(c,PAL.cromo,1.6);
       rr(c,-10,2,20,12,3); fs(c,PAL.inox,1.8);

@@ -132,6 +132,14 @@ class Kitchen {
         if (this.game.washPiles(1)){ this.game.addText(862, 384, 'Tonhão lavou!', PAL.faixa, 14); Sfx.wash(); }
       }
     } else this.washT = 0;
+    // v12.13.2: o Lava-louças lava 1 pilha da pia a cada LAVA.seg segundos, sozinho (soma com quem estiver lavando)
+    if (this.game.up.lavaLoucas && this.sinkN > 0){
+      this.lavaT = (this.lavaT || 0) + dt;
+      if (this.lavaT >= LAVA.seg){
+        this.lavaT = 0;
+        if (this.game.washPiles(1)){ this.game.addText(862, 384, 'Lava-louças!', PAL.faixa, 14); Sfx.wash(); }
+      }
+    } else this.lavaT = 0;
   }
 }
 

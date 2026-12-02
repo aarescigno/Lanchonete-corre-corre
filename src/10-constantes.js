@@ -803,7 +803,7 @@ function decorOn(g, id){ return !!(g && g.save && g.save.decor && g.save.decor[i
 const LUXO = {
   endereco:[0, 10, 20, 40], pede:[20, 40, 60, 90], vip:0.1, exigAv:0.25, passo:20, nomes:['Endereço', 'Decoração', 'Móveis', 'Ambiente', 'Fama'], max:[40, 25, 20, 10, 5],
   assento:{ cadeira:1, banco:2, sofa:2, poltrona:3 }, louca:3, toalha:3, divulga:{ boca:0, panfleto:1, redes:2 }, nota:3, ambMax:3,
-  tv:2, som:2, tvs:[0, 3, 5], couvert:7, musica:[0, 8, 10], estrela:1   // v10.10: cada estrela do Michelzão vale 1 ponto de Fama
+  luz:2, tv:2, som:2, tvs:[0, 3, 5], couvert:7, musica:[0, 8, 10], estrela:1   // v10.10: cada estrela do Michelzão vale 1 ponto de Fama
 };
 /* o jogo de mesas: uma escada (cada degrau só depois do anterior); save.moveis = { madeira, acolch, linho, marmore } (0 ou 1) */
 const MOVEIS = [
@@ -830,7 +830,7 @@ function luxoPts(g){
   MOVEIS.forEach(x => { if (sv.moveis && sv.moveis[x.id]) mov += x.lux; });
   if (up.assento) mov += LUXO.assento[up.assento] || 0;
   if (up.louca) mov += LUXO.louca;
-  const amb = (eq.tv ? LUXO.tv : 0) + (eq.som ? LUXO.som : 0) + (up.tvs ? LUXO.tvs[eq.tvs || 0] || 0 : 0) + (eq.couvert ? LUXO.couvert : 0) + (LUXO.musica[eq.musica || 0] || 0);
+  const amb = (up.luzJantar ? LUXO.luz : 0) + (eq.tv ? LUXO.tv : 0) + (eq.som ? LUXO.som : 0) + (up.tvs ? LUXO.tvs[eq.tvs || 0] || 0 : 0) + (eq.couvert ? LUXO.couvert : 0) + (LUXO.musica[eq.musica || 0] || 0);
   const ge = avalGeral(sv.aval || []);
   const fama = (g.div ? LUXO.divulga[g.div.id] || 0 : 0) + (ge ? Math.round(LUXO.nota * clamp(avalFrac(ge.nota, avalTeto(g.ponto)), 0, 1)) : 0) + (sv.guia ? LUXO.estrela * (sv.guia.est || 0) : 0);
   const o = { end, dec, mov: Math.min(mov, LUXO.max[2]), amb: Math.min(amb, LUXO.max[3]), fama: Math.min(fama, LUXO.max[4]) };
@@ -1075,6 +1075,13 @@ const CARD_MESA = { ler:0.75 };
 const COMPACTA = { tritura:15, cap:9 };
 const CAMPAINHA = { quente:14 };
 const AR = { eat:0.75, pac:0.05 };
+/* v12.13.2 (etapa 21c): as melhorias novas da lanchonete no Terraço. Lava-louças: lava 1 pilha da pia a cada `seg` s; Iluminação de jantar: a paciência nas mesas cai `pac` mais devagar e soma `LUXO.luz` no Ambiente;
+   Climatização central (degrau acima do Ar): `eat` do tempo de comer e `pac` na paciência das mesas, no lugar do Ar e do Ventilador (CLIMA já é o clima de chuva, por isso CLIMA_CENTRAL) */
+const LAVA = { seg:10 };
+const LUZ = { pac:0.1 };
+const CLIMA_CENTRAL = { eat:0.65, pac:0.15 };
+/* a paciência nas mesas: a soma do maior entre a Climatização e o Ar com a Iluminação (patPer divide por 1 - isto) */
+function pacMesa(up){ if (!up) return 0; return Math.max(up.clima ? CLIMA_CENTRAL.pac : 0, up.arcond ? AR.pac : 0) + (up.luzJantar ? LUZ.pac : 0); }
 function trashCap(up){ return up && up.compactador ? COMPACTA.cap : TRASH.cap; }
 function pratoQuente(up){ return up && up.campainha ? CAMPAINHA.quente : PRATO.quente; }
 function pratoPerde(age, up){ return PRATO.perde * clamp((age - pratoQuente(up)) / PRATO.rampa, 0, 1); }
@@ -2097,7 +2104,7 @@ const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.13.1';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.13.2';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */
@@ -2168,7 +2175,11 @@ const UPGRADES = [
   { id:'cardMesa',   name:'Cardápio na mesa',     cost:200,  nivel:2 },
   { id:'compactador', name:'Compactador',         cost:450,  de:['triturador'], nivel:2 },
   { id:'campainha',  name:'Campainha no passe',   cost:250,  nivel:3 },
-  { id:'arcond',     name:'Ar-condicionado',      cost:900,  de:['ventilador'], nivel:3 }
+  { id:'arcond',     name:'Ar-condicionado',      cost:900,  de:['ventilador'], nivel:3 },
+  // v12.13.2 (etapa 21c): as melhorias novas da lanchonete no Terraço (a Climatização é o degrau acima do Ar e do Ventilador)
+  { id:'lavaLoucas', name:'Lava-louças',          cost:1200, nivel:4 },
+  { id:'luzJantar',  name:'Iluminação de jantar', cost:1000, nivel:4 },
+  { id:'clima',      name:'Climatização central', cost:2000, de:['arcond', 'ventilador'], nivel:4 }
 ];
 /* v12.13: a escada de degraus. O preço de quem tem um degrau de baixo é o cost menos 3/4 do cost do mais alto que já tem (de cima para baixo em `de`), para baixo de 5 em 5; sem nenhum, o cost */
 function upPreco(u, up){
@@ -2355,6 +2366,9 @@ const MANUAL = [
   { id:'l-compactador', aba:'lojinha', nome:'Compactador', linha:'Some com o lixo mais rápido, e a lixeira demora mais a encher.' },
   { id:'l-campainha',  aba:'lojinha', nome:'Campainha no passe', linha:'O prato pronto fica quente por mais tempo no passe.' },
   { id:'l-arcond',     aba:'lojinha', nome:'Ar-condicionado', linha:'A freguesia come mais rápido e espera na mesa com mais calma.' },
+  { id:'l-lavaLoucas', aba:'lojinha', nome:'Lava-louças', linha:'A louça deixada na pia se lava sozinha, aos poucos.' },   // v12.13.2
+  { id:'l-luzJantar',  aba:'lojinha', nome:'Iluminação de jantar', linha:'Luz baixa e quente: a freguesia espera na mesa com mais calma, e o salão fica mais bonito.' },
+  { id:'l-clima',      aba:'lojinha', nome:'Climatização central', linha:'A freguesia come ainda mais rápido e espera na mesa com mais calma.' },
   { id:'l-tvsom',      aba:'lojinha', nome:'TV e som', linha:'Distraem quem está nas mesas: a paciência dura mais. Gastam luz.' },
   { id:'l-tvs',        aba:'lojinha', nome:'TVs com sertanejo', linha:'A paciência nas mesas dura mais; sem anúncios, mais ainda.' },
   { id:'l-assento',    aba:'lojinha', nome:'Assento da espera', linha:'Quem espera sentado perde a paciência mais devagar.' },

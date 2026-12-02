@@ -153,6 +153,14 @@ function upgradeIcon(id){
     } else if (id === 'arcond'){   // v12.13.1: o split branco com a grade e os tracinhos de vento
       rr(c,-18,-13,36,16,4); fs(c,'#F4F6F7',2); rr(c,-14,-3,28,4,1.5); fs(c,'#B9C0C6',1.2);
       c.strokeStyle = '#8EC5E8'; c.lineWidth = 2; c.lineCap = 'round'; [-10,0,10].forEach(x => { c.beginPath(); c.moveTo(x,7); c.quadraticCurveTo(x+3,11,x,15); c.stroke(); }); c.lineCap = 'butt';
+    } else if (id === 'lavaLoucas'){   // v12.13.2: a máquina de inox com a luzinha verde
+      rr(c,-15,-13,30,28,4); fs(c,PAL.inox,2); rr(c,-11,-1,22,12,3); fs(c,PAL.cromoEsc,1.4); circ(c,9,-8,2.4); fs(c,PAL.ok,1);
+    } else if (id === 'luzJantar'){   // v12.13.2: a luminária pendente âmbar
+      c.strokeStyle = PAL.tinta; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0,-18); c.lineTo(0,-6); c.stroke();
+      c.beginPath(); c.moveTo(-14,8); c.quadraticCurveTo(-14,-6,0,-6); c.quadraticCurveTo(14,-6,14,8); c.closePath(); fs(c,'#E8A33D',2); circ(c,0,10,3.4); fs(c,'#FFE9A6',1.2);
+    } else if (id === 'clima'){   // v12.13.2: o painel comprido com os tracinhos de vento
+      rr(c,-20,-12,40,13,3); fs(c,'#F7F8F9',2); c.strokeStyle = '#B9C0C6'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-16,-8); c.lineTo(16,-8); c.moveTo(-16,-4); c.lineTo(16,-4); c.stroke();
+      c.strokeStyle = '#8EC5E8'; c.lineWidth = 2; c.lineCap = 'round'; [-12,0,12].forEach(x => { c.beginPath(); c.moveTo(x,6); c.quadraticCurveTo(x+3,10,x,14); c.stroke(); }); c.lineCap = 'butt';
     } else if (id === 'triturador'){
       rr(c,-11,-14,22,16,3); fs(c,'#8E99A6',2); rr(c,-13,-17,26,5,2); fs(c,PAL.cromo,1.6);
       rr(c,-10,2,20,12,3); fs(c,PAL.inox,1.8);

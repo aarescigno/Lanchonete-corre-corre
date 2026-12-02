@@ -741,7 +741,7 @@ class Game {
     const cx = t.cx, cy = t.cy;
     grp.setState('eating');
     const tp = grp.tempos ? (dish.tempo || 0) : -1;   // v10, a refeição completa: 0 a entrada (come em TEMPOS.entrada.eat do tempo e a cozinha recebe o principal), 1 o principal
-    grp.timer = rand(grp.T.eat[0], grp.T.eat[1]) * (this.up.arcond ? AR.eat : this.up.ventilador ? 0.85 : 1) * (tp === 0 ? TEMPOS.entrada.eat : 1);
+    grp.timer = rand(grp.T.eat[0], grp.T.eat[1]) * (this.up.clima ? CLIMA_CENTRAL.eat : this.up.arcond ? AR.eat : this.up.ventilador ? 0.85 : 1) * (tp === 0 ? TEMPOS.entrada.eat : 1);
     grp.eatTotal = grp.timer;
     if (tp >= 0){
       grp.notaPrato(tp, dish.q);

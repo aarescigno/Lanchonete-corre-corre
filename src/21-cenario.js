@@ -75,7 +75,8 @@ function drawWall(ctx,g,t){
   drawWallCommon(ctx,g,t);
   if (industrial(g) && g.up && g.up.tvs && g.state !== 'menu') drawTvsParede(ctx,g,t);
   drawLuxoParede(ctx,g,t);   // v10.7: o pisca-pisca, a cortina de chita e os quadros
-  if (g && g.up && g.up.arcond) drawArCond(ctx,AR_X,52,t);   // v12.13.1: o Ar-condicionado
+  if (g && g.up && g.up.clima) drawClimaCentral(ctx,AR_X,54,t);   // v12.13.2: a Climatização central no lugar do split
+  else if (g && g.up && g.up.arcond) drawArCond(ctx,AR_X,52,t);   // v12.13.1: o Ar-condicionado
 }
 /* v12.13.1: o split branco de 70×18 px na parede do fundo (o topo em y 52), com a grade cinza e três tracinhos de vento azul-claro (parados com movimento reduzido); (x) é o centro */
 const AR_X = 520;
@@ -89,6 +90,34 @@ function drawArCond(ctx,x,y,t){
   ctx.save(); ctx.strokeStyle = 'rgba(142,197,232,.8)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
   [-16,0,16].forEach((dx,i) => { const ph = (t * 0.9 + i * 0.33) % 1, yy = y + 22 + ph * 16; ctx.globalAlpha = 1 - ph; ctx.beginPath(); ctx.moveTo(x+dx,yy); ctx.quadraticCurveTo(x+dx+3,yy+3,x+dx,yy+6); ctx.stroke(); });
   ctx.restore();
+}
+/* v12.13.2: o painel branco comprido da Climatização central (120×14 px, o topo em y 54) com frisos cinza e três tracinhos de vento azul-claro (parados com movimento reduzido); (x) é o centro */
+function drawClimaCentral(ctx,x,y,t){
+  ctx.fillStyle = 'rgba(34,32,28,.18)'; ctx.fillRect(x-58,y+14,116,3);
+  rr(ctx,x-60,y,120,14,4); fs(ctx,'#F7F8F9',2);
+  ctx.strokeStyle = '#B9C0C6'; ctx.lineWidth = 1.2; [4.5,9].forEach(d => { ctx.beginPath(); ctx.moveTo(x-54,y+d); ctx.lineTo(x+54,y+d); ctx.stroke(); });
+  circ(ctx,x+54,y+3,1.5); ctx.fillStyle = PAL.ok; ctx.fill();
+  ctx.save(); ctx.strokeStyle = 'rgba(142,197,232,.8)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  [-30,0,30].forEach((dx,i) => { const ph = RM ? 0.3 : (t * 0.9 + i * 0.33) % 1, yy = y + 18 + ph * 16; ctx.globalAlpha = RM ? 0.8 : 1 - ph; ctx.beginPath(); ctx.moveTo(x+dx,yy); ctx.quadraticCurveTo(x+dx+3,yy+3,x+dx,yy+6); ctx.stroke(); });
+  ctx.restore();
+}
+/* v12.13.2: a Iluminação de jantar: três luminárias pendentes (fio do topo até y 40 e cúpula âmbar de 16 px) em x 300, 450 e 600, com um halo âmbar embaixo de cada uma (o halo vai por baixo das pessoas) */
+const LUZ_X = [300, 450, 600];
+function drawLuzHalo(ctx){
+  LUZ_X.forEach(x => { const gr = ctx.createRadialGradient(x,62,0,x,62,60); gr.addColorStop(0,'rgba(232,163,61,.18)'); gr.addColorStop(1,'rgba(232,163,61,0)'); ctx.fillStyle = gr; ctx.fillRect(x-60,2,120,120); });
+}
+function drawLuzPendente(ctx,x){
+  ctx.strokeStyle = PAL.tinta; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,40); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x-8,50); ctx.quadraticCurveTo(x-8,40,x,40); ctx.quadraticCurveTo(x+8,40,x+8,50); ctx.closePath(); fs(ctx,'#E8A33D',1.6);
+  circ(ctx,x,51,2.4); fs(ctx,'#FFE9A6',1);
+}
+/* v12.13.2: o Lava-louças: a máquina de inox de 34×30 px sob a bancada da pia (metade esquerda), com a luzinha verde (fixa parada, piscando 1 vez por segundo enquanto lava) */
+function drawLavaLoucas(ctx,g,t){
+  const x = 778, y = 492, lava = g.state !== 'menu' && g.kitchen.sinkN > 0;
+  rr(ctx,x,y,34,30,4); fs(ctx,PAL.inox,2.2);
+  rr(ctx,x+4,y+12,26,15,3); fs(ctx,PAL.cromoEsc,1.4); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(x+6,y+14,10,2);
+  const on = !lava || RM || (t % 1) < 0.5;
+  circ(ctx,x+28,y+6,2.2); ctx.fillStyle = on ? PAL.ok : '#2F6B43'; ctx.fill(); ctx.strokeStyle = PAL.tinta; ctx.lineWidth = 1; ctx.stroke();
 }
 /* v12.13.1: a campainha dourada de balcão no passe: meia esfera de 6 px de raio com o pino; dá um pulinho de 0,2 s quando toca */
 function drawCampainha(ctx,g){
@@ -2288,6 +2317,7 @@ function drawKitchen(ctx,g,t){
     for (let i=0;i<n;i++){ const cy = 435-(i%4)*4 - (i>3?2:0); ell(ctx,927,cy,16,4); fs(ctx,i%2?'#f2f0e8':'#fff',1.8); ctx.fillStyle = '#B5651D'; circ(ctx,921,cy,1.6); ctx.fill(); ctx.fillStyle = '#7A4A2A'; circ(ctx,933,cy + 0.4,1.3); ctx.fill(); }
     if (n >= 4){ drawMosca(ctx,842,432,t,0); drawMosca(ctx,842,432,t,3); }
     rr(ctx,r.x+8,r.y+r.h-12,r.w-12,10,3); fs(ctx,PAL.cromo,2.2);
+    if (g.up.lavaLoucas) drawLavaLoucas(ctx,g,t);   // v12.13.2
   });
   glow('sink');
   drawEspuma(ctx,g,t);
