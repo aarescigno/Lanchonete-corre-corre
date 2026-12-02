@@ -587,7 +587,7 @@ class Game {
     }
   }
   get lucro(){ return this.money - this.custo - this.fixo; }
-  get trashFull(){ return this.trash >= TRASH.cap; }
+  get trashFull(){ return this.trash >= trashCap(this.up); }
   /* v9.6.11: a seta sobre a mesinha: marmita de entregador esperando, só nos dias 4 e 5 da carreira e na Missão zero */
   get setaMesinha(){
     if (this.state !== 'playing' || !(this.mode === 'treino' || (this.mode === 'carreira' && this.day && (this.day.n === 4 || this.day.n === 5)))) return false;
@@ -601,7 +601,7 @@ class Game {
   /* alguém além da Bia lava a louça (Dani ou Joca com a tarefa, ou o Tonhão com aumento) */
   get otherWasher(){ return this.ajud.some(h => h.does('lavar')) || this.kitchen.chef.wash > 0; }
   /* restos no lixo: +n, até encher */
-  addTrash(n){ this.trash = Math.min(TRASH.cap, this.trash + n); if (this.trashFull) this.stats.lixoCheio = true; }
+  addTrash(n){ this.trash = Math.min(trashCap(this.up), this.trash + n); if (this.trashFull) this.stats.lixoCheio = true; }
   /* lava até n pilhas da pia: devolve pratos limpos e joga os restos no lixo */
   washPiles(n){
     n = Math.min(n, this.kitchen.sinkN);
@@ -741,7 +741,7 @@ class Game {
     const cx = t.cx, cy = t.cy;
     grp.setState('eating');
     const tp = grp.tempos ? (dish.tempo || 0) : -1;   // v10, a refeição completa: 0 a entrada (come em TEMPOS.entrada.eat do tempo e a cozinha recebe o principal), 1 o principal
-    grp.timer = rand(grp.T.eat[0], grp.T.eat[1]) * (this.up.ventilador ? 0.85 : 1) * (tp === 0 ? TEMPOS.entrada.eat : 1);
+    grp.timer = rand(grp.T.eat[0], grp.T.eat[1]) * (this.up.arcond ? AR.eat : this.up.ventilador ? 0.85 : 1) * (tp === 0 ? TEMPOS.entrada.eat : 1);
     grp.eatTotal = grp.timer;
     if (tp >= 0){
       grp.notaPrato(tp, dish.q);
@@ -1369,9 +1369,9 @@ class Game {
     this.maq.forEach(o => { if (o.t > 0){ o.t -= dt; if (o.t <= 0){ Sfx.tone(1568, 0.12, 'sine', 0.05); this.addGlow('maquina'); } } });
     if (this.lotado) this.stats.lotadoT += dt;
     // v8.3.10: o Triturador mói 1 do lixo a cada TRASH.tritura segundos (o relógio só anda com lixo na lixeira)
-    if (this.up.triturador && this.trash > 0){
+    if (this.up.triturador && this.trash > 0){   // v12.13.1: o Compactador mói a cada COMPACTA.tritura
       this.trituraT += dt;
-      if (this.trituraT >= TRASH.tritura){ this.trituraT = 0; this.trash--; Sfx.noise(0.15, 0.05, 0, 300); }
+      if (this.trituraT >= (this.up.compactador ? COMPACTA.tritura : TRASH.tritura)){ this.trituraT = 0; this.trash--; Sfx.noise(0.15, 0.05, 0, 300); }
     } else this.trituraT = 0;
     { const F = TRASH.fumaca; this.fumacaT = this.trashFull ? Math.min(F.cresce, this.fumacaT + dt) : Math.max(0, this.fumacaT - dt * F.cresce / 3); }
     this.drinkUpdate(dt);

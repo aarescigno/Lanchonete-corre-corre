@@ -111,7 +111,7 @@ class Kitchen {
           this.plates[free] = { id:++this.pid, table:t.table, group:t.group, dish:t.dish, slot:free, age:0, crit, q, vip:!!(t.group && t.group.vip), tempo:t.tempo, casa };
           this.cooking.splice(i,1);
           this.game.usos.fogao++; this.game.usos.geladeira++;
-          Sfx.bell();
+          if (this.game.up.campainha){ Sfx.tone(2093, 0.15, 'sine', 0.05); this.campT = 0.2; } else Sfx.bell();   // v12.13.1: a Campainha no passe toca um "dim" curto e dá o pulinho
           this.game.addText(PLATE_SLOTS[free].x, PLATE_SLOTS[free].y - 34, 'Pronto!', PAL.mostarda, 16);
           // ingredientes (v7): o prato pronto já custou, mesmo que o grupo vá embora antes de comer
           // geladeira quebrada (v8): ingredientes mais caros enquanto ela não for consertada
@@ -120,6 +120,7 @@ class Kitchen {
         }
       }
     }
+    this.campT = Math.max(0, (this.campT || 0) - dt);
     this.plates.forEach(p => { if (p) p.age += dt; });
     this.marmJ.forEach(p => { if (p) p.age += dt; });
     // com aumento, o Tonhão lava 1 pilha da pia a cada chef.wash segundos

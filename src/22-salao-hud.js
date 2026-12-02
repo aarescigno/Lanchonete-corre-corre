@@ -230,6 +230,10 @@ function drawTable(ctx,g,t,tm,menu){
   seats.forEach((s,i) => { if (!s.front) drawChair(ctx,s.x,s.y,t.color,false,plast,estof,mv); });
   if (showPpl) seats.forEach((s,i) => { if (!s.front && i < grp.people.length) drawSeatPerson(ctx,g,grp,i,s,tm); });
   drawTableBody(ctx,t,true,g,tm);
+  if (g && g.up && g.up.cardMesa && !t.dirty && (!grp || grp.state === 'toTable' || grp.state === 'reading' || grp.state === 'wantOrder')){   // v12.13.1: o cardapinho em pé no centro do tampo (some quando o pedido é anotado, volta com a mesa limpa)
+    const cx = t.cx, cy = t.cy + 3;
+    ctx.beginPath(); ctx.moveTo(cx-4,cy+5); ctx.lineTo(cx+4,cy+5); ctx.lineTo(cx,cy-5); ctx.closePath(); fs(ctx,PAL.creme,1.4);
+  }
   if (grp && grp.critico && grp.caderno > 0 && grp.seated && seats[0]) drawCaderno(ctx,seats[0].x + 13,seats[0].y - 17,tm,RM,1.25);   // v10.9: a pista do crítico
   if (g.noite && !menu && t.open) drawVela(ctx,t.cx + t.hx * 0.5,t.cy - 2,tm,RM);   // v10.10: a vela de cada mesa aberta na noite da estrela
   if (t.cami && (menu || g.camiMesasOn)) drawAventalCami(ctx,t.cx + t.hx - 22,t.cy - 4);   // v9.6: o avental vinho da Cami no tampo

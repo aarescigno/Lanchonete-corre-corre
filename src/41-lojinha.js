@@ -140,6 +140,19 @@ function upgradeIcon(id){
       c.beginPath(); c.moveTo(0,0); c.lineTo(-15,-9); c.lineTo(-15,9); c.closePath(); fs(c,'#7A2E3B',2);
       c.beginPath(); c.moveTo(0,0); c.lineTo(15,-9); c.lineTo(15,9); c.closePath(); fs(c,'#7A2E3B',2);
       rr(c,-4,-5,8,10,2.5); fs(c,'#9A3C4C',1.8); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-12,-3); c.lineTo(-5,-1); c.moveTo(12,-3); c.lineTo(5,-1); c.stroke();
+    } else if (id === 'cardMesa'){   // v12.13.1: o cardapinho em pé: o triângulo creme com a borda e a linha de texto
+      c.beginPath(); c.moveTo(-11,12); c.lineTo(11,12); c.lineTo(0,-14); c.closePath(); fs(c,PAL.creme,2.2);
+      c.fillStyle = PAL.cromoEsc; c.fillRect(-4,-1,8,1.8); c.fillRect(-6,4,12,1.8);
+    } else if (id === 'compactador'){   // v12.13.1: a caixa de inox com a faixa amarela
+      rr(c,-14,-15,28,30,4); fs(c,PAL.inox,2); c.fillStyle = PAL.alerta; c.fillRect(-13,-11,26,6); circ(c,0,6,6); fs(c,PAL.tinta,1.4);
+      c.strokeStyle = PAL.ok; c.lineWidth = 2.4; c.beginPath(); c.arc(0,6,4.6,-Math.PI/2,Math.PI*0.7); c.stroke();
+    } else if (id === 'campainha'){   // v12.13.1: a campainha dourada de balcão
+      c.beginPath(); c.moveTo(-17,10); c.lineTo(17,10); c.lineTo(17,14); c.lineTo(-17,14); c.closePath(); fs(c,'#8B6A12',1.8);
+      c.beginPath(); c.arc(0,10,13,Math.PI,0); c.closePath(); fs(c,PAL.mostarda,2); c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(-8,0,3,5);
+      rr(c,-2,-7,4,6,1.5); fs(c,'#8B6A12',1.4);
+    } else if (id === 'arcond'){   // v12.13.1: o split branco com a grade e os tracinhos de vento
+      rr(c,-18,-13,36,16,4); fs(c,'#F4F6F7',2); rr(c,-14,-3,28,4,1.5); fs(c,'#B9C0C6',1.2);
+      c.strokeStyle = '#8EC5E8'; c.lineWidth = 2; c.lineCap = 'round'; [-10,0,10].forEach(x => { c.beginPath(); c.moveTo(x,7); c.quadraticCurveTo(x+3,11,x,15); c.stroke(); }); c.lineCap = 'butt';
     } else if (id === 'triturador'){
       rr(c,-11,-14,22,16,3); fs(c,'#8E99A6',2); rr(c,-13,-17,26,5,2); fs(c,PAL.cromo,1.6);
       rr(c,-10,2,20,12,3); fs(c,PAL.inox,1.8);

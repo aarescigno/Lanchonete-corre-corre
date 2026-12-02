@@ -114,6 +114,7 @@ const R={}; DIAS.forEach(n=>R[n]=[]);
 function jogaDia(n,man){
   g.up={}; g.save.up=g.up; order.slice(0,IND||AV?order.length:n-1).filter(id=>!(TE&&id==='maquina')).forEach(id=>g.up[id]=true);   // v10: no Terraço não há a água da espera
   if(process.env.BIA_NOVAS!=='0'){ if(IND||AV) g.up.luvas=true; if(AV){ g.up.bandejaG=g.up.pochete=g.up.amortece=true; g.up.corrida=g.up.tenis=true; } if(TE) g.up.gala=true; }   // v12.13: o bot compra as melhorias novas da Bia (BIA_NOVAS=0: sem elas, o antes da etapa 21a)
+  if(process.env.LOJA_NOVAS!=='0'&&(IND||AV)){ g.up.cardMesa=g.up.compactador=g.up.triturador=true; if(AV) g.up.campainha=g.up.arcond=g.up.ventilador=true; }   // v12.13.1: o bot compra as melhorias novas da lanchonete (LOJA_NOVAS=0: sem elas, o antes da etapa 21b)
   if(IND){ g.up.fogaoInd=true; g.up.tvs=true; g.up.assento='cadeira'; }
   if(AV){ g.up.fogaoInd=true; g.up.assento=TE?'poltrona':'sofa'; }
   g.save.cursos=cursosFor(n);

@@ -75,6 +75,29 @@ function drawWall(ctx,g,t){
   drawWallCommon(ctx,g,t);
   if (industrial(g) && g.up && g.up.tvs && g.state !== 'menu') drawTvsParede(ctx,g,t);
   drawLuxoParede(ctx,g,t);   // v10.7: o pisca-pisca, a cortina de chita e os quadros
+  if (g && g.up && g.up.arcond) drawArCond(ctx,AR_X,52,t);   // v12.13.1: o Ar-condicionado
+}
+/* v12.13.1: o split branco de 70×18 px na parede do fundo (o topo em y 52), com a grade cinza e três tracinhos de vento azul-claro (parados com movimento reduzido); (x) é o centro */
+const AR_X = 520;
+function drawArCond(ctx,x,y,t){
+  ctx.fillStyle = 'rgba(34,32,28,.18)'; ctx.fillRect(x-33,y+18,66,3);
+  rr(ctx,x-35,y,70,18,5); fs(ctx,'#F4F6F7',2);
+  rr(ctx,x-30,y+9,60,5,2); fs(ctx,'#B9C0C6',1.2);
+  ctx.strokeStyle = 'rgba(34,32,28,.35)'; ctx.lineWidth = 1; for (let i=-26;i<=26;i+=6){ ctx.beginPath(); ctx.moveTo(x+i,y+10); ctx.lineTo(x+i,y+13); ctx.stroke(); }
+  circ(ctx,x+27,y+4,1.6); ctx.fillStyle = PAL.ok; ctx.fill();
+  if (RM) return;
+  ctx.save(); ctx.strokeStyle = 'rgba(142,197,232,.8)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  [-16,0,16].forEach((dx,i) => { const ph = (t * 0.9 + i * 0.33) % 1, yy = y + 22 + ph * 16; ctx.globalAlpha = 1 - ph; ctx.beginPath(); ctx.moveTo(x+dx,yy); ctx.quadraticCurveTo(x+dx+3,yy+3,x+dx,yy+6); ctx.stroke(); });
+  ctx.restore();
+}
+/* v12.13.1: a campainha dourada de balcão no passe: meia esfera de 6 px de raio com o pino; dá um pulinho de 0,2 s quando toca */
+function drawCampainha(ctx,g){
+  const s = PLATE_SLOTS[0], x = s.x - 20, y = 270, hop = !RM && g.kitchen && g.kitchen.campT > 0 ? -4 * Math.sin(Math.PI * (1 - g.kitchen.campT / 0.2)) : 0;
+  ell(ctx,x,y+5,9,3); ctx.fillStyle = 'rgba(34,32,28,.18)'; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x-9,y+4+hop); ctx.lineTo(x+9,y+4+hop); ctx.lineTo(x+9,y+6); ctx.lineTo(x-9,y+6); ctx.closePath(); fs(ctx,'#8B6A12',1.4);
+  ctx.beginPath(); ctx.arc(x,y+hop,6,Math.PI,0); ctx.closePath(); fs(ctx,PAL.mostarda,1.8);
+  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(x-3.5,y-4+hop,1.8,2.5);
+  rr(ctx,x-1,y-9+hop,2,3,1); fs(ctx,'#8B6A12',1);
 }
 /* ============================================================
    ÁREA INDUSTRIAL (v9): cimento queimado cinza (mais escuro e liso que o da Garagem), parede de tijolinho pintado de
@@ -1758,8 +1781,9 @@ function drawFumacaVerde(ctx,x,y,t,big){
 }
 function drawTrash(ctx,on,t,g){
   const x = 723, y = 530;
-  const lv = g && g.state !== 'menu' ? g.trash : 0, cheia = lv >= TRASH.cap;
-  const f = Math.min(1, lv / TRASH.cap);   // v8.3.10: a lata vai do cinza ao esverdeado conforme enche
+  const cap = trashCap(g && g.up);   // v12.13.1: o Compactador, a lixeira cabe 9
+  const lv = g && g.state !== 'menu' ? g.trash : 0, cheia = lv >= cap;
+  const f = Math.min(1, lv / cap);   // v8.3.10: a lata vai do cinza ao esverdeado conforme enche
   const ab = g && g.state !== 'menu' && (g.bia.emptying || g.dani.emptying || g.joca.emptying) ? (RM ? 0.6 : 0.65 + 0.6*Math.sin(t*7)) : null;   // esvaziando: tampa abrindo e fechando
   if (cheia) drawSacoLixo(ctx,x-23,y-3);   // à esquerda, atrás da lata (à direita fica a parede da cozinha)
   shadowEll(ctx,x,y,20,5,0.18);
@@ -1779,7 +1803,13 @@ function drawTrash(ctx,on,t,g){
   }
   rr(ctx,x-7,y-4,14,5,2); fs(ctx,PAL.tinta,1.2);
   txt(ctx,'LIXO',x,y-21,9,'#fff','center',FB);
-  if (g && g.up && g.up.triturador){
+  if (g && g.up && g.up.compactador){
+    // v12.13.1: o Compactador, no lugar da caixinha do Triturador: uma caixa de inox 50% mais alta (a largura fica, a parede da cozinha está ao lado), com a faixa amarela e o mesmo anel do tempo
+    rr(ctx,x+22,y-22,13,21,3); fs(ctx,PAL.inox,1.9);
+    ctx.fillStyle = PAL.alerta; ctx.fillRect(x+23,y-20,11,4); ctx.fillStyle = PAL.tinta; ctx.fillRect(x+23,y-16,11,1);
+    circ(ctx,x+28.5,y-8,5); fs(ctx,PAL.tinta,1.2);
+    if (lv > 0){ ctx.strokeStyle = PAL.ok; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(x+28.5,y-8,4.2,-Math.PI/2,-Math.PI/2 + TAU * Math.min(1, (g.trituraT || 0) / COMPACTA.tritura)); ctx.stroke(); }
+  } else if (g && g.up && g.up.triturador){
     // v8.3.10: o Triturador, uma caixinha na base com o anel do tempo até moer o próximo
     rr(ctx,x+22,y-15,13,14,3); fs(ctx,PAL.inox,1.8);
     circ(ctx,x+28.5,y-8,4.2); fs(ctx,PAL.tinta,1.2);
@@ -1787,8 +1817,8 @@ function drawTrash(ctx,on,t,g){
   }
   if (g && g.state !== 'menu'){
     // nível: um tracinho por gominho na lateral
-    for (let i=0;i<TRASH.cap;i++){ ctx.fillStyle = i < lv ? (cheia ? PAL.perigo : (lv >= TRASH.cap - 2 ? PAL.alerta : PAL.ok)) : 'rgba(255,255,255,.35)'; ctx.fillRect(x+16,y-6-i*4.4,4,3.2); }
-    if (lv >= TRASH.cap - 2 && !cheia) drawFumacaVerde(ctx,x-2,y-50,t,false);
+    for (let i=0;i<cap;i++){ ctx.fillStyle = i < lv ? (cheia ? PAL.perigo : (lv >= cap - 2 ? PAL.alerta : PAL.ok)) : 'rgba(255,255,255,.35)'; ctx.fillRect(x+16,y-6-i*4.4,4,3.2); }
+    if (lv >= cap - 2 && !cheia) drawFumacaVerde(ctx,x-2,y-50,t,false);
     if (cheia){
       drawFumacaVerde(ctx,x-24,y-33,t,true);
       drawFumacaVerde(ctx,x-2,y-50,t + 0.6,true);
@@ -1978,7 +2008,8 @@ const BAND_JOGO = ['#2E9B4F','#F2C23D'];   // v10.6: o jogo do Brasil, verde e a
 /* v11.16.1: o preguinho das pontas de cada fio */
 function drawPrego(ctx,x,y){ circ(ctx,x,y,2.2); fs(ctx,'#6E6A63',1.2); }
 function drawBandeirinhas(ctx,cores,tm){
-  const x0 = -CALCADA.w + 22, x1 = -8;   // v11.16.1: do pilar da esquerda ao da porta, presas com prego cores = cores || BAND_FERIADO;
+  cores = cores || BAND_FERIADO;   // v12.13.1: o comentário da linha de baixo engolia esta linha e o dia de feriado quebrava o desenho
+  const x0 = -CALCADA.w + 22, x1 = -8;   // v11.16.1: do pilar da esquerda ao da porta, presas com prego
   const pt = u => ({ x:x0 + (x1 - x0)*u, y:2 + 7*4*u*(1 - u) });
   ctx.strokeStyle = PAL.tinta; ctx.lineWidth = 1.8; ctx.beginPath();
   for (let i=0;i<=24;i++){ const p = pt(i/24); i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y); } ctx.stroke();
@@ -2138,6 +2169,7 @@ function drawKitchen(ctx,g,t){
   }
   ctx.save(); ctx.translate(942,220); ctx.fillStyle = PAL.mostarda; ctx.beginPath(); ctx.arc(0,2,7,Math.PI,0); ctx.lineTo(8,6); ctx.lineTo(-8,6); ctx.closePath(); fs(ctx,PAL.mostarda,2); circ(ctx,0,-6,2); fs(ctx,PAL.cromo,1.5); ctx.restore();
   rr(ctx,r.x+8,r.y+r.h-14,r.w-12,12,3); fs(ctx,PAL.cromo,2.2);
+  if (g.up && g.up.campainha) drawCampainha(ctx,g);
   for (let i=0;i<PLATE_SLOTS.length;i++){
     const s = PLATE_SLOTS[i], p = g.kitchen.plates[i];
     ell(ctx,s.x,s.y+4,19,10); ctx.fillStyle = 'rgba(34,32,28,.12)'; ctx.fill();
@@ -2148,7 +2180,7 @@ function drawKitchen(ctx,g,t){
       if (p.vip){ ctx.strokeStyle = PAL.mostarda; ctx.lineWidth = 3; ell(ctx,s.x,s.y+bounce,17,9); ctx.stroke(); }
       drawDish(ctx,p.dish,s.x,s.y+bounce,1.1,false,p.group && p.group.carnes && p.group.carnes[0]);
       // v8.6.8: o vapor some aos poucos enquanto o prato espera (parado, sem balançar, com movimento reduzido)
-      const vp = pratoVapor(p.age);
+      const vp = pratoVapor(p.age, g.up);
       if (vp > 0.02){
         ctx.save(); ctx.strokeStyle = 'rgba(120,130,140,' + (0.75*vp).toFixed(2) + ')'; ctx.lineWidth = 2; ctx.lineCap = 'round';
         [-7,0,7].forEach((dx,j) => { const w = RM ? 0 : Math.sin(t*3 + j*2 + i)*2, y0 = s.y-14+bounce;
