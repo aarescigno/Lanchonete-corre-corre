@@ -4,6 +4,19 @@ Retornos com destino já feito, movidos de `docs/PROPOSTAS.md` em 30/10/2026 sem
 
 ---
 
+## 30/11 — usuário: melhorias da Bia e da lanchonete nos pontos altos
+> "Tô sentindo falta de ter upgrades para BIA, de ter upgrades de melhorias do ambiente, do salão, sabe? Não do salão, melhorias da lanchonete. Parece que essas coisas ficaram velhas e se perderam agora que eu cheguei na Avenida Brasil, sabe?"
+
+Conferido no código (v12.12.2): as melhorias da Bia (`BIA_IDS`: Tênis novos, Tênis de corrida, Bandeja, Livrinho de Sudoku) são todas da Garagem; as da lanchonete (`UPGRADES`: Cafeteira, Ventilador, Triturador, Jogo de pratos) também, e só a água troca por ponto (Jarra de suco, Águas saborizadas) e a Louça fina entra no Terraço. Na Avenida, de novo, só a água e os sofás da espera.
+
+**Destino:** Etapa 21 do `docs/PLANO.md`, planejada em 01/12 com entrevista (escolhas: "criar novos e evoluir existentes, Bia e lanchonete podem ir em etapas diferentes"): 21a, `docs/spec-v12.13.md` (Luvas de borracha, Bandeja grande, Tênis de amortecimento, Pochete, Uniforme de gala); 21b, `docs/spec-v12.13.1.md` (Cardápio na mesa, Compactador, Campainha no passe, Ar-condicionado); 21c, `docs/spec-v12.13.2.md` (Lava-louças, Iluminação de jantar, Climatização central).
+
+Na mesma conversa, em 01/12: "Talvez eu queira mais coisas, liberadas a cada nível para bia e lanchonete, pode ser alternado o que recebe em mais quantidade, mas importante que todos recebam pelo menos um pouco a cada nível." (virou a alternância: a lanchonete recebe mais na área industrial e no Terraço, a Bia na Avenida).
+
+---
+
+---
+
 ## 27/11 — usuário: easter eggs, os 5 toques nos personagens
 > "adicionar easter eggs ao jogo. Um easter egg interessante é quando alguém tocar 5 vezes em algum dos personagens, em cada um dos personagens, tipo na Bia, ou na Dani, ou no Joca, ou no Canhão, etc. Os personagens vão fazer uma coisinha diferentinha. Dá uma dançadinha, uma coisa bem rapidinha assim, com uma giradinha, cada um faz uma coisinha diferente. E é isso por enquanto. Sugira mais easter eggs nesse estilo. Além desse, né?"
 

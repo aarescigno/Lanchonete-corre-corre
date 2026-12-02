@@ -197,6 +197,7 @@ A cena final animada (oito cenas, no motor da abertura), os créditos, a placa n
 | 19a | O salão que cabe o teto e a troca de mesas | v12.11 | feita em 27/11 (`docs/spec-v12.11.md`; `smoke125`; `salaoTroca`, o estoque na faixa do alto, `SALAO.gap` 30 e as áreas maiores) |
 | 19c | O couvert cinza e a cabecinha nos cursos | v12.11.2 | feita em 27/11 (`docs/spec-v12.11.2.md`; `smoke127`; `cursoCabeca`) |
 | 20a | As dancinhas escondidas (os 5 toques na equipe) | v12.12 | feita em 28/11 (`docs/spec-v12.12.md`; `smoke128`; `g.eggs`, `danca`, `eggAt`) |
+| 20b | Os outros segredos e a dança da equipe | v12.12.1 | feita em 28/11 (`docs/spec-v12.12.1.md`; `smoke129`; `g.dancou`, `g.festa`) |
 
 ## Etapa 1a — Jogo justo: dá para não perder ninguém (v7.1)
 > **Feita em 15/10 (v7.1, `docs/spec-v7.1.md`).** Decisões: A + B; no Turno sem fim vale o ritmo da fila justa, sem o piso; ícone "aguardando mesa" sim. A medição mostrou que, com a equipe, a maior parte das perdas era a espera pelo prato, e não a fila. O que sobra é o limite de louça nos dias de 6 mesas: o bot afiado só chega ao alvo (0 perdidos em 94% dos dias) comprando o Jogo de pratos primeiro. A louça não mudou; se jogadores reclamarem da espera pelo prato, a etapa 1b pode rever `dishStock` ou a mecânica D. Metas sem mudança.
@@ -2146,3 +2147,12 @@ Pedido do usuário de 27/11 (`docs/PROPOSTAS.md`), planejada em 27/11 (Opus) e d
   **Modelo:** Sonnet, esforço alto (a ordem do toque no `onDown` e sete desenhos novos conferidos em captura)
 - **20b** (`docs/spec-v12.12.1.md`): o fiscal, os músicos e a Bia grande do menu também dançam; a campainha do balcão ("Já vai, já vai!"); o Tonhão gripado espirra três vezes; e, se todos da equipe dançaram no dia, a festa no fim do expediente.
   **Modelo:** Sonnet, esforço alto (muitas partes ao mesmo tempo: o menu, a cozinha, a festa no fim do dia e cinco desenhos novos)
+
+## Etapa 21 — As melhorias novas da Bia e da lanchonete nos pontos altos (21a, v12.13; 21b, v12.13.1; 21c, v12.13.2)
+Retorno de 30/11 (`docs/PROPOSTAS.md`): as melhorias da Bia e da lanchonete paravam na Garagem. A cada ponto, as duas recebem ao menos um item, e o lado que recebe mais alterna: a lanchonete na área industrial, a Bia na Avenida, a lanchonete no Terraço. Os degraus (o item novo acima de um velho) cobram a troca pela mesma conta (`upPreco`, da 21a). Planejada em 01/12 (Opus), com entrevista, em 3 sessões, na ordem:
+- **21a** (`docs/spec-v12.13.md`): Luvas de borracha (área industrial); Bandeja grande, Tênis de amortecimento e Pochete (Avenida); Uniforme de gala (Terraço), desenhados na Bia; a escada de degraus.
+  **Modelo:** Sonnet, esforço alto (cinco itens; a Pochete mexe na regra das mãos)
+- **21b** (`docs/spec-v12.13.1.md`): Cardápio na mesa e Compactador (área industrial, troca do Triturador), Campainha no passe e Ar-condicionado (Avenida, troca do Ventilador), desenhados no salão e na cozinha.
+  **Modelo:** Sonnet, esforço médio (quatro itens com regras e valores dados; desenho com coordenadas dadas)
+- **21c** (`docs/spec-v12.13.2.md`): Lava-louças, Iluminação de jantar e Climatização central (troca do Ar-condicionado), no Terraço.
+  **Modelo:** Sonnet, esforço médio (três itens com regras, valores e coordenadas dados)

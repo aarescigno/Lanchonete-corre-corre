@@ -1,6 +1,6 @@
 # v12.13.2 — As melhorias novas da lanchonete no Terraço (etapa 21c)
 
-**Situação:** aprovada (01/12)
+**Situação:** entregue em 02/12
 **Origem:** retorno do usuário em 30/11 (`docs/PROPOSTAS.md`); pedido de 01/12, na mesma conversa: "mais coisas, liberadas a cada nível para Bia e lanchonete [...] alternado o que recebe em mais quantidade, mas [...] todos recebam pelo menos um pouco a cada nível".
 
 ## Objetivo
@@ -96,12 +96,12 @@ A Bia recebe ali o Uniforme de gala (v12.13).
 - `tests/bot.js`: o bot compra as três no Terraço.
 
 ## Tarefas
-- [ ] T1 Smoke novo `smoke133` com os critérios de aceite (falhando) e no `run_all.sh`.
-- [ ] T2 Constantes, `UPGRADES` (com `de`), `LUXO.luz`, fichas e ícones do Manual.
-- [ ] T3 Lava-louças (cozinha), Climatização (tempo de comer) e `pacMesa` (paciência nas mesas, junto do Ar da v12.13.1).
-- [ ] T4 Desenho: ícones, luminárias e halo, painel da Climatização, Lava-louças; captura `shot_v12_13_2.js` conferida e apagada.
-- [ ] T5 Bot e balanceamento (CA11).
-- [ ] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `smoke86`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
+- [x] T1 Smoke novo `smoke133` com os critérios de aceite (falhando) e no `run_all.sh`.
+- [x] T2 Constantes, `UPGRADES` (com `de`), `LUXO.luz`, fichas e ícones do Manual.
+- [x] T3 Lava-louças (cozinha), Climatização (tempo de comer) e `pacMesa` (paciência nas mesas, junto do Ar da v12.13.1).
+- [x] T4 Desenho: ícones, luminárias e halo, painel da Climatização, Lava-louças; captura `shot_v12_13_2.js` conferida e apagada.
+- [x] T5 Bot e balanceamento (CA11).
+- [x] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `smoke86`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
 
 ## Avisos para a execução
 - Faça depois da v12.13.1: a escada de degraus (`de`, `upPreco`, o "sai da lojinha") vem da v12.13, e o Ar (o `AR.pac` em `patPer` e o split na parede), da v12.13.1. Aqui `pacMesa` junta o Ar com o resto.
@@ -117,6 +117,16 @@ A Bia recebe ali o Uniforme de gala (v12.13).
 Nenhuma.
 
 ## Desvios
-(no fechamento)
+- **`CLIMA_CENTRAL`, não `CLIMA`:** a constante `CLIMA` já existe (o clima de chuva e feriado, `src/10-constantes.js`), então a nova, com os mesmos valores (`eat:0.65`, `pac:0.15`), chama-se `CLIMA_CENTRAL`.
+- **CA5 com o `AR.pac` de hoje:** a spec supôs `AR.pac` 0,1 (÷ 0,8 com o Ar e a Iluminação), mas a 21b baixou para 0,05 (Desvios da v12.13.1). Mantida a regra da spec (`pacMesa`: o maior entre a Climatização e o Ar, mais a Iluminação): com o Ar e a Iluminação sai 0,05 + 0,1 = ÷ 0,85, e o `smoke133` confere por `AR.pac`.
+- **CA11 (balanceamento):** `EQUIPE=auto PONTO=terraco node balance.js 20`, dias 8 a 10 ("passou" = metas cumpridas): com as três (e o resto das novas) 1/20, 0/20 e 4/20 (8%); antes (`LOJA_NOVAS=0 BIA_NOVAS=0`) 0/20 nos três. Muito abaixo de 97%, então `CLIMA_CENTRAL.pac` e `LUZ.pac` ficaram em 0,15 e 0,1. O Terraço do bot já era difícil antes.
+- **Lava-louças:** a luz pisca enquanto `kitchen.sinkN > 0` (há louça na pia), não só no instante em que lava; fica em x 778, y 492 (34×30), encostando na borda de baixo da cuba. O `lavaT` zera quando a pia esvazia.
+- **Halo e luminárias:** o halo tem centro em (x, 62); a cúpula fica em y 40 a 50, com a lâmpada em y 51 (as luminárias entram na ordem por y com y 44). As do Terraço (da decoração) não mudam.
+- **Testes:** `smoke133` com 24 checagens; a medição do tempo de comer usa 80 sentadas (a semente não é fixa), tolerância de 0,15. `balance.js` e `carreira.js` compram as três no Terraço (`LOJA_NOVAS=0` desliga; o `balance.js` agora também compra o resto da 21b no Terraço).
 
 **Modelo:** Sonnet, esforço médio (três itens com regras, valores e coordenadas dados; reaproveita a escada da v12.13 e o Ar da v12.13.1)
+
+## Testes medidos
+- `smoke133`: 24 checagens (CA1 a CA10), todas verdes; `smoke86` ajustado à lista com a v12.13.2 (49 linhas) e `smoke53` às 97 fichas.
+- `balance.js` `EQUIPE=auto PONTO=terraco` 20 rodadas (CA11): 1/20, 0/20 e 4/20 nos dias 8 a 10 (antes 0/20 nos três).
+- Captura `shot_v12_13_2.js` (CA12) conferida em recortes ampliados e apagada: as luminárias com o halo, o painel da Climatização sob o cartaz de preços (sem o split), o Lava-louças sob a pia com a luzinha acesa e os 3 ícones nas Melhorias (modo dev).

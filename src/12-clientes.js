@@ -445,7 +445,7 @@ class Group {
     const g = this.game, eq = g.save.equipe;
     const amb = ambienteEffect(eq) + g.ambienteEv;   // v10.6: no dia de jogo, a TV ligada acalma a espera
     if (amb && this.state !== 'queue') m /= 1 - amb;
-    if (g.up && g.up.arcond && this.state !== 'queue') m /= 1 - AR.pac;   // v12.13.1: o Ar-condicionado: nas mesas a paciência cai mais devagar
+    if (this.state !== 'queue'){ const pm = pacMesa(g.up); if (pm) m /= 1 - pm; }   // v12.13.1/2: o Ar, a Climatização e a Iluminação: nas mesas a paciência cai mais devagar (pacMesa)
     return m;
   }
   setState(s){
