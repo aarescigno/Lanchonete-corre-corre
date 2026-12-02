@@ -445,6 +445,7 @@ class Group {
     const g = this.game, eq = g.save.equipe;
     const amb = ambienteEffect(eq) + g.ambienteEv;   // v10.6: no dia de jogo, a TV ligada acalma a espera
     if (amb && this.state !== 'queue') m /= 1 - amb;
+    if (g.up && g.up.arcond && this.state !== 'queue') m /= 1 - AR.pac;   // v12.13.1: o Ar-condicionado: nas mesas a paciência cai mais devagar
     return m;
   }
   setState(s){
@@ -614,7 +615,7 @@ class Group {
           this.setState('reading');
           if (this.critico) this.caderno = CRITICO.caderno;   // v10.9: logo depois de sentar
           if (this.braulio) this.diz(NOITE.falas.senta);   // v10.10
-          this.timer = rand(this.T.read[0], this.T.read[1]);
+          this.timer = rand(this.T.read[0], this.T.read[1]) * (this.game.up.cardMesa ? CARD_MESA.ler : 1);   // v12.13.1: o Cardápio na mesa
         }
         break;
       case 'reading':

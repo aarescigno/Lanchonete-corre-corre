@@ -17,10 +17,9 @@ Origem: retorno do Renan Martorelli (beta-tester) e conversa com o Arthur (15/10
 |---|---|---|---|
 | 5 | ~~Modo História, parte 1~~: juntou-se à 2f e aos capítulos da 3a, 3b e 4a (28/10) | — | — |
 | 14b | O bot humano, calibrado pelos relatórios | — (testes) | depois dos relatórios dos testers |
-| 20a | As dancinhas escondidas (os 5 toques na equipe) | v12.12 | feita em 28/11 (`docs/spec-v12.12.md`; `smoke128`; `g.eggs`, `danca`, `eggAt`) |
 | 20b | Os outros segredos e a dança da equipe | v12.12.1 | feita em 28/11 (`docs/spec-v12.12.1.md`; `smoke129`; `g.dancou`, `g.festa`) |
 | 21a | As melhorias novas da Bia | v12.13 | feita em 01/12 (`docs/spec-v12.13.md`; `smoke131`; `upPreco`, `upSai`, `handLayout` com a Pochete) |
-| 21b | As melhorias novas da lanchonete | v12.13.1 | planejada em 01/12 (`docs/spec-v12.13.1.md`, aprovada); depois da 21a |
+| 21b | As melhorias novas da lanchonete | v12.13.1 | feita em 02/12 (`docs/spec-v12.13.1.md`; `smoke132`; Cardápio na mesa, Compactador, Campainha e Ar-condicionado) |
 | 21c | As melhorias novas da lanchonete no Terraço | v12.13.2 | planejada em 01/12 (`docs/spec-v12.13.2.md`, aprovada); depois da 21b |
 
 ---

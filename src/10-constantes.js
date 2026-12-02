@@ -1069,9 +1069,17 @@ const ENTREGA_CHEGA = { brilho:1.2, letreiro:0.8 };   // v11.16.1: a encomenda b
 /* prato quente (v8.6.8): o prato que espera no balcão da cozinha fica quente até `quente` s; depois perde nota de comida
    (até `perde`, em `rampa` s). `friaDe` é a perda a partir da qual o cliente reclama que veio frio */
 const PRATO = { quente:8, perde:1.5, rampa:20, friaDe:0.5 };
-function pratoPerde(age){ return PRATO.perde * clamp((age - PRATO.quente) / PRATO.rampa, 0, 1); }
+/* v12.13.1 (etapa 21b): as melhorias novas da lanchonete. Cardápio na mesa: quem senta lê em `ler` do tempo de hoje; Compactador: mói o lixo a cada `tritura` s e a lixeira cabe `cap`;
+   Campainha no passe: o prato fica quente `quente` s (no lugar de PRATO.quente); Ar-condicionado: `eat` do tempo de comer (no lugar dos 0,85 do Ventilador) e a paciência nas mesas cai `pac` mais devagar */
+const CARD_MESA = { ler:0.75 };
+const COMPACTA = { tritura:15, cap:9 };
+const CAMPAINHA = { quente:14 };
+const AR = { eat:0.75, pac:0.05 };
+function trashCap(up){ return up && up.compactador ? COMPACTA.cap : TRASH.cap; }
+function pratoQuente(up){ return up && up.campainha ? CAMPAINHA.quente : PRATO.quente; }
+function pratoPerde(age, up){ return PRATO.perde * clamp((age - pratoQuente(up)) / PRATO.rampa, 0, 1); }
 /* quanto do vapor ainda resta (1 quente, 0 frio de vez) */
-function pratoVapor(age){ return 1 - clamp((age - PRATO.quente) / PRATO.rampa, 0, 1); }
+function pratoVapor(age, up){ return 1 - clamp((age - pratoQuente(up)) / PRATO.rampa, 0, 1); }
 const MARMITA = { adiantar:false,   // v9.6.2: o '+ marmita' desligado até vir a estufa (retorno de 01/11); o código fica
   embalagem:2, efood:0.15, vagas:2, reserva:1, validade:60, prato:'pf', fila:3,
   gap:12 };   // v9.6.5: dois entregadores comuns chegam com pelo menos `gap` s de diferença
@@ -2089,7 +2097,7 @@ const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.13';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.13.1';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */
@@ -2155,7 +2163,12 @@ const UPGRADES = [
   { id:'bandejaG',   name:'Bandeja grande',       cost:600,  de:['bandeja'], nivel:3 },
   { id:'amortece',   name:'Tênis de amortecimento', cost:900, de:['corrida', 'tenis'], nivel:3 },
   { id:'pochete',    name:'Pochete',              cost:450,  nivel:3 },
-  { id:'gala',       name:'Uniforme de gala',     cost:1500, nivel:4 }
+  { id:'gala',       name:'Uniforme de gala',     cost:1500, nivel:4 },
+  // v12.13.1 (etapa 21b): as melhorias novas da lanchonete (o Compactador e o Ar-condicionado são os degraus acima do Triturador e do Ventilador)
+  { id:'cardMesa',   name:'Cardápio na mesa',     cost:200,  nivel:2 },
+  { id:'compactador', name:'Compactador',         cost:450,  de:['triturador'], nivel:2 },
+  { id:'campainha',  name:'Campainha no passe',   cost:250,  nivel:3 },
+  { id:'arcond',     name:'Ar-condicionado',      cost:900,  de:['ventilador'], nivel:3 }
 ];
 /* v12.13: a escada de degraus. O preço de quem tem um degrau de baixo é o cost menos 3/4 do cost do mais alto que já tem (de cima para baixo em `de`), para baixo de 5 em 5; sem nenhum, o cost */
 function upPreco(u, up){
@@ -2338,6 +2351,10 @@ const MANUAL = [
   { id:'l-amortece',   aba:'lojinha', nome:'Tênis de amortecimento', linha:'A Bia anda ainda mais rápido.' },
   { id:'l-pochete',    aba:'lojinha', nome:'Pochete', linha:'As comandas vão na pochete, e as mãos da Bia ficam livres.' },
   { id:'l-gala',       aba:'lojinha', nome:'Uniforme de gala', linha:'A mesa VIP atendida pela Bia sai mais feliz e deixa mais gorjeta.' },
+  { id:'l-cardMesa',   aba:'lojinha', nome:'Cardápio na mesa', linha:'Quem senta escolhe o pedido mais rápido.' },   // v12.13.1
+  { id:'l-compactador', aba:'lojinha', nome:'Compactador', linha:'Some com o lixo mais rápido, e a lixeira demora mais a encher.' },
+  { id:'l-campainha',  aba:'lojinha', nome:'Campainha no passe', linha:'O prato pronto fica quente por mais tempo no passe.' },
+  { id:'l-arcond',     aba:'lojinha', nome:'Ar-condicionado', linha:'A freguesia come mais rápido e espera na mesa com mais calma.' },
   { id:'l-tvsom',      aba:'lojinha', nome:'TV e som', linha:'Distraem quem está nas mesas: a paciência dura mais. Gastam luz.' },
   { id:'l-tvs',        aba:'lojinha', nome:'TVs com sertanejo', linha:'A paciência nas mesas dura mais; sem anúncios, mais ainda.' },
   { id:'l-assento',    aba:'lojinha', nome:'Assento da espera', linha:'Quem espera sentado perde a paciência mais devagar.' },

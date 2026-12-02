@@ -32,7 +32,7 @@ ok(!fit([K('ticket'),K('dirty'),K('dish')],true),'mão das comandas não leva ma
 ok(g.stationAt(910,350)==='juice' && g.stationAt(820,350)==='coffee','balcão de sucos ao lado do cafezinho');
 
 /* upgrade */
-{ const u=L.UPGRADES.find(x=>x.id==='bandeja'); ok(u && u.cost>0,'bandeja na lojinha'); ok(L.UPGRADES.length===15,'15 melhorias (com os Tênis de corrida, v7.3, o Triturador, v8.3.10, o Livrinho de Sudoku, v8.6.3, a Louça fina do Terraço, v10.1, e as 5 da Bia da v12.13: Luvas, Bandeja grande, Tênis de amortecimento, Pochete e Uniforme de gala)'); }
+{ const u=L.UPGRADES.find(x=>x.id==='bandeja'); ok(u && u.cost>0,'bandeja na lojinha'); ok(L.UPGRADES.length===19,'19 melhorias (com os Tênis de corrida, v7.3, o Triturador, v8.3.10, o Livrinho de Sudoku, v8.6.3, a Louça fina do Terraço, v10.1, as 5 da Bia da v12.13: Luvas, Bandeja grande, Tênis de amortecimento, Pochete e Uniforme de gala, e as 4 da lanchonete da v12.13.1: Cardápio na mesa, Compactador, Campainha e Ar-condicionado)'); }
 
 /* agenda: suco só a partir do dia 3 */
 for(const n of [1,2]){ let any=false; for(let k=0;k<20;k++){ g.resetDay(n); const grp=new L.Group(g,'estudante',1,0); if(grp.juiceWant) any=true; } ok(!any,'dia '+n+' sem suco'); }

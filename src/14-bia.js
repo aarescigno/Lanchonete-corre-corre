@@ -158,7 +158,7 @@ class Waitress {
       const drinks = this.hands.filter(h => BEBIDAS_MAO[h.kind]).length;
       if (!this.hands.length && g.trash > 0) return TRASH.empty;
       // não cabe e só há bebidas nas mãos: joga tudo e esvazia em seguida
-      if (drinks && drinks === this.hands.length && drinks > TRASH.cap - g.trash) return 0.3 + TRASH.empty;
+      if (drinks && drinks === this.hands.length && drinks > trashCap(g.up) - g.trash) return 0.3 + TRASH.empty;
     }
     return 0.3;
   }
@@ -254,7 +254,7 @@ class Waitress {
       const p = ach.p;
       ach.arr[ach.i] = null;
       if (p.kind === 'marmita'){ this.hands.push(marmitaMao(p)); Sfx.blip(); return; }
-      const perde = pratoPerde(p.age);   // v8.6.8: esfriou no balcão
+      const perde = pratoPerde(p.age, g.up);   // v8.6.8: esfriou no balcão
       // v10.8: o prato da casa leva uma pétala (só a Bia põe): gasta uma e sai Prato da Rosa, sempre caprichado (no modo dev, "Pétala: Sempre" põe sem gastar)
       const sempre = DEV.on && DEV.forca.rosa === 'sempre', rosa = !!p.casa && (this.petalas > 0 || sempre);
       if (rosa && this.petalas > 0 && !sempre) this.petalas--;
@@ -306,7 +306,7 @@ class Waitress {
       const lixo = this.hands.filter(h => BEBIDAS_MAO[h.kind]);
       const mj = this.hands.filter(h => h.kind === 'marmita' && h.jogar);   // v9.6.5: a marmita sem dono, com o X vermelho (o entregador desistiu)
       if (!lixo.length && mj.length){
-        if (g.trash >= TRASH.cap) return this.fail('Lixo cheio!');
+        if (g.trash >= trashCap(g.up)) return this.fail('Lixo cheio!');
         mj.forEach(h => this.hands.splice(this.hands.indexOf(h), 1));
         g.addTrash(mj.length); g.stats.jogadas += mj.length;
         g.addText(this.x, this.y - 82, 'Pro lixo!', PAL.perigo, 15);
@@ -320,8 +320,8 @@ class Waitress {
       }
       // se as bebidas não cabem, a lixeira aceita todas uma última vez e a Bia já esvazia em seguida,
       // mas só se ela tiver apenas bebidas nas mãos (para esvaziar, as mãos precisam ficar livres)
-      const overflow = lixo.length > TRASH.cap - g.trash;
-      if (overflow && lixo.length < this.hands.length) return this.fail(g.trash >= TRASH.cap ? 'Lixo cheio!' : 'Não cabe tudo!');
+      const overflow = lixo.length > trashCap(g.up) - g.trash;
+      if (overflow && lixo.length < this.hands.length) return this.fail(g.trash >= trashCap(g.up) ? 'Lixo cheio!' : 'Não cabe tudo!');
       const fora = lixo;
       fora.forEach(h => this.hands.splice(this.hands.indexOf(h), 1));
       g.addTrash(fora.length);

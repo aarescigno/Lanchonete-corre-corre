@@ -1,6 +1,6 @@
 # v12.13.1 — As melhorias novas da lanchonete (etapa 21b)
 
-**Situação:** aprovada (01/12)
+**Situação:** entregue em 02/12
 **Origem:** retorno do usuário em 30/11 (`docs/PROPOSTAS.md`, "melhorias da Bia e da lanchonete nos pontos altos"); entrevista de 01/12.
 
 ## Objetivo
@@ -88,13 +88,13 @@ As melhorias da lanchonete deixam de parar na Garagem. Na área industrial chega
 - `tests/bot.js`: o bot compra as quatro.
 
 ## Tarefas
-- [ ] T1 Smoke novo `smoke132` com os critérios de aceite (falhando) e no `run_all.sh`.
-- [ ] T2 Constantes, `UPGRADES` (com `de`), fichas e ícones do Manual.
-- [ ] T3 Cardápio na mesa e Ar-condicionado (clientes).
-- [ ] T4 Compactador (`trashCap` em todos os usos) e Campainha (`pratoPerde`/`pratoVapor` com o `up`, o som).
-- [ ] T5 Desenho: ícones, cardapinho, Compactador, campainha, Ar na parede; captura `shot_v12_13_1.js` conferida e apagada.
-- [ ] T6 Bot e balanceamento (CA12).
-- [ ] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `smoke86`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
+- [x] T1 Smoke novo `smoke132` com os critérios de aceite (falhando) e no `run_all.sh`.
+- [x] T2 Constantes, `UPGRADES` (com `de`), fichas e ícones do Manual.
+- [x] T3 Cardápio na mesa e Ar-condicionado (clientes).
+- [x] T4 Compactador (`trashCap` em todos os usos) e Campainha (`pratoPerde`/`pratoVapor` com o `up`, o som).
+- [x] T5 Desenho: ícones, cardapinho, Compactador, campainha, Ar na parede; captura `shot_v12_13_1.js` conferida e apagada.
+- [x] T6 Bot e balanceamento (CA12).
+- [x] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `smoke86`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
 
 ## Avisos para a execução
 - Faça depois da v12.13: a escada de degraus (`de`, `upPreco`, o preço no cartão e em `buy`, o "sai da lojinha") já vem de lá. Aqui só se acrescentam dois degraus.
@@ -111,6 +111,17 @@ As melhorias da lanchonete deixam de parar na Garagem. Na área industrial chega
 Nenhuma.
 
 ## Desvios
-(no fechamento)
+- **`AR.pac` 0,05 e `CARD_MESA.ler` 0,75 (CA12):** com os valores da spec (0,1 e 0,6), `EQUIPE=auto`, 20 rodadas, dias 8 a 10 ("passou" = metas cumpridas): área industrial 54/60 (90%), Avenida 60/60 (100%). Pela regra da spec baixei primeiro `AR.pac` para 0,05 (Avenida ainda 60/60) e depois `CARD_MESA.ler` para 0,75 (Avenida 60/60 com 20 rodadas, 115/120 = 96% com 40 rodadas; área industrial 56/60, 93%). Terraço: 2/60 com e sem as quatro, antes do ajuste (não rodei de novo: os dois ajustes só deixam o jogo mais difícil). Sem as quatro (`LOJA_NOVAS=0`): área industrial 51/60 (85%), Avenida 57/60 (95%). Os números 0,6 do CA4 e 0,1 do CA7 viraram `CARD_MESA.ler` e `AR.pac` no `smoke132`.
+- **Compactador 50% mais alto, não mais largo:** a parede da cozinha fica logo ao lado da lixeira (13 px de folga); a caixa ficou com 13 px de largura e 21 px de altura (14 × 1,5), com a faixa amarela e o anel do tempo maiores.
+- **Campainha:** fica em `PLATE_SLOTS[0].x − 20` (786 com 4 vagas, como na spec; 771 na Avenida e no Terraço, que têm 6 vagas e o 1º prato em 791), y 270. O pulinho é o `campT` do `Kitchen` (0,2 s).
+- **Ar na parede:** não precisei deslocar. No Terraço a janela é corrida, então o split (x 485 a 555, y 52 a 70) cobre só um trecho do peitoril; na Avenida fica logo abaixo do cartaz de preços. x final 520 nos pontos.
+- **Ar fora do modo carreira:** o efeito do Ar na paciência não confere o modo (só `up.arcond`), como a spec; fora da carreira o `up` não vem de compra.
+- **Bug antigo corrigido (`drawBandeirinhas`, `src/21-cenario.js`):** o `cores = cores || BAND_FERIADO` estava dentro do comentário da linha de cima desde a v11.16.1; em dia de feriado (`g.clima === 'feriado'`) o desenho quebrava a cada quadro. Apareceu na captura do dia 35/50/65. Uma linha, sem mudança de regra.
+- **Testes:** `smoke132` com 30 checagens; o CA4 mede a média de 60 sentadas (a semente do jogo não é fixa) e confere o teto `T.read[1] × CARD_MESA.ler`. O passo de `update` no smoke é 0,05 (o jogo limita o `dt` a 0,05).
+- **Bot:** `balance.js` ganhou `LOJA_NOVAS=0` (sem as quatro) e `carreira.js` compra as quatro na ordem (`LOJA_NOVAS=0` desliga).
 
 **Modelo:** Sonnet, esforço médio (quatro itens com regras e valores dados; desenho com coordenadas dadas; balanceamento só de conferência)
+
+## Testes medidos
+- `smoke132`: 30 checagens (CA1 a CA11), todas verdes; `smoke5` (19 melhorias), `smoke24` (o `patPer` sem `up`), `smoke53` (94 fichas), `smoke54` (o "?" do Ar no lugar do Ventilador) e `smoke86` ajustados à lista com a v12.13.1.
+- Captura `shot_v12_13_1.js` (CA13) conferida em recortes ampliados e apagada: o cardapinho nas mesas, o Compactador ao lado da lixeira cheia (área industrial), a campainha no passe e o Ar na parede (Avenida e Terraço) e os 4 ícones nas Melhorias (modo dev).
