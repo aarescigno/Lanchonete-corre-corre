@@ -123,5 +123,5 @@ Nenhuma.
 **Modelo:** Sonnet, esforço médio (quatro itens com regras e valores dados; desenho com coordenadas dadas; balanceamento só de conferência)
 
 ## Testes medidos
-- `smoke132`: 30 checagens (CA1 a CA11), todas verdes; `smoke86` ajustado à lista com a v12.13.1.
+- `smoke132`: 30 checagens (CA1 a CA11), todas verdes; `smoke5` (19 melhorias), `smoke24` (o `patPer` sem `up`), `smoke53` (94 fichas), `smoke54` (o "?" do Ar no lugar do Ventilador) e `smoke86` ajustados à lista com a v12.13.1.
 - Captura `shot_v12_13_1.js` (CA13) conferida em recortes ampliados e apagada: o cardapinho nas mesas, o Compactador ao lado da lixeira cheia (área industrial), a campainha no passe e o Ar na parede (Avenida e Terraço) e os 4 ícones nas Melhorias (modo dev).
