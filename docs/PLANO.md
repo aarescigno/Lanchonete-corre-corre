@@ -20,6 +20,7 @@ Origem: retorno do Renan Martorelli (beta-tester) e conversa com o Arthur (15/10
 | 21a | As melhorias novas da Bia | v12.13 | feita em 01/12 (`docs/spec-v12.13.md`; `smoke131`; `upPreco`, `upSai`, `handLayout` com a Pochete) |
 | 21b | As melhorias novas da lanchonete | v12.13.1 | feita em 02/12 (`docs/spec-v12.13.1.md`; `smoke132`; Cardápio na mesa, Compactador, Campainha e Ar-condicionado) |
 | 21c | As melhorias novas da lanchonete no Terraço | v12.13.2 | feita em 02/12 (`docs/spec-v12.13.2.md`; `smoke133`; Lava-louças, Iluminação de jantar e Climatização central, `pacMesa`) |
+| 22 | Os upgrades do Anselmo | v12.13.3 | planejada em 04/12 (`docs/spec-v12.13.3.md`, aprovada) |
 
 ---
 
@@ -81,6 +82,10 @@ Origem: retorno do Renan Martorelli (beta-tester) e conversa com o Arthur (15/10
 > - **O Terraço mede pela equipe toda** (Joca, Cami, Anselmo e a confeitaria): é ela que passa ~90% das metas.
 > - **Regra da 3f em todas as sessões:** cartão novo da lojinha só com nome, preço e "?"; toda novidade ganha ficha no `MANUAL` (sem números), revelada quando aparece na história.
 > Ordem: 4a-1 (o ponto e a refeição completa, v10) → 4a-2 (o VIP exigente e a reputação, v10.1) → 4a-3 (a cozinha: alta gastronomia, a Lia e a alta confeitaria, v10.2) → 4a-4 (o salão e o bar: Cami, Joca e Anselmo, v10.3) → 4a-5 (música, flores e rebalanceamento, v10.4). Cada uma é uma versão, com PR e merge. As "Checagens de fim de sessão" da etapa 3 valem para todas.
+
+## Etapa 22 — Os upgrades do Anselmo (v12.13.3)
+Retorno do usuário em 03/12: o Anselmo é lento na Avenida e faz perder clientes. Planejada em 04/12 (Opus), uma sessão (`docs/spec-v12.13.3.md`): na Avenida, o curso Coquetelaria de festa (R$ 350, preparo mais rápido) e a melhoria Balcão de drinks maior (R$ 400, 4 copos; R$ 550 no Terraço); no Terraço, a Coquetelaria clássica vira o degrau acima (ainda mais rápida; R$ 235 com a de festa).
+  **Modelo:** Sonnet, esforço médio (curso, melhoria e save com regras e valores dados)
 
 ## Etapa 19 — O salão, a espera e a lojinha: retornos de 27/11 (19a, v12.11; 19b, v12.11.1; 19c, v12.11.2)
 Planejada em 27/11 (Opus) e dividida em 3 sessões, na ordem:

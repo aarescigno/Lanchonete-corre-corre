@@ -4,6 +4,15 @@ Registro das ideias e dos retornos de quem jogou, com o texto original, e de ond
 
 ---
 
+## 03/12 — usuário: o Anselmo lento na Avenida
+> "O Anselmo está sendo uma etapa bem lenta na avenida Brasil, perdendo pessoas por conta dele... Sinto falta de um upgrade de ter mais drinks no balcão dele ou outras medidas de upgrade pra ele"
+
+Medido no bot (Avenida, dias 8 a 10, equipe completa, 20 rodadas): ~13 drinks por dia, fila de até 8 drinks, ~0,8 grupo por dia sai com drink faltando; o balcão (2 copos) fica cheio ~7% do tempo. Hoje, na Avenida, o Anselmo faz um drink a cada 5 s (preparo 4 s, velocidade 0,8), o balcão guarda 2 copos e só a Bia leva os drinks às mesas; os upgrades dele (curso de coquetelaria clássica: 4 copos e preparo 20% mais rápido) só existem no Terraço.
+Decidido em 04/12: na Avenida, o curso Coquetelaria de festa (R$ 350, preparo mais rápido) e a melhoria Balcão de drinks maior (R$ 400, 4 copos, só com o Anselmo); no Terraço, a Coquetelaria clássica vira o degrau acima (preparo ainda mais rápido, R$ 500 ou R$ 235 com a de festa) e não dá mais os 4 copos. O Anselmo levar os drinks à mesa ficou de fora.
+Destino: `docs/PLANO.md`, Etapa 22 (`docs/spec-v12.13.3.md`, v12.13.3).
+
+---
+
 ## 28/11 — usuário: os cursos do Joca no nível máximo
 > "Esses cursos para o Joca, depois que ele atinge nível máximo, não tem nenhum propósito também. Então seria bom que eles sumissem nessa situação."
 
