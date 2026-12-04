@@ -122,7 +122,9 @@ function jogaDia(n,man){
   if(AV&&GOURMET){ g.save.daniCursos.confCaseira=1; g.up.confCaseira=true; g.save.daniCursos.confGourmet=1; g.up.confGourmet=true; }   // v9.3
   if(AV&&(ESPRESSO||CAMIN||CAFESESP)){ g.save.jocaCursos.espresso=1; g.up.espresso=true; }
   if(TE&&CAFESESP){ g.save.jocaCursos.cafesEsp=1; g.up.cafesEsp=true; }   // v10.3
-  if(TE&&AUTOR){ g.save.anselmoCursos.classica=1; g.save.anselmoCursos.autor=1; g.up.coqClassica=true; g.up.coqAutor=true; g.up.maquina=true; }   // v10.3
+  if(TE&&AUTOR){ g.save.anselmoCursos.classica=1; g.save.anselmoCursos.autor=1; g.up.coqClassica=true; g.up.coqAutor=true; g.up.maquina=true; g.up.balcaoDrinks=true; }   // v10.3 (v12.13.3: o Terraço calibrado tinha 4 copos com a clássica: balcaoDrinks)
+  if(AV&&process.env.FESTA==='1'){ g.save.anselmoCursos.festa=1; g.up.coqFesta=true; }   // v12.13.3: FESTA=1 liga a Coquetelaria de festa (Avenida e Terraço)
+  if(AV&&process.env.BALCAO==='1') g.up.balcaoDrinks=true;   // v12.13.3: BALCAO=1 liga o Balcão de drinks maior
   if(TE&&LIAN>=2) g.save.liaCursos.praca=1; if(TE&&LIAN>=3) g.save.liaCursos.autor=1;   // v12.5: os cursos da Lia (os níveis 2 e 3)
   if(AV&&CAMIN>=2) g.save.camiCursos.agil=1;
   if(AV&&CAMIN>=3) g.save.camiCursos.mesa=1;

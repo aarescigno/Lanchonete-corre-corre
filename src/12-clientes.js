@@ -280,6 +280,9 @@ function normSave(s){
   if (out.daniCursos.confAlta && out.daniCursos.confGourmet && out.daniCursos.confCaseira) up.confAlta = true; else delete up.confAlta;   // v10.2: a alta confeitaria (só com a gourmet)
   if (out.jocaCursos.espresso) up.espresso = true; else delete up.espresso;   // v9.3: a máquina de espresso vem do curso do Joca
   if (out.jocaCursos.cafesEsp && out.jocaCursos.espresso) up.cafesEsp = true; else delete up.cafesEsp;   // v10.3: os cafés especiais (só com o espresso)
+  if (out.anselmoCursos.festa) up.coqFesta = true; else delete up.coqFesta;   // v12.13.3: a coquetelaria de festa
+  if (s.balcaoV !== 1 && out.anselmoCursos.classica) up.balcaoDrinks = true;   // v12.13.3: quem tinha a clássica tinha os 4 copos: ganha o balcão
+  out.balcaoV = 1;
   if (out.anselmoCursos.classica) up.coqClassica = true; else delete up.coqClassica;   // v10.3: o Anselmo
   if (out.anselmoCursos.autor) up.coqAutor = true; else delete up.coqAutor;
   if (out.anselmoCursos.autor && pontoOf(s.salao && s.salao.ponto).bebida === 'coquetel') up.maquina = true;   // o carrinho de boas-vindas vem do curso de autor

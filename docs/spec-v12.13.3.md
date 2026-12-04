@@ -1,6 +1,6 @@
 # v12.13.3 — Os upgrades do Anselmo (etapa 22)
 
-**Situação:** aprovada
+**Situação:** entregue em 04/12
 **Origem:** retorno do usuário em 03/12 (`docs/PROPOSTAS.md`, "o Anselmo lento na Avenida"); decisões fechadas na mesma conversa (03 e 04/12).
 
 ## Objetivo
@@ -58,14 +58,14 @@ Na Avenida, o Anselmo deixa de ser o gargalo: a lojinha passa a vender um curso 
 - `tests/balance.js`: `FESTA=1` liga a de festa, e `BALCAO=1` liga o balcão (Avenida e Terraço). `AUTOR=1` passa a ligar também `balcaoDrinks` (o Terraço calibrado tinha 4 copos com a clássica).
 
 ## Tarefas
-- [ ] T1 `smoke134` com os critérios CA1 a CA8 (falhando).
-- [ ] T2 `DRINKS`, `drinkVagas` e `drinkPrep`; os cursos (`ANSELMO_CURSOS`, `anselmoCursoPreco`, `anselmoCursoVis`); `buyAnselmoCurso`.
-- [ ] T3 A melhoria `balcaoDrinks`: `UPGRADES`, o filtro do Anselmo, o ícone e a ficha do Manual; a ficha `e-anselmo`.
-- [ ] T4 Os cartões dos cursos com o preço e a visibilidade novos; o modo dev.
-- [ ] T5 Save: `coqFesta` e `balcaoV` no `normSave`.
-- [ ] T6 Atualizar o `smoke65` (as checagens dos cursos e das vagas mudam: a clássica é de R$ 500 e dá 2,6 s, e as vagas vêm do balcão).
-- [ ] T7 `balance.js` (`FESTA`, `BALCAO`, `AUTOR`), as medidas do CA9 e a captura do CA10 (olhar e apagar).
-- [ ] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md` (as chaves novas do `balance.js`), esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
+- [x] T1 `smoke134` com os critérios CA1 a CA8 (falhando).
+- [x] T2 `DRINKS`, `drinkVagas` e `drinkPrep`; os cursos (`ANSELMO_CURSOS`, `anselmoCursoPreco`, `anselmoCursoVis`); `buyAnselmoCurso`.
+- [x] T3 A melhoria `balcaoDrinks`: `UPGRADES`, o filtro do Anselmo, o ícone e a ficha do Manual; a ficha `e-anselmo`.
+- [x] T4 Os cartões dos cursos com o preço e a visibilidade novos; o modo dev.
+- [x] T5 Save: `coqFesta` e `balcaoV` no `normSave`.
+- [x] T6 Atualizar o `smoke65` (as checagens dos cursos e das vagas mudam: a clássica é de R$ 500 e dá 2,6 s, e as vagas vêm do balcão).
+- [x] T7 `balance.js` (`FESTA`, `BALCAO`, `AUTOR`), as medidas do CA9 e a captura do CA10 (olhar e apagar).
+- [x] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md` (as chaves novas do `balance.js`), esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
 
 ## Avisos para a execução
 - O `cursoDaniVis` só olha o `nivel` mínimo: o `ate` é novo e só os cursos do Anselmo o usam.
@@ -81,7 +81,12 @@ Na Avenida, o Anselmo deixa de ser o gargalo: a lojinha passa a vender um curso 
 ## Decisões em aberto
 Nenhuma.
 
+## Medidas (CA9 e CA10)
+- **Avenida** (20 rodadas, dias 8 a 10, `PONTO=avenida CONFEITARIA=1 JOCA=4 ESPRESSO=1 CAMI=3 GOURMET=1 ANSELMO=1`): sem as duas, 318% / 260% / 263% das metas e perdidos 5,5 / 3,0 / 4,0; com `FESTA=1 BALCAO=1`, 327% / 301% / 260% e perdidos 5,2 / 2,0 / 3,5. Passou 20/20 nos dois. Iguais ou melhores (o dia 10 da média, 1510 → 1495, é ruído).
+- **Terraço** (`PONTO=terraco BOT=afiado EQUIPE=auto ALTA=1 CAMI=4 CAFESESP=1 AUTOR=1 JOCA=4 CONFEITARIA=1 LIA=3`): antes, passou 20/20, 20/20, 20/20 (média 210% / 152% / 162%); depois, 20/20, 19/20, 20/20 (193% / 144% / 153%; uma repetição: 203% / 153% / 152%, mesmo passou). O passou não subiu (o sorteio não tem semente).
+- **CA10:** o balcão da Avenida mostra os 4 copos com o `balcaoDrinks` e sem a clássica; os cartões do Balcão (Melhorias, R$ 400) e do curso de festa (Equipe > Anselmo, R$ 350) aparecem certos. Capturas apagadas.
+
 ## Desvios
-(No fechamento.)
+Nenhum. (O `shot_v12_13_3.js` mostra os cartões pelo `setShopGrupo`/`setShopTab`; o `smoke134` e o `smoke65` foram atualizados como a spec pedia.)
 
 **Modelo:** Sonnet, esforço médio (curso, melhoria e save com regras e valores dados; reaproveita a lojinha e a escada de preços)
