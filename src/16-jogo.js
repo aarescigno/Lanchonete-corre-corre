@@ -1984,9 +1984,11 @@ class Game {
   get anselmoCursoTrava(){ return !devLivre() && this.save.anselmoCursoDia === this.shopNext; }
   buyAnselmoCurso(id){
     const c = ANSELMO_CURSOS.find(x => x.id === id), sv = this.save;
-    if (!c || !cursoDaniVis(c, this.ponto) || !(sv.equipe.anselmo > 0 || devLivre()) || sv.anselmoCursos[id] || (c.dep && !sv.anselmoCursos[c.dep]) || this.anselmoCursoTrava || sv.bank < c.preco) return false;
-    sv.bank -= c.preco; caixaGasto(sv, 'mel', c.preco);
+    const preco = c ? anselmoCursoPreco(c, sv) : 0;   // v12.13.3: com o degrau de baixo feito, a clássica sai mais barata
+    if (!c || !anselmoCursoVis(c, this.ponto) || !(sv.equipe.anselmo > 0 || devLivre()) || sv.anselmoCursos[id] || (c.dep && !sv.anselmoCursos[c.dep]) || this.anselmoCursoTrava || sv.bank < preco) return false;
+    sv.bank -= preco; caixaGasto(sv, 'mel', preco);
     sv.anselmoCursos[id] = 1; sv.anselmoCursoDia = this.shopNext;
+    if (id === 'festa') this.up.coqFesta = true;
     if (id === 'classica') this.up.coqClassica = true;
     if (id === 'autor'){
       this.up.coqAutor = true; if (this.ponto.bebida === 'coquetel') this.up.maquina = true;
@@ -2311,6 +2313,7 @@ class Game {
     if (sv.daniCursos.confAlta && sv.daniCursos.confGourmet && sv.daniCursos.confCaseira) up.confAlta = true; else delete up.confAlta;
     if (sv.jocaCursos.espresso) up.espresso = true; else delete up.espresso;
     if (sv.jocaCursos.espresso && sv.jocaCursos.cafesEsp) up.cafesEsp = true; else delete up.cafesEsp;   // v10.3
+    if (sv.anselmoCursos.festa) up.coqFesta = true; else delete up.coqFesta;   // v12.13.3
     if (sv.anselmoCursos.classica) up.coqClassica = true; else delete up.coqClassica;
     if (sv.anselmoCursos.autor) up.coqAutor = true; else delete up.coqAutor;
     if (sv.anselmoCursos.autor && this.ponto.bebida === 'coquetel') up.maquina = true;
@@ -2320,7 +2323,7 @@ class Game {
     return this.melhoriasTodas(on);
   }
   melhoriasTodas(on){   // v12: o miolo (sem a trava do modo dev), usado também pela montaCap
-    Object.keys(this.up).forEach(k => { if (['confCaseira', 'confGourmet', 'confAlta', 'espresso', 'cafesEsp', 'coqClassica', 'coqAutor'].indexOf(k) < 0 && !(k === 'maquina' && this.up.coqAutor)) delete this.up[k]; });
+    Object.keys(this.up).forEach(k => { if (['confCaseira', 'confGourmet', 'confAlta', 'espresso', 'cafesEsp', 'coqFesta', 'coqClassica', 'coqAutor'].indexOf(k) < 0 && !(k === 'maquina' && this.up.coqAutor)) delete this.up[k]; });
     if (on) UPGRADES.forEach(u => { this.up[u.id] = u.multi ? 1 : true; });
     this.kitchen.slots = cozinhaSlots(this);
     writeSave(this.save); return true;

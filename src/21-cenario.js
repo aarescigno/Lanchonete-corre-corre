@@ -1674,7 +1674,7 @@ function drawCarrinhoBoasVindas(ctx,g,t,menu){
   const a0 = g.bia.acts[0];
   if (a0 && a0.type === 'maquina' && a0.leg !== 2){ ctx.save(); const a = 0.55 + 0.4 * Math.sin(t * 8); ctx.strokeStyle = 'rgba(242,179,61,' + a + ')'; ctx.lineWidth = 5; rr(ctx,r.x,r.y,r.w,r.h,8); ctx.stroke(); ctx.restore(); }
 }
-/* o balcão de drinks (v9.5) na parede do fundo: prateleira com garrafas, o Anselmo atrás do tampo e, no tampo, os copos prontos (até drinkVagas: 2, ou 4 com a coquetelaria clássica) */
+/* o balcão de drinks (v9.5) na parede do fundo: prateleira com garrafas, o Anselmo atrás do tampo e, no tampo, os copos prontos (até drinkVagas: 2, ou 4 com o Balcão de drinks maior) */
 function drawBalcaoDrinks(ctx,g,tm){
   const r = STATIONS.drinks.rect, x = r.x, y = r.y;
   shadowEll(ctx,x + r.w/2,y + r.h + 1,r.w/2,3.5,0.22);
@@ -1685,7 +1685,7 @@ function drawBalcaoDrinks(ctx,g,tm){
   rr(ctx,x - 4,y + 18,r.w + 8,7,3); fs(ctx,'#B8814F',2);   // o tampo
   ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(x + 4,y + 30,r.w - 8,2);
   txt(ctx,'DRINKS',x + r.w/2,y + 38,8,'#FFE6A8','center',FD);
-  const nv = drinkVagas(g.up);   // v10.3: 4 vagas com a clássica (copos menores e mais juntos)
+  const nv = drinkVagas(g.up);   // v12.13.3: 4 vagas com o Balcão de drinks maior (copos menores e mais juntos)
   for (let i = 0; i < nv; i++){ const p = g.drinkPronto[i]; if (p) drawIcon(ctx,'drink',nv > 2 ? x + 10 + i * 13 : x + 16 + i * 26,y + 14,nv > 2 ? 0.5 : 0.7,drinkIdx(p.id)); }
 }
 /* couvert artístico: músico num banquinho, muda de instrumento conforme o dia */

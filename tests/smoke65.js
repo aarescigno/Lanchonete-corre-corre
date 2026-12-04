@@ -86,9 +86,9 @@ const roda=(H,seg,fn)=>{ const {g}=H; for(let i=0;i<seg*20;i++){ g.update(0.05);
 
 // ---------- 4. coquetelaria do Anselmo ----------
 { const {L}=nova(), A=L.ANSELMO_CURSOS, D=L.DRINKS;
-  ok(A.length===2 && A[0].id==='classica' && A[0].preco===500 && A[0].nivel===4 && A[1].id==='autor' && A[1].preco===800 && A[1].dep==='classica' && A[1].item===true,'ANSELMO_CURSOS: clássica R$ 500 e de autor R$ 800 (depois da clássica, com item), nível 4');
-  ok(D.vagas===2 && D.vagasClassica===4 && D.prepClassica===0.8 && D.precoAutor===56 && D.ingredAutor===14 && D.autor.map(d=>d.nome).join('|')==='Neblina da Serra|Jardim do Terraço|Ouro da Casa','DRINKS: 4 vagas e 20% mais rápido; autor a R$ 56 (ingrediente R$ 14): Neblina da Serra, Jardim do Terraço, Ouro da Casa');
-  ok(L.drinkVagas({})===2 && L.drinkVagas({ coqClassica:true })===4 && Math.abs(L.drinkPrep({ coqClassica:true })-3.2)<1e-9 && L.drinkPrep({})===4 && L.drinkPreco({})===42 && L.drinkPreco({ coqAutor:true })===56 && L.drinkIngred({ coqAutor:true })===14,'as funções: vagas, preparo, preço e ingrediente por curso');
+  ok(A.length===3 && A[0].id==='festa' && A[1].id==='classica' && A[1].preco===500 && A[1].nivel===4 && A[2].id==='autor' && A[2].preco===800 && A[2].dep==='classica' && A[2].item===true,'ANSELMO_CURSOS: festa (v12.13.3), clássica R$ 500 e de autor R$ 800 (depois da clássica, com item), nível 4');
+  ok(D.vagas===2 && D.vagasBalcao===4 && D.prepClassica===0.65 && D.precoAutor===56 && D.ingredAutor===14 && D.autor.map(d=>d.nome).join('|')==='Neblina da Serra|Jardim do Terraço|Ouro da Casa','DRINKS: balcão de 4 vagas e clássica 35% mais rápida; autor a R$ 56 (ingrediente R$ 14): Neblina da Serra, Jardim do Terraço, Ouro da Casa');
+  ok(L.drinkVagas({})===2 && L.drinkVagas({ balcaoDrinks:true })===4 && Math.abs(L.drinkPrep({ coqClassica:true })-2.6)<1e-9 && L.drinkPrep({})===4 && L.drinkPreco({})===42 && L.drinkPreco({ coqAutor:true })===56 && L.drinkIngred({ coqAutor:true })===14,'as funções: vagas, preparo, preço e ingrediente por curso');
   ok(L.drinkIdx('neblina')===3 && L.drinkIdx('jardim')===4 && L.drinkIdx('ouro')===5 && L.drinkIdx('por')===0,'ícones dos drinks: 3 a 5 os de autor');
   let H=jogo(9,'terraco',{ pontoDia:5, equipe:{ tonhao:2, dani:3, joca:3, cami:2, anselmo:2 }, libera:{ joca:2, confeitaria:2, anselmo:2 } }), g=H.g;
   ok(!g.buyAnselmoCurso('autor'),'a de autor não se compra antes da clássica');
@@ -103,8 +103,8 @@ const roda=(H,seg,fn)=>{ const {g}=H; for(let i=0;i<seg*20;i++){ g.update(0.05);
   const ids=new Set(); for(let i=0;i<60;i++){ const m=new H.L.Group(g,'executiva',++g.gid,0,false); (m.drinks||[]).forEach(id=>ids.add(id)); m.sorteiaDrinks().forEach(id=>ids.add(id)); }
   ok(ids.size>0 && [...ids].every(id=>['neblina','jardim','ouro'].indexOf(id)>=0),'os pedidos de drink passam a ser os de autor');
   g.drinkJob=null; g.drinkQ=[{ grp:{}, id:'neblina' },{ grp:{}, id:'ouro' }]; g.drinkPronto=[]; g.drinkUpdate(0.01); ok(g.drinkJob && g.drinkJob.id==='neblina','o 1º pedido entra no preparo');
-  g.drinkJob.t=0; g.drinkUpdate(3.3 / H.L.STAFF.anselmo.levels[g.save.equipe.anselmo].speed); ok(g.drinkPronto.length===1,'pronto em 3,2 s (20% mais rápido que os 4 s)');
-  g.drinkQ=[{grp:{},id:'a'},{grp:{},id:'b'},{grp:{},id:'c'},{grp:{},id:'d'}]; g.drinkPronto=[{id:'neblina'},{id:'ouro'},{id:'jardim'}]; g.drinkJob=null; g.drinkUpdate(0.01); ok(g.drinkJob,'com a clássica, o balcão aguenta 3 copos prontos (4 vagas)');
+  g.drinkJob.t=0; g.drinkUpdate(2.7 / H.L.STAFF.anselmo.levels[g.save.equipe.anselmo].speed); ok(g.drinkPronto.length===1,'pronto em 2,6 s (35% mais rápido que os 4 s)');
+  g.drinkQ=[{grp:{},id:'a'},{grp:{},id:'b'},{grp:{},id:'c'},{grp:{},id:'d'}]; g.drinkPronto=[{id:'neblina'},{id:'ouro'},{id:'jardim'}]; g.drinkJob=null; g.up.balcaoDrinks=true; g.drinkUpdate(0.01); ok(g.drinkJob,'com o Balcão de drinks maior, aguenta 3 copos prontos (4 vagas)');
   const gr={ drinksDados:0, bebConta:0, gain(){}, notaBeb(){}, drinksFalta:0 }; const c0=g.custo, b0=gr.bebConta; g.entregaDrinks(gr,2,100,100);
   ok(gr.bebConta-b0===112 && Math.round(g.custo-c0)===28,'cada drink de autor entra na conta a R$ 56 (ingrediente R$ 14)'); }
 

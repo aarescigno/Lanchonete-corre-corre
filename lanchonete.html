@@ -536,7 +536,7 @@ table.rank tr.me td{background:#fbe7a8}
 
     <div class="ov show" id="ov-menu">
       <div class="panel menu-panel">
-        <span class="vtag" id="vtag" aria-label="Versão 12.13.2">v12.13.2</span>
+        <span class="vtag" id="vtag" aria-label="Versão 12.13.3">v12.13.3</span>
         <h1 class="title">Lanchonete <br>Corre-Corre</h1>
         <p class="tag">Ajude a Bia a atender a freguesia da esquina antes que o cafezinho esfrie!</p>
         <div class="lbl" id="menu-dia">História</div>
@@ -838,7 +838,8 @@ table.rank tr.me td{background:#fbe7a8}
       <div class="panel">
         <h2>Versões</h2>
         <ul class="verlist">
-          <li><b>v12.13.2</b><span class="cur">versão atual</span><br>03/12/2026 &mdash; No Terraço, a lanchonete ganha lava-louças, iluminação de jantar e climatização central.</li>
+          <li><b>v12.13.3</b><span class="cur">versão atual</span><br>04/12/2026 &mdash; O Anselmo ganha upgrades: a Coquetelaria de festa (mais rápido, na Avenida), um balcão de drinks maior e, no Terraço, a clássica fica ainda mais rápida.</li>
+          <li><b>v12.13.2</b><br>03/12/2026 &mdash; No Terraço, a lanchonete ganha lava-louças, iluminação de jantar e climatização central.</li>
           <li><b>v12.13.1</b><br>01/12/2026 &mdash; A lanchonete ganha coisas novas conforme o ponto cresce: cardápio na mesa, compactador de lixo, campainha no passe e ar-condicionado.</li>
           <li><b>v12.13</b><br>01/12/2026 &mdash; A Bia ganha coisas novas conforme o ponto cresce: luvas de borracha, bandeja grande, tênis de amortecimento, pochete e uniforme de gala.</li>
           <li><b>v12.12.2</b><br>28/11/2026 &mdash; No nível máximo, o Joca não mostra mais os cursos que não servem para nada.</li>
@@ -1191,11 +1192,18 @@ const CAMI_CURSOS = [
 /* v10.3, modo "Ajuda em tudo" da Cami: em qualquer mesa ela faz o que a Bia não pegou, depois de `espera` segundos de espera */
 const CAMI_TUDO = { espera:3 };
 const ANSELMO_HOME = { x:650, y:118 };   // v9.5: atrás do balcão de drinks
-/* v10.3: os cursos do Anselmo (só no Terraço, um por dia: save.anselmoCursos e anselmoCursoDia). `autor` sobe o nível dele, troca os drinks e liga o carrinho de boas-vindas */
+/* v10.3: os cursos do Anselmo (um por dia: save.anselmoCursos e anselmoCursoDia). v12.13.3: `festa` (só na Avenida; `ate:3` o tira da lojinha do nível 4 em diante) deixa o preparo mais rápido; `classica` (só no Terraço, sem pedir a de festa; `de` é o degrau de baixo, que dá desconto) mais rápido ainda; `autor` sobe o nível dele, troca os drinks e liga o carrinho de boas-vindas */
 const ANSELMO_CURSOS = [
-  { id:'classica', nome:'Coquetelaria clássica', preco:500, nivel:4 },
+  { id:'festa', nome:'Coquetelaria de festa', preco:350, nivel:3, ate:3 },
+  { id:'classica', nome:'Coquetelaria clássica', preco:500, nivel:4, de:'festa' },
   { id:'autor', nome:'Coquetelaria de autor', preco:800, nivel:4, dep:'classica', item:true }
 ];
+/* v12.13.3: o preço do curso (quem já tem o curso de `de` paga o preço menos 3/4 do dele, para baixo de 5 em 5, como o upPreco) e se o cartão aparece no ponto (o modo dev vê tudo) */
+function anselmoCursoPreco(c, sv){
+  const b = c.de && sv && sv.anselmoCursos && sv.anselmoCursos[c.de] ? ANSELMO_CURSOS.find(x => x.id === c.de) : null;
+  return b ? Math.floor((c.preco - 0.75 * b.preco) / 5) * 5 : c.preco;
+}
+function anselmoCursoVis(c, ponto){ return cursoDaniVis(c, ponto) && (devLivre() || !c.ate || (ponto || PONTOS[0]).nivel <= c.ate); }
 function normAnselmoCursos(c){ const o = {}; ANSELMO_CURSOS.forEach(x => { if (c && c[x.id] && (!x.dep || c[x.dep])) o[x.id] = 1; }); return o; }
 /* v12.5: os cursos da Lia (só no Terraço, um por dia: save.liaCursos e liaCursoDia). Cada um sobe o nível dela (equipe.lia): `praca` leva ao 2 (a praça das entradas), `autor` ao 3 (o Risoto de feijão-manteiguinha, no Cardápio) */
 const LIA_CURSOS = [
@@ -2745,8 +2753,8 @@ function cafeIdx(id){ return Math.max(0, CAFES.lista.concat(CAFES.metodos).findI
 /* v9.5, drinks do Anselmo (só na Avenida): pedidos ao sentar, junto com o prato; ele faz um por vez (prep / speed) e o copo pronto espera no balcão (`vagas`).
    pede: chance por tipo de grupo (VIP +vip); cada pessoa sorteada pede um drink entre os 3 (randi(1, size)). Nunca o entregador. preco: R$ na conta */
 const DRINKS = { prep:4, preco:42, ingred:11, vip:0.2, vagas:2,
-  /* v10.3, os cursos do Anselmo no Terraço: a clássica dá 4 vagas de copo no balcão e preparo 20% mais rápido (prepClassica); a de autor troca os drinks pelos de `autor` (R$ 35, ingrediente R$ 9) */
-  vagasClassica:4, prepClassica:0.8, precoAutor:56, ingredAutor:14,
+  /* v12.13.3: o Balcão de drinks maior guarda `vagasBalcao` copos; a Coquetelaria de festa (Avenida) prepara 20% mais rápido (prepFesta) e a clássica (Terraço), 35% (prepClassica; não somam). v10.3: a de autor troca os drinks pelos de `autor` */
+  vagasBalcao:4, prepFesta:0.8, prepClassica:0.65, precoAutor:56, ingredAutor:14,
   autor:[ { id:'neblina', nome:'Neblina da Serra' }, { id:'jardim', nome:'Jardim do Terraço' }, { id:'ouro', nome:'Ouro da Casa' } ],
   pede:{ executiva:0.45, negocios:0.6, familia:0.25, vovos:0.25, estudante:0.35, casal:0.6 },
   itens:[ { id:'por', nome:'Pôr do Sol da Avenida' }, { id:'brisa', nome:'Brisa de Maracujá' }, { id:'esmeralda', nome:'Esmeralda' } ] };
@@ -2756,8 +2764,8 @@ function drinkDe(id){ return drinksTodos().find(d => d.id === id) || DRINKS.iten
 function drinksLista(up){ return up && up.coqAutor ? DRINKS.autor : DRINKS.itens; }
 function drinkPreco(up){ return up && up.coqAutor ? DRINKS.precoAutor : DRINKS.preco; }
 function drinkIngred(up){ return up && up.coqAutor ? DRINKS.ingredAutor : DRINKS.ingred; }
-function drinkVagas(up){ return up && up.coqClassica ? DRINKS.vagasClassica : DRINKS.vagas; }
-function drinkPrep(up){ return DRINKS.prep * (up && up.coqClassica ? DRINKS.prepClassica : 1); }
+function drinkVagas(up){ return up && up.balcaoDrinks ? DRINKS.vagasBalcao : DRINKS.vagas; }
+function drinkPrep(up){ return DRINKS.prep * (up && up.coqClassica ? DRINKS.prepClassica : up && up.coqFesta ? DRINKS.prepFesta : 1); }
 /* o Anselmo trabalha hoje? (contratado, não cortado da folha e no ponto certo: Avenida; no modo dev, em qualquer um) */
 function anselmoOn(eq, ponto){ return !!eq && eq.anselmo > 0 && !eq.anselmoFora && ((ponto || PONTOS[0]).nivel >= 3 || devLivre()); }
 /* v10.2: a Lia trabalha hoje? (contratada, não cortada da folha e no Terraço; no modo dev, em qualquer ponto) */
@@ -3015,7 +3023,7 @@ const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.13.2';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.13.3';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */
@@ -3090,7 +3098,9 @@ const UPGRADES = [
   // v12.13.2 (etapa 21c): as melhorias novas da lanchonete no Terraço (a Climatização é o degrau acima do Ar e do Ventilador)
   { id:'lavaLoucas', name:'Lava-louças',          cost:1200, nivel:4 },
   { id:'luzJantar',  name:'Iluminação de jantar', cost:1000, nivel:4 },
-  { id:'clima',      name:'Climatização central', cost:2000, de:['arcond', 'ventilador'], nivel:4 }
+  { id:'clima',      name:'Climatização central', cost:2000, de:['arcond', 'ventilador'], nivel:4 },
+  // v12.13.3 (etapa 22): o balcão do Anselmo guarda mais copos prontos (só com o Anselmo contratado: `anselmo`)
+  { id:'balcaoDrinks', name:'Balcão de drinks maior', cost:400, nivel:3, porNivel:{ 4:{ cost:550 } }, anselmo:true }
 ];
 /* v12.13: a escada de degraus. O preço de quem tem um degrau de baixo é o cost menos 3/4 do cost do mais alto que já tem (de cima para baixo em `de`), para baixo de 5 em 5; sem nenhum, o cost */
 function upPreco(u, up){
@@ -3255,7 +3265,7 @@ const MANUAL = [
   { id:'e-dani',    aba:'equipe', quem:'dani',    nome:'Dani', linha:'Cuida da louça, do lixo e das mesas sujas; depois, dos doces. A freguesia da área industrial sente falta de sobremesa.' },
   { id:'e-joca',    aba:'equipe', quem:'joca',    nome:'Joca', linha:'O básico da casa; depois, o café espresso e os cafés especiais. Na Avenida, a freguesia quer café de máquina.' },
   { id:'e-cami',    aba:'equipe', quem:'cami',    nome:'Cami', linha:'Garçonete de rodízio: com cursos, cuida das mesas dela ou ajuda em todas.' },
-  { id:'e-anselmo', aba:'equipe', quem:'anselmo', nome:'Anselmo', linha:'Coqueteleiro: só o balcão de drinks; no Terraço, coquetéis de autor.' },
+  { id:'e-anselmo', aba:'equipe', quem:'anselmo', nome:'Anselmo', linha:'Coqueteleiro: só o balcão de drinks. Com os cursos, prepara mais rápido; no Terraço, coquetéis de autor.' },
   { id:'e-lia',     aba:'equipe', quem:'lia',     nome:'Lia', linha:'Cozinheira: começa no pré-preparo; com cursos, cuida das entradas e cria um prato dela.' },   // v10.2; v12.5
 
   { id:'l-tenis',      aba:'lojinha', nome:'Tênis novos', linha:'A Bia anda mais rápido.' },
@@ -3269,6 +3279,7 @@ const MANUAL = [
   { id:'l-pratos',     aba:'lojinha', nome:'Jogo de pratos', linha:'Mais pratos limpos na cozinha. Dá para comprar vários.' },
   { id:'l-louca',      aba:'lojinha', nome:'Louça fina', linha:'O prato da casa sai mais rápido, e a mesa fica mais bonita.' },   // v10.1
   { id:'l-luvas',      aba:'lojinha', nome:'Luvas de borracha', linha:'A Bia lava a louça mais rápido.' },   // v12.13
+  { id:'l-balcaoDrinks', aba:'lojinha', nome:'Balcão de drinks maior', linha:'Cabem mais copos prontos no balcão do Anselmo.' },   // v12.13.3
   { id:'l-bandejaG',   aba:'lojinha', nome:'Bandeja grande', linha:'A Bia leva ainda mais coisas de uma vez.' },
   { id:'l-amortece',   aba:'lojinha', nome:'Tênis de amortecimento', linha:'A Bia anda ainda mais rápido.' },
   { id:'l-pochete',    aba:'lojinha', nome:'Pochete', linha:'As comandas vão na pochete, e as mãos da Bia ficam livres.' },
@@ -3858,6 +3869,9 @@ function normSave(s){
   if (out.daniCursos.confAlta && out.daniCursos.confGourmet && out.daniCursos.confCaseira) up.confAlta = true; else delete up.confAlta;   // v10.2: a alta confeitaria (só com a gourmet)
   if (out.jocaCursos.espresso) up.espresso = true; else delete up.espresso;   // v9.3: a máquina de espresso vem do curso do Joca
   if (out.jocaCursos.cafesEsp && out.jocaCursos.espresso) up.cafesEsp = true; else delete up.cafesEsp;   // v10.3: os cafés especiais (só com o espresso)
+  if (out.anselmoCursos.festa) up.coqFesta = true; else delete up.coqFesta;   // v12.13.3: a coquetelaria de festa
+  if (s.balcaoV !== 1 && out.anselmoCursos.classica) up.balcaoDrinks = true;   // v12.13.3: quem tinha a clássica tinha os 4 copos: ganha o balcão
+  out.balcaoV = 1;
   if (out.anselmoCursos.classica) up.coqClassica = true; else delete up.coqClassica;   // v10.3: o Anselmo
   if (out.anselmoCursos.autor) up.coqAutor = true; else delete up.coqAutor;
   if (out.anselmoCursos.autor && pontoOf(s.salao && s.salao.ponto).bebida === 'coquetel') up.maquina = true;   // o carrinho de boas-vindas vem do curso de autor
@@ -7243,9 +7257,11 @@ class Game {
   get anselmoCursoTrava(){ return !devLivre() && this.save.anselmoCursoDia === this.shopNext; }
   buyAnselmoCurso(id){
     const c = ANSELMO_CURSOS.find(x => x.id === id), sv = this.save;
-    if (!c || !cursoDaniVis(c, this.ponto) || !(sv.equipe.anselmo > 0 || devLivre()) || sv.anselmoCursos[id] || (c.dep && !sv.anselmoCursos[c.dep]) || this.anselmoCursoTrava || sv.bank < c.preco) return false;
-    sv.bank -= c.preco; caixaGasto(sv, 'mel', c.preco);
+    const preco = c ? anselmoCursoPreco(c, sv) : 0;   // v12.13.3: com o degrau de baixo feito, a clássica sai mais barata
+    if (!c || !anselmoCursoVis(c, this.ponto) || !(sv.equipe.anselmo > 0 || devLivre()) || sv.anselmoCursos[id] || (c.dep && !sv.anselmoCursos[c.dep]) || this.anselmoCursoTrava || sv.bank < preco) return false;
+    sv.bank -= preco; caixaGasto(sv, 'mel', preco);
     sv.anselmoCursos[id] = 1; sv.anselmoCursoDia = this.shopNext;
+    if (id === 'festa') this.up.coqFesta = true;
     if (id === 'classica') this.up.coqClassica = true;
     if (id === 'autor'){
       this.up.coqAutor = true; if (this.ponto.bebida === 'coquetel') this.up.maquina = true;
@@ -7570,6 +7586,7 @@ class Game {
     if (sv.daniCursos.confAlta && sv.daniCursos.confGourmet && sv.daniCursos.confCaseira) up.confAlta = true; else delete up.confAlta;
     if (sv.jocaCursos.espresso) up.espresso = true; else delete up.espresso;
     if (sv.jocaCursos.espresso && sv.jocaCursos.cafesEsp) up.cafesEsp = true; else delete up.cafesEsp;   // v10.3
+    if (sv.anselmoCursos.festa) up.coqFesta = true; else delete up.coqFesta;   // v12.13.3
     if (sv.anselmoCursos.classica) up.coqClassica = true; else delete up.coqClassica;
     if (sv.anselmoCursos.autor) up.coqAutor = true; else delete up.coqAutor;
     if (sv.anselmoCursos.autor && this.ponto.bebida === 'coquetel') up.maquina = true;
@@ -7579,7 +7596,7 @@ class Game {
     return this.melhoriasTodas(on);
   }
   melhoriasTodas(on){   // v12: o miolo (sem a trava do modo dev), usado também pela montaCap
-    Object.keys(this.up).forEach(k => { if (['confCaseira', 'confGourmet', 'confAlta', 'espresso', 'cafesEsp', 'coqClassica', 'coqAutor'].indexOf(k) < 0 && !(k === 'maquina' && this.up.coqAutor)) delete this.up[k]; });
+    Object.keys(this.up).forEach(k => { if (['confCaseira', 'confGourmet', 'confAlta', 'espresso', 'cafesEsp', 'coqFesta', 'coqClassica', 'coqAutor'].indexOf(k) < 0 && !(k === 'maquina' && this.up.coqAutor)) delete this.up[k]; });
     if (on) UPGRADES.forEach(u => { this.up[u.id] = u.multi ? 1 : true; });
     this.kitchen.slots = cozinhaSlots(this);
     writeSave(this.save); return true;
@@ -11575,7 +11592,7 @@ function drawCarrinhoBoasVindas(ctx,g,t,menu){
   const a0 = g.bia.acts[0];
   if (a0 && a0.type === 'maquina' && a0.leg !== 2){ ctx.save(); const a = 0.55 + 0.4 * Math.sin(t * 8); ctx.strokeStyle = 'rgba(242,179,61,' + a + ')'; ctx.lineWidth = 5; rr(ctx,r.x,r.y,r.w,r.h,8); ctx.stroke(); ctx.restore(); }
 }
-/* o balcão de drinks (v9.5) na parede do fundo: prateleira com garrafas, o Anselmo atrás do tampo e, no tampo, os copos prontos (até drinkVagas: 2, ou 4 com a coquetelaria clássica) */
+/* o balcão de drinks (v9.5) na parede do fundo: prateleira com garrafas, o Anselmo atrás do tampo e, no tampo, os copos prontos (até drinkVagas: 2, ou 4 com o Balcão de drinks maior) */
 function drawBalcaoDrinks(ctx,g,tm){
   const r = STATIONS.drinks.rect, x = r.x, y = r.y;
   shadowEll(ctx,x + r.w/2,y + r.h + 1,r.w/2,3.5,0.22);
@@ -11586,7 +11603,7 @@ function drawBalcaoDrinks(ctx,g,tm){
   rr(ctx,x - 4,y + 18,r.w + 8,7,3); fs(ctx,'#B8814F',2);   // o tampo
   ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(x + 4,y + 30,r.w - 8,2);
   txt(ctx,'DRINKS',x + r.w/2,y + 38,8,'#FFE6A8','center',FD);
-  const nv = drinkVagas(g.up);   // v10.3: 4 vagas com a clássica (copos menores e mais juntos)
+  const nv = drinkVagas(g.up);   // v12.13.3: 4 vagas com o Balcão de drinks maior (copos menores e mais juntos)
   for (let i = 0; i < nv; i++){ const p = g.drinkPronto[i]; if (p) drawIcon(ctx,'drink',nv > 2 ? x + 10 + i * 13 : x + 16 + i * 26,y + 14,nv > 2 ? 0.5 : 0.7,drinkIdx(p.id)); }
 }
 /* couvert artístico: músico num banquinho, muda de instrumento conforme o dia */
@@ -17289,6 +17306,9 @@ function upgradeIcon(id){
       c.beginPath(); c.moveTo(-17,-3); c.lineTo(17,-3); c.lineTo(14,-14); c.lineTo(-14,-14); c.closePath(); fs(c,'#E2574C',2);
       c.fillStyle = '#fff'; [-9,-1,7].forEach(x => { c.beginPath(); c.moveTo(x,-14); c.lineTo(x+4,-14); c.lineTo(x+4.6,-3); c.lineTo(x+0.6,-3); c.closePath(); c.fill(); });
       c.save(); c.translate(0,0); c.scale(0.55,0.55); drawJunino(c,'milho'); c.restore();
+    } else if (id === 'balcaoDrinks'){   // v12.13.3: o balcão do Anselmo com dois copos de drink em cima
+      rr(c,-16,2,32,11,2); fs(c,'#8A5A34',2); rr(c,-18,-1,36,5,2); fs(c,'#B8814F',2);
+      drawIcon(c,'drink',-7,-6,0.62,0); drawIcon(c,'drink',7,-6,0.62,1);
     } else if (id === 'noite'){   // v10.10: a noite da estrela: o céu escuro, uma lua e a estrela do Michelzão
       rr(c,-17,-15,34,30,5); fs(c,AB_COR.noite,2);
       c.beginPath(); c.arc(-6,-3,8,0,TAU); c.fillStyle = '#F7E6A8'; c.fill(); c.beginPath(); c.arc(-2,-5,7,0,TAU); c.fillStyle = AB_COR.noite; c.fill();
@@ -17893,12 +17913,12 @@ function buildAnselmo(grid){
   c.appendChild(duo); grid.appendChild(c);
   if (game.cursoMsg) grid.appendChild(el('p', 'cursomsg', game.cursoMsg));
   const sv = game.save;   // v10.3: os cursos do Anselmo no Terraço (o de autor, que traz item, fica no Cardápio)
-  ANSELMO_CURSOS.filter(q => !q.item && cursoDaniVis(q, game.ponto)).forEach(q => {
-    const feito = !!sv.anselmoCursos[q.id], card = el('div', 'item' + (feito ? ' own' : ''));
+  ANSELMO_CURSOS.filter(q => !q.item && anselmoCursoVis(q, game.ponto)).forEach(q => {
+    const feito = !!sv.anselmoCursos[q.id], pr = anselmoCursoPreco(q, sv), card = el('div', 'item' + (feito ? ' own' : ''));
     card.appendChild(upgradeIcon('anselmo'));
     card.appendChild(el('b', null, 'Curso de ' + q.nome));
     if (!feito && game.anselmoCursoTrava) card.appendChild(el('span', 'cursos-lista', 'Em curso'));
-    card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(q.preco), 'btn', (lv > 0 || devLivre()) && !game.anselmoCursoTrava && bank >= q.preco, () => game.buyAnselmoCurso(q.id), q.preco));
+    card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(pr), 'btn', (lv > 0 || devLivre()) && !game.anselmoCursoTrava && bank >= pr, () => game.buyAnselmoCurso(q.id), pr));
     grid.appendChild(card);
   });
 }
@@ -18387,14 +18407,14 @@ function buildCursosAjudantes(grid){
     grid.appendChild(card);
   });
   // v10.3: a coquetelaria de autor do Anselmo (só no Terraço, depois da clássica)
-  ANSELMO_CURSOS.filter(c => c.item && cursoDaniVis(c, game.ponto) && game.cartaoAberto('anselmo')).forEach(c => {
-    const feito = !!sv.anselmoCursos[c.id], card = el('div', 'item' + (feito ? ' own' : '')), falta = !!c.dep && !sv.anselmoCursos[c.dep];
+  ANSELMO_CURSOS.filter(c => c.item && anselmoCursoVis(c, game.ponto) && game.cartaoAberto('anselmo')).forEach(c => {
+    const feito = !!sv.anselmoCursos[c.id], pr = anselmoCursoPreco(c, sv), card = el('div', 'item' + (feito ? ' own' : '')), falta = !!c.dep && !sv.anselmoCursos[c.dep];
     card.appendChild(cursoCabeca(cursoItemIcon('drink', drinkIdx(DRINKS.autor[0].id)), 'anselmo'));
     card.appendChild(el('b', null, 'Curso de ' + c.nome.charAt(0).toLowerCase() + c.nome.slice(1)));
     if (!feito && !(sv.equipe.anselmo > 0) && !devLivre()) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa do Anselmo contratado.'));
     if (!feito && falta) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa do curso de ' + ANSELMO_CURSOS.find(x => x.id === c.dep).nome + '.'));
     if (!feito && game.anselmoCursoTrava) card.appendChild(el('span', 'cursos-lista', 'Em curso'));
-    card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(c.preco), 'btn', (sv.equipe.anselmo > 0 || devLivre()) && !falta && !game.anselmoCursoTrava && bank >= c.preco, () => game.buyAnselmoCurso(c.id), c.preco));
+    card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(pr), 'btn', (sv.equipe.anselmo > 0 || devLivre()) && !falta && !game.anselmoCursoTrava && bank >= pr, () => game.buyAnselmoCurso(c.id), pr));
     grid.appendChild(card);
   });
   // v12.5: a cozinha de autor da Lia (só no Terraço, depois do Chefe de praça; na História, depois da conversa liaPetala)
@@ -18690,7 +18710,7 @@ function buildGurugol(grid){
 function buildMelhorias(grid){ upgradeCartoes(grid, false); if (game.ponto.nivel >= 2) buildAssento(grid); buildEntrete(grid); }   // v12.8.2: a TV, o som, as TVs, o couvert e a música ao vivo aparecem nas Melhorias e no Luxo (desde a v10.7 só no Luxo); o assento da espera fica   // v9.1: as TVs são só da área industrial; na Avenida, os sofás
 function upgradeCartoes(grid, bia){
   // os Tênis de corrida (v7.3) só aparecem depois dos Tênis novos, no lugar deles (a grade continua com 6); no modo dev, todas
-  UPGRADES.filter(u => (BIA_IDS.indexOf(u.id) >= 0) === bia).filter(u => u.id !== 'maquina' || (game.ponto.bebida && game.ponto.bebida !== 'coquetel')).filter(u => !u.nivel || devLivre() || game.ponto.nivel >= u.nivel).filter(u => devLivre() || !upSai(u, game.ponto.nivel)).filter(u => devLivre() || (u.req ? game.up[u.req] : !(game.up[u.id] && UPGRADES.some(v => v.req === u.id)))).forEach(u => {
+  UPGRADES.filter(u => (BIA_IDS.indexOf(u.id) >= 0) === bia).filter(u => u.id !== 'maquina' || (game.ponto.bebida && game.ponto.bebida !== 'coquetel')).filter(u => !u.anselmo || devLivre() || game.save.equipe.anselmo > 0).filter(u => !u.nivel || devLivre() || game.ponto.nivel >= u.nivel).filter(u => devLivre() || !upSai(u, game.ponto.nivel)).filter(u => devLivre() || (u.req ? game.up[u.req] : !(game.up[u.id] && UPGRADES.some(v => v.req === u.id)))).forEach(u => {
     game.manualVer('l-' + u.id);   // v9.6.7: a ficha do Manual abre com o cartão
     const own = !!game.up[u.id], tem = u.multi ? pratosDe(game.up) : 0, fecha = !u.multi && own;   // o Jogo de pratos (v8.3.6) segue à venda
     const card = el('div', 'item' + (own && !u.multi ? ' own' : '')); const pv0 = upgradeDe(u, game.ponto), pv = u.de ? Object.assign({}, pv0, { cost:upPreco(u, game.up) }) : pv0;   // v9: a Água da torneira vira a Jarra de suco; v12.13: a escada cobra só a troca
@@ -19579,7 +19599,7 @@ try { Rank.init(); } catch(e) {}
 game.setState('menu');
 if (!aberturaVista() && !DEV.on) abrirAbertura('auto');   // v8.5: a abertura toca sozinha uma vez
 window.__game = game;
-window.__lcc = { chuvaNaRua, relampago, RELS_LS, RELS_MAX, relsLe, relsGuarda, relsApaga, relsTexto, relsCaixa, CADERNO, cadernoPaginas, cadernoTexto, upgradeIcon, cursoCabeca, DESENHO_BASE, tipoAparelho, TESTES, TESTE_LS, TESTE_EQ_PADRAO, TESTE_PESSOAS, testeEqNorm, testeEqPadrao, testeTarefas, testeVagas, testeNivelMax, testeNivel, testeDono, testeEfetivas, testeEqLe, testeEqGrava, buildTesteFase, testeRelatorio, buildTesteFim, DESAFIOS, MEDALHAS, normDesafios, MANUAL_ABAS, buildDesafios, DESAFIO_EST, ATU_TXT, atuEstado, atuVerifica, atuAplica, ENFEITE_MESA, enfeiteMesa, enfeiteDe, ENTREGA_CHEGA, drawEfoodFlash, drawMesinha, drawKitchen, TE_OURO, MARMJ_SLOTS, efoodFlashA, ab2Cam, ab2Cabe, ab2Tela, ab2Notas, AB_FX, AB2, AB2_CENAS, AB2_TE, ab2Terraco, ab2RuaAurora, ab2CozinhaAurora, ab2Gala, ab2Quarto, ab2Cozinha, ab2Banco, ab2RuaCasa, TRIO, drawTrio, rankAuto, rankNome, RANK_VOCE, drawBia, roupaBia, BIA_REACAO, BIA_ROUPA_COR, abBia, BRAULIO_LOOK, convCabeca, drawRetrato, drawRetratosTela, RETRATO, RETRATO_QUEM, RETRATO_POSE, EXPRESSOES, exprDe, exprAtual: () => EXPR, devRetratos, CONV_UI, socorroFalas, NOITE, HIST_RECOMENDA, HIST_NOTA, guiaPontos, guiaEstrelas, abreBoletim, drawVela, drawFala, CRITICO, HIST_CRITICO, normGuia, plantaBoato, drawCaderno, drawGarfo, ROSA, GERENTE, drawPetala, musicaPay, musicaDe, musicaOk, camiModoTudo, CAMI_TUDO, cafesLista, cafeIdx, cafeIngred, ANSELMO_CURSOS, LIA_CURSOS, liaCfg, normLiaCursos, normAnselmoCursos, drinksLista, drinksTodos, drinkPreco, drinkIngred, drinkVagas, drinkPrep, MAQUINA_LUGAR, drawCafesEsp, drawCarrinhoBoasVindas, espressoTrabalho, bebExtra, devCenas, devAssistir, devFinal, tocaFinal, drawPlacaGuia, FINAL, finalCenas, histLiga, DEV_CAPS, drawIcon, liaOn, drawLia, LIA_HOME, LIA_LOOK, doceIcone, drawFino, TEMPOS, tempoMarcas, pedePrincipal, drawTempoTrilha, HIST_SOCORRO, HIST_EXIGENTE, EXIGENTE, LOUCA, vipDish, vipCook, casaBoa, exigRep, HIST_PLANTA, HIST_QUITOU, HIST_TETO, VONTADE, vontadeChance, vontadeDia, vontadeFalas, HIST_VONTADE_DOCE, HIST_VONTADE_CAFE, filaPos, queueRect, STATIONS, MANUAL, manualTracos, manualAberta, abrirManual, buildManual, fecharManual, semente, manualSemente, FECHA, efoodAberto, drawTable, camiMesasN, camiModoMesas, CAMI_MESAS_MAX, drawAventalCami, FISCAL, Fiscal, FISCAL_PONTOS, abrirDev, fecharDev, buildDev, passoJogo, devLivre, diaNoPonto, manutEmerg, manutFator, daniTaskDe, plateSlotsFor, queueYsFor, assentoSlow, AVENIDA, SABORES, cursoOk, INDUSTRIAL, PLATE_SLOTS, cozinhaSlots, upgradeDe, DECOR, DECOR_GRUPOS, TOALHA, LUXO, MOVEIS, movelOf, movelNivel, normMoveis, luxoPts, luxoTot, luxoNivel, luxoForca, decorOf, normDecor, decorOn, decorCombina, decorPreco, decorSimplesVenda, DECOR_PRECO, FILA_ACOES, filaMax, MARMITA, RETIRADA, marmitaMao, drawMarmita, prateleiraPos, EFOOD_COR, AVAL_BRAVO, QUEUE, setShopTab: v => shopAbrir(v), setShopGrupo: g => shopGrupoAbrir(g), shopSecoes: () => SHOP_GRUPOS.map(g => shopSecoesVis(g)), TREINO, TREINO_PASSOS, TREINO_COR, Treino, treinoLugar, DICAS, dicaDe, dicaLigada, drawDica, HUD_LUCRO, hudEstrelas, drawHud, daniNaLoja, treinoPrimeiro, playCareer, buildMenu, introBanco, buildFalencia, BANCO, normEmprestimo, parcelaDe, devidoDe, jurosDe, tabelaDe, simulaEmprestimo, SEMANA, semanaOf, diaOf, FILA_JUSTA, PORTA, CHAIRS, PAT, CONTAS, INGRED, CARDAPIO, precoPrato, pratosDoPonto, precoCarta, vendeNoPonto, pratoBase, fritoBase, tecnicaDe, pratosCurso, PRATO_BASE, PRECO_BEB, cafePreco, sucoPreco, sucoIngred, cafePrecoDe, ROTULO_BASE, CURSOS, CURSO_AV, CURSO_DIA, CURSOS_ANTIGOS, degrauDe, degrausDe, tecFeita, tonhaoNivelAlc, tonhaoProgresso, tonhaoDegrausPonto, cursosAte, pontoIdx, daniXp, daniNivelXp, DANI_XP, DANI_CURSOS, CURSOS_SEMFIM, cursoOf, cursoNivel, normCursos, pratoAv, CARNES, drawDish, pratoSabido, pratoEstranho, ESTRANHO, EMPRATA, pratosSabidos, GOSTOS, GOSTOS_CAT, pedePrato, VEG, vegMov, drawDish, MAIS, PONTOS_ACAO, GORJETA, DRINK_PRICE, MOVIMENTO, movimentoSalao, DIVULGA, DIVULGA_DIA, divulgaOf, contasDia, bomGoal, SALAO, PONTOS, pontoOf, MESA, mesaBox, mesaPreco, salaoLugares, mesaProblema, salaoCaminho, salaoProblema, salaoOrdena, salaoAuto, salaoVaga, salaoPerto, salaoTroca, EST, naEst, estSlots, salaoKit, salaoDevolucao, SALAO_SEMFIM, normSalao, setObst, OBST, pathOk, MAQUINA, BEBIDA_ESPERA, bebidaOf, MANUT, manutOf, manutChance, manutPreco, normManut, CLIMA, CLIMA_DIA, EVENTOS, eventoSemana, introManut, normPend, CALCADA, TW, HUDX, esperaAp, tableApproach, CRIT, STAFF, diariaDani, diariaJoca, cursosPay, DANI_TASKS, DANI_HANDS, daniTaskOk, TRASH, WASH, payroll, FOLHA_CORTE, folhaCorta, folhaCortes, folhaItens, listaE, pratosDe, couvertEffect, couvertOk, ambienteEffect, dishStock, normSave, Helper, JUICE, KITCHEN_SLOTS, handLayout, trayOk, upPreco, upSai, LUVAS, GALA, BIA_IDS, Game, Group, Table, Kitchen, Waitress, BIA_SPEED, DAYS, UPGRADES, CUSTOMER_TYPES, LAYOUT, PAL, Sfx, findPath, render, Rank, sortRows, cleanName, normName, CMD, ENDLESS, VIP, MULTA, rk, renderRank, openRank, closeRank, LS, lsGet, lsSet, loadSave, DEV, saveKey, devSync, divulgaAberta, CAIXA_MAX, VERSAO, normCaixa, caixaResumo, caixaTotais, copyText, PRATO, pratoPerde, pratoVapor, CARD_MESA, COMPACTA, CAMPAINHA, AR, trashCap, AVAL, AVAL_CRIT, AVAL_BRAVO, avalMenu, cursosItem, DOCES, CAFES, cafeDe, DRINKS, drinkDe, drinkIdx, anselmoOn, ANSELMO_HOME, ANSELMO_LOOK, drawAnselmo, docesLista, docePreco, doceIngred, doceIdx, CAMI_CURSOS, CAMI_HOME, CAMI_LOOK, camiNivelCursos, normCamiCursos, drawCami, drawEspresso, JOCA_XP, JOCA_CURSOS, JOCA_HOME, jocaXp, jocaNivelXp, BASICAS, donoBasico, cursoDaniVis, JOCA_LOOK, drawJoca, avalTeto, avalEscala, TERRACO, fixosDe, vipTipos, doorFor, DOOR, terraco, drawPiano, drawPoltrona, drawFoyerTe, drawParedeTe, drawElevadorTe, drawLugarTe, drawPerson, makePeople, drawChair, iconeMudanca, avalFrac, AVAL_SIMPLES, AVAL_DECOR, normAval, avalNota, avalMedias, avalGeral, avalMovimento, avalMinimo, avalComentario, fmtNota, notaFaixa, gurugolCaixa, AVAL_COM, normAvalCom, buildGurugol, ABERTURA, Abertura, AB_ALT, AB_BASE, abEsc, AB_VIVO, aberturaVista, aberturaSom, drawAbertura, abrirAbertura, HISTORIA, HIST_CARDAPIO, HIST_DIVULGA, HIST_ENTREGA, LIBERA, liberaOf, ARCO, HIST_NOMES, normEquipe, upgradeCartao, cursoFeito, AVAL_POUCO, REFORMA, HIST, carencia, Conversa, drawConversa, falar, fluxoHistoria, falar, aberturaAtual: () => abertura };
+window.__lcc = { chuvaNaRua, relampago, RELS_LS, RELS_MAX, relsLe, relsGuarda, relsApaga, relsTexto, relsCaixa, CADERNO, cadernoPaginas, cadernoTexto, upgradeIcon, cursoCabeca, DESENHO_BASE, tipoAparelho, TESTES, TESTE_LS, TESTE_EQ_PADRAO, TESTE_PESSOAS, testeEqNorm, testeEqPadrao, testeTarefas, testeVagas, testeNivelMax, testeNivel, testeDono, testeEfetivas, testeEqLe, testeEqGrava, buildTesteFase, testeRelatorio, buildTesteFim, DESAFIOS, MEDALHAS, normDesafios, MANUAL_ABAS, buildDesafios, DESAFIO_EST, ATU_TXT, atuEstado, atuVerifica, atuAplica, ENFEITE_MESA, enfeiteMesa, enfeiteDe, ENTREGA_CHEGA, drawEfoodFlash, drawMesinha, drawKitchen, TE_OURO, MARMJ_SLOTS, efoodFlashA, ab2Cam, ab2Cabe, ab2Tela, ab2Notas, AB_FX, AB2, AB2_CENAS, AB2_TE, ab2Terraco, ab2RuaAurora, ab2CozinhaAurora, ab2Gala, ab2Quarto, ab2Cozinha, ab2Banco, ab2RuaCasa, TRIO, drawTrio, rankAuto, rankNome, RANK_VOCE, drawBia, roupaBia, BIA_REACAO, BIA_ROUPA_COR, abBia, BRAULIO_LOOK, convCabeca, drawRetrato, drawRetratosTela, RETRATO, RETRATO_QUEM, RETRATO_POSE, EXPRESSOES, exprDe, exprAtual: () => EXPR, devRetratos, CONV_UI, socorroFalas, NOITE, HIST_RECOMENDA, HIST_NOTA, guiaPontos, guiaEstrelas, abreBoletim, drawVela, drawFala, CRITICO, HIST_CRITICO, normGuia, plantaBoato, drawCaderno, drawGarfo, ROSA, GERENTE, drawPetala, musicaPay, musicaDe, musicaOk, camiModoTudo, CAMI_TUDO, cafesLista, cafeIdx, cafeIngred, ANSELMO_CURSOS, LIA_CURSOS, liaCfg, normLiaCursos, normAnselmoCursos, anselmoCursoPreco, anselmoCursoVis, drinksLista, drinksTodos, drinkPreco, drinkIngred, drinkVagas, drinkPrep, MAQUINA_LUGAR, drawCafesEsp, drawCarrinhoBoasVindas, espressoTrabalho, bebExtra, devCenas, devAssistir, devFinal, tocaFinal, drawPlacaGuia, FINAL, finalCenas, histLiga, DEV_CAPS, drawIcon, liaOn, drawLia, LIA_HOME, LIA_LOOK, doceIcone, drawFino, TEMPOS, tempoMarcas, pedePrincipal, drawTempoTrilha, HIST_SOCORRO, HIST_EXIGENTE, EXIGENTE, LOUCA, vipDish, vipCook, casaBoa, exigRep, HIST_PLANTA, HIST_QUITOU, HIST_TETO, VONTADE, vontadeChance, vontadeDia, vontadeFalas, HIST_VONTADE_DOCE, HIST_VONTADE_CAFE, filaPos, queueRect, STATIONS, MANUAL, manualTracos, manualAberta, abrirManual, buildManual, fecharManual, semente, manualSemente, FECHA, efoodAberto, drawTable, camiMesasN, camiModoMesas, CAMI_MESAS_MAX, drawAventalCami, FISCAL, Fiscal, FISCAL_PONTOS, abrirDev, fecharDev, buildDev, passoJogo, devLivre, diaNoPonto, manutEmerg, manutFator, daniTaskDe, plateSlotsFor, queueYsFor, assentoSlow, AVENIDA, SABORES, cursoOk, INDUSTRIAL, PLATE_SLOTS, cozinhaSlots, upgradeDe, DECOR, DECOR_GRUPOS, TOALHA, LUXO, MOVEIS, movelOf, movelNivel, normMoveis, luxoPts, luxoTot, luxoNivel, luxoForca, decorOf, normDecor, decorOn, decorCombina, decorPreco, decorSimplesVenda, DECOR_PRECO, FILA_ACOES, filaMax, MARMITA, RETIRADA, marmitaMao, drawMarmita, prateleiraPos, EFOOD_COR, AVAL_BRAVO, QUEUE, setShopTab: v => shopAbrir(v), setShopGrupo: g => shopGrupoAbrir(g), shopSecoes: () => SHOP_GRUPOS.map(g => shopSecoesVis(g)), TREINO, TREINO_PASSOS, TREINO_COR, Treino, treinoLugar, DICAS, dicaDe, dicaLigada, drawDica, HUD_LUCRO, hudEstrelas, drawHud, daniNaLoja, treinoPrimeiro, playCareer, buildMenu, introBanco, buildFalencia, BANCO, normEmprestimo, parcelaDe, devidoDe, jurosDe, tabelaDe, simulaEmprestimo, SEMANA, semanaOf, diaOf, FILA_JUSTA, PORTA, CHAIRS, PAT, CONTAS, INGRED, CARDAPIO, precoPrato, pratosDoPonto, precoCarta, vendeNoPonto, pratoBase, fritoBase, tecnicaDe, pratosCurso, PRATO_BASE, PRECO_BEB, cafePreco, sucoPreco, sucoIngred, cafePrecoDe, ROTULO_BASE, CURSOS, CURSO_AV, CURSO_DIA, CURSOS_ANTIGOS, degrauDe, degrausDe, tecFeita, tonhaoNivelAlc, tonhaoProgresso, tonhaoDegrausPonto, cursosAte, pontoIdx, daniXp, daniNivelXp, DANI_XP, DANI_CURSOS, CURSOS_SEMFIM, cursoOf, cursoNivel, normCursos, pratoAv, CARNES, drawDish, pratoSabido, pratoEstranho, ESTRANHO, EMPRATA, pratosSabidos, GOSTOS, GOSTOS_CAT, pedePrato, VEG, vegMov, drawDish, MAIS, PONTOS_ACAO, GORJETA, DRINK_PRICE, MOVIMENTO, movimentoSalao, DIVULGA, DIVULGA_DIA, divulgaOf, contasDia, bomGoal, SALAO, PONTOS, pontoOf, MESA, mesaBox, mesaPreco, salaoLugares, mesaProblema, salaoCaminho, salaoProblema, salaoOrdena, salaoAuto, salaoVaga, salaoPerto, salaoTroca, EST, naEst, estSlots, salaoKit, salaoDevolucao, SALAO_SEMFIM, normSalao, setObst, OBST, pathOk, MAQUINA, BEBIDA_ESPERA, bebidaOf, MANUT, manutOf, manutChance, manutPreco, normManut, CLIMA, CLIMA_DIA, EVENTOS, eventoSemana, introManut, normPend, CALCADA, TW, HUDX, esperaAp, tableApproach, CRIT, STAFF, diariaDani, diariaJoca, cursosPay, DANI_TASKS, DANI_HANDS, daniTaskOk, TRASH, WASH, payroll, FOLHA_CORTE, folhaCorta, folhaCortes, folhaItens, listaE, pratosDe, couvertEffect, couvertOk, ambienteEffect, dishStock, normSave, Helper, JUICE, KITCHEN_SLOTS, handLayout, trayOk, upPreco, upSai, LUVAS, GALA, BIA_IDS, Game, Group, Table, Kitchen, Waitress, BIA_SPEED, DAYS, UPGRADES, CUSTOMER_TYPES, LAYOUT, PAL, Sfx, findPath, render, Rank, sortRows, cleanName, normName, CMD, ENDLESS, VIP, MULTA, rk, renderRank, openRank, closeRank, LS, lsGet, lsSet, loadSave, DEV, saveKey, devSync, divulgaAberta, CAIXA_MAX, VERSAO, normCaixa, caixaResumo, caixaTotais, copyText, PRATO, pratoPerde, pratoVapor, CARD_MESA, COMPACTA, CAMPAINHA, AR, trashCap, AVAL, AVAL_CRIT, AVAL_BRAVO, avalMenu, cursosItem, DOCES, CAFES, cafeDe, DRINKS, drinkDe, drinkIdx, anselmoOn, ANSELMO_HOME, ANSELMO_LOOK, drawAnselmo, docesLista, docePreco, doceIngred, doceIdx, CAMI_CURSOS, CAMI_HOME, CAMI_LOOK, camiNivelCursos, normCamiCursos, drawCami, drawEspresso, JOCA_XP, JOCA_CURSOS, JOCA_HOME, jocaXp, jocaNivelXp, BASICAS, donoBasico, cursoDaniVis, JOCA_LOOK, drawJoca, avalTeto, avalEscala, TERRACO, fixosDe, vipTipos, doorFor, DOOR, terraco, drawPiano, drawPoltrona, drawFoyerTe, drawParedeTe, drawElevadorTe, drawLugarTe, drawPerson, makePeople, drawChair, iconeMudanca, avalFrac, AVAL_SIMPLES, AVAL_DECOR, normAval, avalNota, avalMedias, avalGeral, avalMovimento, avalMinimo, avalComentario, fmtNota, notaFaixa, gurugolCaixa, AVAL_COM, normAvalCom, buildGurugol, ABERTURA, Abertura, AB_ALT, AB_BASE, abEsc, AB_VIVO, aberturaVista, aberturaSom, drawAbertura, abrirAbertura, HISTORIA, HIST_CARDAPIO, HIST_DIVULGA, HIST_ENTREGA, LIBERA, liberaOf, ARCO, HIST_NOMES, normEquipe, upgradeCartao, cursoFeito, AVAL_POUCO, REFORMA, HIST, carencia, Conversa, drawConversa, falar, fluxoHistoria, falar, aberturaAtual: () => abertura };
 window.requestAnimationFrame(frame);
 
 })();

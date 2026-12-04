@@ -33,6 +33,9 @@ function upgradeIcon(id){
       c.beginPath(); c.moveTo(-17,-3); c.lineTo(17,-3); c.lineTo(14,-14); c.lineTo(-14,-14); c.closePath(); fs(c,'#E2574C',2);
       c.fillStyle = '#fff'; [-9,-1,7].forEach(x => { c.beginPath(); c.moveTo(x,-14); c.lineTo(x+4,-14); c.lineTo(x+4.6,-3); c.lineTo(x+0.6,-3); c.closePath(); c.fill(); });
       c.save(); c.translate(0,0); c.scale(0.55,0.55); drawJunino(c,'milho'); c.restore();
+    } else if (id === 'balcaoDrinks'){   // v12.13.3: o balcão do Anselmo com dois copos de drink em cima
+      rr(c,-16,2,32,11,2); fs(c,'#8A5A34',2); rr(c,-18,-1,36,5,2); fs(c,'#B8814F',2);
+      drawIcon(c,'drink',-7,-6,0.62,0); drawIcon(c,'drink',7,-6,0.62,1);
     } else if (id === 'noite'){   // v10.10: a noite da estrela: o céu escuro, uma lua e a estrela do Michelzão
       rr(c,-17,-15,34,30,5); fs(c,AB_COR.noite,2);
       c.beginPath(); c.arc(-6,-3,8,0,TAU); c.fillStyle = '#F7E6A8'; c.fill(); c.beginPath(); c.arc(-2,-5,7,0,TAU); c.fillStyle = AB_COR.noite; c.fill();
@@ -637,12 +640,12 @@ function buildAnselmo(grid){
   c.appendChild(duo); grid.appendChild(c);
   if (game.cursoMsg) grid.appendChild(el('p', 'cursomsg', game.cursoMsg));
   const sv = game.save;   // v10.3: os cursos do Anselmo no Terraço (o de autor, que traz item, fica no Cardápio)
-  ANSELMO_CURSOS.filter(q => !q.item && cursoDaniVis(q, game.ponto)).forEach(q => {
-    const feito = !!sv.anselmoCursos[q.id], card = el('div', 'item' + (feito ? ' own' : ''));
+  ANSELMO_CURSOS.filter(q => !q.item && anselmoCursoVis(q, game.ponto)).forEach(q => {
+    const feito = !!sv.anselmoCursos[q.id], pr = anselmoCursoPreco(q, sv), card = el('div', 'item' + (feito ? ' own' : ''));
     card.appendChild(upgradeIcon('anselmo'));
     card.appendChild(el('b', null, 'Curso de ' + q.nome));
     if (!feito && game.anselmoCursoTrava) card.appendChild(el('span', 'cursos-lista', 'Em curso'));
-    card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(q.preco), 'btn', (lv > 0 || devLivre()) && !game.anselmoCursoTrava && bank >= q.preco, () => game.buyAnselmoCurso(q.id), q.preco));
+    card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(pr), 'btn', (lv > 0 || devLivre()) && !game.anselmoCursoTrava && bank >= pr, () => game.buyAnselmoCurso(q.id), pr));
     grid.appendChild(card);
   });
 }
@@ -1131,14 +1134,14 @@ function buildCursosAjudantes(grid){
     grid.appendChild(card);
   });
   // v10.3: a coquetelaria de autor do Anselmo (só no Terraço, depois da clássica)
-  ANSELMO_CURSOS.filter(c => c.item && cursoDaniVis(c, game.ponto) && game.cartaoAberto('anselmo')).forEach(c => {
-    const feito = !!sv.anselmoCursos[c.id], card = el('div', 'item' + (feito ? ' own' : '')), falta = !!c.dep && !sv.anselmoCursos[c.dep];
+  ANSELMO_CURSOS.filter(c => c.item && anselmoCursoVis(c, game.ponto) && game.cartaoAberto('anselmo')).forEach(c => {
+    const feito = !!sv.anselmoCursos[c.id], pr = anselmoCursoPreco(c, sv), card = el('div', 'item' + (feito ? ' own' : '')), falta = !!c.dep && !sv.anselmoCursos[c.dep];
     card.appendChild(cursoCabeca(cursoItemIcon('drink', drinkIdx(DRINKS.autor[0].id)), 'anselmo'));
     card.appendChild(el('b', null, 'Curso de ' + c.nome.charAt(0).toLowerCase() + c.nome.slice(1)));
     if (!feito && !(sv.equipe.anselmo > 0) && !devLivre()) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa do Anselmo contratado.'));
     if (!feito && falta) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa do curso de ' + ANSELMO_CURSOS.find(x => x.id === c.dep).nome + '.'));
     if (!feito && game.anselmoCursoTrava) card.appendChild(el('span', 'cursos-lista', 'Em curso'));
-    card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(c.preco), 'btn', (sv.equipe.anselmo > 0 || devLivre()) && !falta && !game.anselmoCursoTrava && bank >= c.preco, () => game.buyAnselmoCurso(c.id), c.preco));
+    card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(pr), 'btn', (sv.equipe.anselmo > 0 || devLivre()) && !falta && !game.anselmoCursoTrava && bank >= pr, () => game.buyAnselmoCurso(c.id), pr));
     grid.appendChild(card);
   });
   // v12.5: a cozinha de autor da Lia (só no Terraço, depois do Chefe de praça; na História, depois da conversa liaPetala)
@@ -1434,7 +1437,7 @@ function buildGurugol(grid){
 function buildMelhorias(grid){ upgradeCartoes(grid, false); if (game.ponto.nivel >= 2) buildAssento(grid); buildEntrete(grid); }   // v12.8.2: a TV, o som, as TVs, o couvert e a música ao vivo aparecem nas Melhorias e no Luxo (desde a v10.7 só no Luxo); o assento da espera fica   // v9.1: as TVs são só da área industrial; na Avenida, os sofás
 function upgradeCartoes(grid, bia){
   // os Tênis de corrida (v7.3) só aparecem depois dos Tênis novos, no lugar deles (a grade continua com 6); no modo dev, todas
-  UPGRADES.filter(u => (BIA_IDS.indexOf(u.id) >= 0) === bia).filter(u => u.id !== 'maquina' || (game.ponto.bebida && game.ponto.bebida !== 'coquetel')).filter(u => !u.nivel || devLivre() || game.ponto.nivel >= u.nivel).filter(u => devLivre() || !upSai(u, game.ponto.nivel)).filter(u => devLivre() || (u.req ? game.up[u.req] : !(game.up[u.id] && UPGRADES.some(v => v.req === u.id)))).forEach(u => {
+  UPGRADES.filter(u => (BIA_IDS.indexOf(u.id) >= 0) === bia).filter(u => u.id !== 'maquina' || (game.ponto.bebida && game.ponto.bebida !== 'coquetel')).filter(u => !u.anselmo || devLivre() || game.save.equipe.anselmo > 0).filter(u => !u.nivel || devLivre() || game.ponto.nivel >= u.nivel).filter(u => devLivre() || !upSai(u, game.ponto.nivel)).filter(u => devLivre() || (u.req ? game.up[u.req] : !(game.up[u.id] && UPGRADES.some(v => v.req === u.id)))).forEach(u => {
     game.manualVer('l-' + u.id);   // v9.6.7: a ficha do Manual abre com o cartão
     const own = !!game.up[u.id], tem = u.multi ? pratosDe(game.up) : 0, fecha = !u.multi && own;   // o Jogo de pratos (v8.3.6) segue à venda
     const card = el('div', 'item' + (own && !u.multi ? ' own' : '')); const pv0 = upgradeDe(u, game.ponto), pv = u.de ? Object.assign({}, pv0, { cost:upPreco(u, game.up) }) : pv0;   // v9: a Água da torneira vira a Jarra de suco; v12.13: a escada cobra só a troca

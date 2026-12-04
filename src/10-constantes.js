@@ -280,11 +280,18 @@ const CAMI_CURSOS = [
 /* v10.3, modo "Ajuda em tudo" da Cami: em qualquer mesa ela faz o que a Bia não pegou, depois de `espera` segundos de espera */
 const CAMI_TUDO = { espera:3 };
 const ANSELMO_HOME = { x:650, y:118 };   // v9.5: atrás do balcão de drinks
-/* v10.3: os cursos do Anselmo (só no Terraço, um por dia: save.anselmoCursos e anselmoCursoDia). `autor` sobe o nível dele, troca os drinks e liga o carrinho de boas-vindas */
+/* v10.3: os cursos do Anselmo (um por dia: save.anselmoCursos e anselmoCursoDia). v12.13.3: `festa` (só na Avenida; `ate:3` o tira da lojinha do nível 4 em diante) deixa o preparo mais rápido; `classica` (só no Terraço, sem pedir a de festa; `de` é o degrau de baixo, que dá desconto) mais rápido ainda; `autor` sobe o nível dele, troca os drinks e liga o carrinho de boas-vindas */
 const ANSELMO_CURSOS = [
-  { id:'classica', nome:'Coquetelaria clássica', preco:500, nivel:4 },
+  { id:'festa', nome:'Coquetelaria de festa', preco:350, nivel:3, ate:3 },
+  { id:'classica', nome:'Coquetelaria clássica', preco:500, nivel:4, de:'festa' },
   { id:'autor', nome:'Coquetelaria de autor', preco:800, nivel:4, dep:'classica', item:true }
 ];
+/* v12.13.3: o preço do curso (quem já tem o curso de `de` paga o preço menos 3/4 do dele, para baixo de 5 em 5, como o upPreco) e se o cartão aparece no ponto (o modo dev vê tudo) */
+function anselmoCursoPreco(c, sv){
+  const b = c.de && sv && sv.anselmoCursos && sv.anselmoCursos[c.de] ? ANSELMO_CURSOS.find(x => x.id === c.de) : null;
+  return b ? Math.floor((c.preco - 0.75 * b.preco) / 5) * 5 : c.preco;
+}
+function anselmoCursoVis(c, ponto){ return cursoDaniVis(c, ponto) && (devLivre() || !c.ate || (ponto || PONTOS[0]).nivel <= c.ate); }
 function normAnselmoCursos(c){ const o = {}; ANSELMO_CURSOS.forEach(x => { if (c && c[x.id] && (!x.dep || c[x.dep])) o[x.id] = 1; }); return o; }
 /* v12.5: os cursos da Lia (só no Terraço, um por dia: save.liaCursos e liaCursoDia). Cada um sobe o nível dela (equipe.lia): `praca` leva ao 2 (a praça das entradas), `autor` ao 3 (o Risoto de feijão-manteiguinha, no Cardápio) */
 const LIA_CURSOS = [
@@ -1834,8 +1841,8 @@ function cafeIdx(id){ return Math.max(0, CAFES.lista.concat(CAFES.metodos).findI
 /* v9.5, drinks do Anselmo (só na Avenida): pedidos ao sentar, junto com o prato; ele faz um por vez (prep / speed) e o copo pronto espera no balcão (`vagas`).
    pede: chance por tipo de grupo (VIP +vip); cada pessoa sorteada pede um drink entre os 3 (randi(1, size)). Nunca o entregador. preco: R$ na conta */
 const DRINKS = { prep:4, preco:42, ingred:11, vip:0.2, vagas:2,
-  /* v10.3, os cursos do Anselmo no Terraço: a clássica dá 4 vagas de copo no balcão e preparo 20% mais rápido (prepClassica); a de autor troca os drinks pelos de `autor` (R$ 35, ingrediente R$ 9) */
-  vagasClassica:4, prepClassica:0.8, precoAutor:56, ingredAutor:14,
+  /* v12.13.3: o Balcão de drinks maior guarda `vagasBalcao` copos; a Coquetelaria de festa (Avenida) prepara 20% mais rápido (prepFesta) e a clássica (Terraço), 35% (prepClassica; não somam). v10.3: a de autor troca os drinks pelos de `autor` */
+  vagasBalcao:4, prepFesta:0.8, prepClassica:0.65, precoAutor:56, ingredAutor:14,
   autor:[ { id:'neblina', nome:'Neblina da Serra' }, { id:'jardim', nome:'Jardim do Terraço' }, { id:'ouro', nome:'Ouro da Casa' } ],
   pede:{ executiva:0.45, negocios:0.6, familia:0.25, vovos:0.25, estudante:0.35, casal:0.6 },
   itens:[ { id:'por', nome:'Pôr do Sol da Avenida' }, { id:'brisa', nome:'Brisa de Maracujá' }, { id:'esmeralda', nome:'Esmeralda' } ] };
@@ -1845,8 +1852,8 @@ function drinkDe(id){ return drinksTodos().find(d => d.id === id) || DRINKS.iten
 function drinksLista(up){ return up && up.coqAutor ? DRINKS.autor : DRINKS.itens; }
 function drinkPreco(up){ return up && up.coqAutor ? DRINKS.precoAutor : DRINKS.preco; }
 function drinkIngred(up){ return up && up.coqAutor ? DRINKS.ingredAutor : DRINKS.ingred; }
-function drinkVagas(up){ return up && up.coqClassica ? DRINKS.vagasClassica : DRINKS.vagas; }
-function drinkPrep(up){ return DRINKS.prep * (up && up.coqClassica ? DRINKS.prepClassica : 1); }
+function drinkVagas(up){ return up && up.balcaoDrinks ? DRINKS.vagasBalcao : DRINKS.vagas; }
+function drinkPrep(up){ return DRINKS.prep * (up && up.coqClassica ? DRINKS.prepClassica : up && up.coqFesta ? DRINKS.prepFesta : 1); }
 /* o Anselmo trabalha hoje? (contratado, não cortado da folha e no ponto certo: Avenida; no modo dev, em qualquer um) */
 function anselmoOn(eq, ponto){ return !!eq && eq.anselmo > 0 && !eq.anselmoFora && ((ponto || PONTOS[0]).nivel >= 3 || devLivre()); }
 /* v10.2: a Lia trabalha hoje? (contratada, não cortada da folha e no Terraço; no modo dev, em qualquer ponto) */
@@ -2104,7 +2111,7 @@ const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.13.2';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.13.3';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */
@@ -2179,7 +2186,9 @@ const UPGRADES = [
   // v12.13.2 (etapa 21c): as melhorias novas da lanchonete no Terraço (a Climatização é o degrau acima do Ar e do Ventilador)
   { id:'lavaLoucas', name:'Lava-louças',          cost:1200, nivel:4 },
   { id:'luzJantar',  name:'Iluminação de jantar', cost:1000, nivel:4 },
-  { id:'clima',      name:'Climatização central', cost:2000, de:['arcond', 'ventilador'], nivel:4 }
+  { id:'clima',      name:'Climatização central', cost:2000, de:['arcond', 'ventilador'], nivel:4 },
+  // v12.13.3 (etapa 22): o balcão do Anselmo guarda mais copos prontos (só com o Anselmo contratado: `anselmo`)
+  { id:'balcaoDrinks', name:'Balcão de drinks maior', cost:400, nivel:3, porNivel:{ 4:{ cost:550 } }, anselmo:true }
 ];
 /* v12.13: a escada de degraus. O preço de quem tem um degrau de baixo é o cost menos 3/4 do cost do mais alto que já tem (de cima para baixo em `de`), para baixo de 5 em 5; sem nenhum, o cost */
 function upPreco(u, up){
@@ -2344,7 +2353,7 @@ const MANUAL = [
   { id:'e-dani',    aba:'equipe', quem:'dani',    nome:'Dani', linha:'Cuida da louça, do lixo e das mesas sujas; depois, dos doces. A freguesia da área industrial sente falta de sobremesa.' },
   { id:'e-joca',    aba:'equipe', quem:'joca',    nome:'Joca', linha:'O básico da casa; depois, o café espresso e os cafés especiais. Na Avenida, a freguesia quer café de máquina.' },
   { id:'e-cami',    aba:'equipe', quem:'cami',    nome:'Cami', linha:'Garçonete de rodízio: com cursos, cuida das mesas dela ou ajuda em todas.' },
-  { id:'e-anselmo', aba:'equipe', quem:'anselmo', nome:'Anselmo', linha:'Coqueteleiro: só o balcão de drinks; no Terraço, coquetéis de autor.' },
+  { id:'e-anselmo', aba:'equipe', quem:'anselmo', nome:'Anselmo', linha:'Coqueteleiro: só o balcão de drinks. Com os cursos, prepara mais rápido; no Terraço, coquetéis de autor.' },
   { id:'e-lia',     aba:'equipe', quem:'lia',     nome:'Lia', linha:'Cozinheira: começa no pré-preparo; com cursos, cuida das entradas e cria um prato dela.' },   // v10.2; v12.5
 
   { id:'l-tenis',      aba:'lojinha', nome:'Tênis novos', linha:'A Bia anda mais rápido.' },
@@ -2358,6 +2367,7 @@ const MANUAL = [
   { id:'l-pratos',     aba:'lojinha', nome:'Jogo de pratos', linha:'Mais pratos limpos na cozinha. Dá para comprar vários.' },
   { id:'l-louca',      aba:'lojinha', nome:'Louça fina', linha:'O prato da casa sai mais rápido, e a mesa fica mais bonita.' },   // v10.1
   { id:'l-luvas',      aba:'lojinha', nome:'Luvas de borracha', linha:'A Bia lava a louça mais rápido.' },   // v12.13
+  { id:'l-balcaoDrinks', aba:'lojinha', nome:'Balcão de drinks maior', linha:'Cabem mais copos prontos no balcão do Anselmo.' },   // v12.13.3
   { id:'l-bandejaG',   aba:'lojinha', nome:'Bandeja grande', linha:'A Bia leva ainda mais coisas de uma vez.' },
   { id:'l-amortece',   aba:'lojinha', nome:'Tênis de amortecimento', linha:'A Bia anda ainda mais rápido.' },
   { id:'l-pochete',    aba:'lojinha', nome:'Pochete', linha:'As comandas vão na pochete, e as mãos da Bia ficam livres.' },
