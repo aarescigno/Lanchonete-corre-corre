@@ -17,10 +17,9 @@ Origem: retorno do Renan Martorelli (beta-tester) e conversa com o Arthur (15/10
 |---|---|---|---|
 | 5 | ~~Modo História, parte 1~~: juntou-se à 2f e aos capítulos da 3a, 3b e 4a (28/10) | — | — |
 | 14b | O bot humano, calibrado pelos relatórios | — (testes) | depois dos relatórios dos testers |
-| 21a | As melhorias novas da Bia | v12.13 | feita em 01/12 (`docs/spec-v12.13.md`; `smoke131`; `upPreco`, `upSai`, `handLayout` com a Pochete) |
 | 21b | As melhorias novas da lanchonete | v12.13.1 | feita em 02/12 (`docs/spec-v12.13.1.md`; `smoke132`; Cardápio na mesa, Compactador, Campainha e Ar-condicionado) |
 | 21c | As melhorias novas da lanchonete no Terraço | v12.13.2 | feita em 02/12 (`docs/spec-v12.13.2.md`; `smoke133`; Lava-louças, Iluminação de jantar e Climatização central, `pacMesa`) |
-| 22 | Os upgrades do Anselmo | v12.13.3 | planejada em 04/12 (`docs/spec-v12.13.3.md`, aprovada) |
+| 22 | Os upgrades do Anselmo | v12.13.3 | feita em 04/12 (`docs/spec-v12.13.3.md`; `smoke134`; `anselmoCursoPreco`, `UPGRADES.balcaoDrinks` e `balcaoV` no save) |
 
 ---
 
@@ -82,19 +81,6 @@ Origem: retorno do Renan Martorelli (beta-tester) e conversa com o Arthur (15/10
 > - **O Terraço mede pela equipe toda** (Joca, Cami, Anselmo e a confeitaria): é ela que passa ~90% das metas.
 > - **Regra da 3f em todas as sessões:** cartão novo da lojinha só com nome, preço e "?"; toda novidade ganha ficha no `MANUAL` (sem números), revelada quando aparece na história.
 > Ordem: 4a-1 (o ponto e a refeição completa, v10) → 4a-2 (o VIP exigente e a reputação, v10.1) → 4a-3 (a cozinha: alta gastronomia, a Lia e a alta confeitaria, v10.2) → 4a-4 (o salão e o bar: Cami, Joca e Anselmo, v10.3) → 4a-5 (música, flores e rebalanceamento, v10.4). Cada uma é uma versão, com PR e merge. As "Checagens de fim de sessão" da etapa 3 valem para todas.
-
-## Etapa 22 — Os upgrades do Anselmo (v12.13.3)
-Retorno do usuário em 03/12: o Anselmo é lento na Avenida e faz perder clientes. Planejada em 04/12 (Opus), uma sessão (`docs/spec-v12.13.3.md`): na Avenida, o curso Coquetelaria de festa (R$ 350, preparo mais rápido) e a melhoria Balcão de drinks maior (R$ 400, 4 copos; R$ 550 no Terraço); no Terraço, a Coquetelaria clássica vira o degrau acima (ainda mais rápida; R$ 235 com a de festa).
-  **Modelo:** Sonnet, esforço médio (curso, melhoria e save com regras e valores dados)
-
-## Etapa 19 — O salão, a espera e a lojinha: retornos de 27/11 (19a, v12.11; 19b, v12.11.1; 19c, v12.11.2)
-Planejada em 27/11 (Opus) e dividida em 3 sessões, na ordem:
-- **19a** (`docs/spec-v12.11.md`): qualquer mistura de mesas até o teto cabe nos quatro pontos (folga de 46 para 30 px e a área maior à esquerda), o estoque do editor numa faixa no alto e a troca de lugar ao arrastar (a outra mesa vai para o lugar livre mais perto, ou para o estoque).
-  **Modelo:** Sonnet, esforço alto (a lógica da troca com o caminho da Bia e o editor refeito)
-- **19b** (`docs/spec-v12.11.1.md`): na Avenida e no Terraço, a chuva só nas janelas do fundo, com chuvisco e relâmpagos; as pernas de quem senta no sofá da Avenida.
-  **Modelo:** Sonnet, esforço médio (desenho com regras e coordenadas dadas)
-- **19c** (`docs/spec-v12.11.2.md`): o "Cobrar couvert" cinza antes de contratar; a cabecinha de quem aprende em cada curso do Cardápio, sem o "+2 de experiência".
-  **Modelo:** Sonnet, esforço médio (interface com regras dadas)
 
 ## Etapa 14 — O bot com habilidade de gente (14a, v12.2; 14b, só testes)
 Pedido do usuário em 17/11: o bot joga "bem demais, melhor do que gente". Os alvos do `balance.js` e do `carreira.js` saem de um bot que reage em 0,05 s, vê o salão inteiro e nunca erra o toque. A régua passa a ser o jogo de gente.
