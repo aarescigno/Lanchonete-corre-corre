@@ -195,9 +195,11 @@ A cena final animada (oito cenas, no motor da abertura), os créditos, a placa n
 | correção | O entretenimento (TV, som, TVs com sertanejo, couvert, música ao vivo) também nas Melhorias | v12.8.2 | feita em 20/11 (`docs/spec-v12.8.2.md`; `smoke112`; `buildEntrete` nas abas Melhorias e Luxo) |
 | correção | As turmas da espera sem toque trocado (a de cima fica com a área dela até os pés) | v12.8.3 | feita em 21/11 (`docs/spec-v12.8.3.md`; `smoke113`; `queueRect` com o corte) |
 | 19a | O salão que cabe o teto e a troca de mesas | v12.11 | feita em 27/11 (`docs/spec-v12.11.md`; `smoke125`; `salaoTroca`, o estoque na faixa do alto, `SALAO.gap` 30 e as áreas maiores) |
+| 19b | A espera no seco e as pernas no sofá | v12.11.1 | feita em 27/11 (`docs/spec-v12.11.1.md`; `smoke126`; `chuvaNaRua`, `relampago`, `drawChuvaJanela` e as pernas no sofá da Avenida) |
 | 19c | O couvert cinza e a cabecinha nos cursos | v12.11.2 | feita em 27/11 (`docs/spec-v12.11.2.md`; `smoke127`; `cursoCabeca`) |
 | 20a | As dancinhas escondidas (os 5 toques na equipe) | v12.12 | feita em 28/11 (`docs/spec-v12.12.md`; `smoke128`; `g.eggs`, `danca`, `eggAt`) |
 | 20b | Os outros segredos e a dança da equipe | v12.12.1 | feita em 28/11 (`docs/spec-v12.12.1.md`; `smoke129`; `g.dancou`, `g.festa`) |
+| 21a | As melhorias novas da Bia | v12.13 | feita em 01/12 (`docs/spec-v12.13.md`; `smoke131`; `upPreco`, `upSai`, `handLayout` com a Pochete) |
 
 ## Etapa 1a — Jogo justo: dá para não perder ninguém (v7.1)
 > **Feita em 15/10 (v7.1, `docs/spec-v7.1.md`).** Decisões: A + B; no Turno sem fim vale o ritmo da fila justa, sem o piso; ícone "aguardando mesa" sim. A medição mostrou que, com a equipe, a maior parte das perdas era a espera pelo prato, e não a fila. O que sobra é o limite de louça nos dias de 6 mesas: o bot afiado só chega ao alvo (0 perdidos em 94% dos dias) comprando o Jogo de pratos primeiro. A louça não mudou; se jogadores reclamarem da espera pelo prato, a etapa 1b pode rever `dishStock` ou a mecânica D. Metas sem mudança.
@@ -2156,3 +2158,16 @@ Retorno de 30/11 (`docs/PROPOSTAS.md`): as melhorias da Bia e da lanchonete para
   **Modelo:** Sonnet, esforço médio (quatro itens com regras e valores dados; desenho com coordenadas dadas)
 - **21c** (`docs/spec-v12.13.2.md`): Lava-louças, Iluminação de jantar e Climatização central (troca do Ar-condicionado), no Terraço.
   **Modelo:** Sonnet, esforço médio (três itens com regras, valores e coordenadas dados)
+
+## Etapa 19 — O salão, a espera e a lojinha: retornos de 27/11 (19a, v12.11; 19b, v12.11.1; 19c, v12.11.2)
+Planejada em 27/11 (Opus) e dividida em 3 sessões, na ordem:
+- **19a** (`docs/spec-v12.11.md`): qualquer mistura de mesas até o teto cabe nos quatro pontos (folga de 46 para 30 px e a área maior à esquerda), o estoque do editor numa faixa no alto e a troca de lugar ao arrastar (a outra mesa vai para o lugar livre mais perto, ou para o estoque).
+  **Modelo:** Sonnet, esforço alto (a lógica da troca com o caminho da Bia e o editor refeito)
+- **19b** (`docs/spec-v12.11.1.md`): na Avenida e no Terraço, a chuva só nas janelas do fundo, com chuvisco e relâmpagos; as pernas de quem senta no sofá da Avenida.
+  **Modelo:** Sonnet, esforço médio (desenho com regras e coordenadas dadas)
+- **19c** (`docs/spec-v12.11.2.md`): o "Cobrar couvert" cinza antes de contratar; a cabecinha de quem aprende em cada curso do Cardápio, sem o "+2 de experiência".
+  **Modelo:** Sonnet, esforço médio (interface com regras dadas)
+
+## Etapa 22 — Os upgrades do Anselmo (v12.13.3)
+Retorno do usuário em 03/12: o Anselmo é lento na Avenida e faz perder clientes. Planejada em 04/12 (Opus), uma sessão (`docs/spec-v12.13.3.md`): na Avenida, o curso Coquetelaria de festa (R$ 350, preparo mais rápido) e a melhoria Balcão de drinks maior (R$ 400, 4 copos; R$ 550 no Terraço); no Terraço, a Coquetelaria clássica vira o degrau acima (ainda mais rápida; R$ 235 com a de festa).
+  **Modelo:** Sonnet, esforço médio (curso, melhoria e save com regras e valores dados)
