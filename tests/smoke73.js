@@ -144,7 +144,7 @@ const fecha=(H,st,fat)=>{ const {g,els}=H; g.startDay(g.save.dia); els['btn-star
   ok(f2 && f2.aba==='lojinha' && f2.nome==='Gerência de salão' && f2.linha==='A Cami leva à mesa quem espera na porta. Dá para desligar no cartão dela.','a ficha l-gerente');
   ok(!/\d/.test(f1.linha+f2.linha),'sem número nas fichas');
   ok(g.save.manual.indexOf('l-rosa')<0 && g.save.manual.indexOf('l-gerente')<0,'(as duas fechadas no começo)');
-  loja(H,'lanchonete','cardapio'); ok(g.save.manual.indexOf('l-rosa')<0,'só ver o cartão do molho não abre a ficha'); g.buyRosa(); ok(g.save.manual.indexOf('l-rosa')>=0,'l-rosa abre na compra');
+  loja(H,'lanchonete','cardapio'); ok(g.save.manual.indexOf('l-rosa')>=0,'v12.13.4: o cartão do molho já abre a ficha'); g.buyRosa(); ok(g.save.manual.indexOf('l-rosa')>=0,'l-rosa segue aberta na compra');
   loja(H,'equipe','cami'); ok(g.save.manual.indexOf('l-gerente')>=0,'l-gerente abre quando o cartão aparece'); }
 
 console.log('smoke73: total = '+total+'  fails = '+fails);

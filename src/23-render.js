@@ -13,6 +13,20 @@ function drawTouchFx(ctx,g){
   }
 }
 
+/* v12.13.4: o aviso de chegada: caixa creme no alto do salão, com a cabeça de quem chegou num círculo; não recebe toque nem para o jogo */
+function drawChegada(ctx,g,tm){
+  const c = g.chegada, k = RM ? 1 : clamp((CHEGADA.dur - c.t) / CHEGADA.entra, 0, 1), texto = CHEGADA[c.quem];
+  ctx.save(); ctx.font = '22px ' + FD;
+  const w = ctx.measureText(texto).width + 98, x = TW/2 - w/2, y = 190 - (1 - k) * 30;
+  ctx.globalAlpha = k;
+  rr(ctx,x,y,w,66,16); fs(ctx,'#FFF8E3',3);
+  ctx.save(); circ(ctx,x + 38,y + 33,26); ctx.fillStyle = c.quem === 'braulio' ? AB_COR.aurora : PAL.mostarda; ctx.fill(); ctx.clip();
+  drawPerson(ctx,c.pessoa,x + 38,y + 33 + 42 * 1.4 + 3,{ s:1.4, noShadow:true, t:tm });
+  ctx.restore();
+  circ(ctx,x + 38,y + 33,26); ctx.lineWidth = 2.6; ctx.strokeStyle = PAL.tinta; ctx.stroke();
+  txt(ctx,texto,x + 76,y + 34,22,PAL.tinta,'left',FD);
+  ctx.restore();
+}
 /* o mundo (salão, calçada, gente e efeitos) começa em g.cam na tela larga (v7.6); o HUD fica na tela */
 /* v12.4.2: o letreiro do eFood quando chega um entregador, no quarto de cima do salão, que acende e apaga (sin)
    em ENTREGA_CHEGA.letreiro s; com movimento reduzido, fica parado em 0,9. v12.4.3: só as letras, sem a faixa */
@@ -90,7 +104,7 @@ function render(g, ctx){
         ctx.translate(grp.x, grp.y); ctx.scale(1/sq, sq); ctx.translate(-grp.x, -grp.y);
         if (QUEUE.max >= 5){ ctx.translate(grp.x, grp.y); ctx.scale(0.85, 0.85); ctx.translate(-grp.x, -grp.y); }   // v9.6.9: a espera da Avenida (6 lugares) em escala menor
         const parado = !grp.path.length;   // no lugar: sentado ou de pé, conforme o ponto (na Garagem, de pé)
-        glowSprite(ctx,g,grp,ctx => drawCluster(ctx,grp,grp.x,grp.y,tm,{ sit:parado && g.sentado, bebe:parado, pernas:parado && g.sentado && !terraco(g) }));   // v11.16.1: pernas só na cadeirinha e no banquinho
+        glowSprite(ctx,g,grp,ctx => drawCluster(ctx,grp,grp.x,grp.y,tm,{ sit:parado && g.sentado, bebe:parado, pernas:parado && g.sentado }));   // v12.13.4: quem espera sentado tem pernas (também nas poltronas)
         ctx.restore();
       }});
     } else if (grp.state === 'retirada'){   // v8.6: o entregador no balcão de retirada, de pé
@@ -149,8 +163,8 @@ function render(g, ctx){
     if (g.drag && g.drag.moved && g.drag.g === grp) return;
     if (QUEUE.max >= 5){   // v9.6.9: corações menores, à direita do grupo, na altura do balão do pedido
       drawHearts(ctx,grp,grp.x + 52,grp.y-64,tm,0.75);
-      if (grp.vipAberto) drawVipBadge(ctx,grp.x-45,grp.y-63,tm,grp.critico ? 'michel' : grp.exigente);
-    } else if (grp.vipAberto){ drawHearts(ctx,grp,grp.x+14,grp.y-64,tm); drawVipBadge(ctx,grp.x-45,grp.y-63,tm,grp.critico ? 'michel' : grp.exigente); }
+      if (grp.vipAberto) drawVipBadge(ctx,grp.x-45,grp.y-63,tm,vipPlaca(grp));
+    } else if (grp.vipAberto){ drawHearts(ctx,grp,grp.x+14,grp.y-64,tm); drawVipBadge(ctx,grp.x-45,grp.y-63,tm,vipPlaca(grp)); }
     else drawHearts(ctx,grp,grp.x,grp.y-64,tm);
     if (grp.aguarda && !grp.path.length) drawWaitBadge(ctx,grp.x + (grp.vipAberto ? 63 : 50),grp.y-66,tm,grp.piso);
     if (!menu) drawPedidoEspera(ctx,g,grp,tm);
@@ -220,6 +234,7 @@ function render(g, ctx){
     }
     if (g.treino && g.mode === 'treino') drawTreino(ctx,g,tm);
     drawEfoodFlash(ctx,g);   // v12.4.2
+    if (g.chegada) drawChegada(ctx,g,tm);   // v12.13.4
     if (g.dica && g.state === 'playing') drawDica(ctx,g,tm);   // v9.6.12: a dica na hora (dias 1 a 3 da carreira)
   }
   ctx.restore();

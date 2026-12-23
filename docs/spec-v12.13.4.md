@@ -1,6 +1,6 @@
 # v12.13.4 — Pernas, clientes marcantes e o "?" que nunca abre trancado (etapa 23a)
 
-**Situação:** aprovada (23/12)
+**Situação:** entregue em 23/12
 **Origem:** retorno do usuário em 23/12 (`docs/PROPOSTAS.md`, "o Terraço, as explicações e os clientes marcantes"); decisões fechadas na mesma conversa.
 
 ## Objetivo
@@ -49,13 +49,13 @@ Quem está sentado tem pernas. Quando o Bráulio ou o crítico da Noite da estre
 - `src/41-lojinha.js`: `maisAjuda`, `buildBarraca`, `buildRosa`.
 
 ## Tarefas
-- [ ] T1 `smoke135` com CA1 a CA7 (falhando).
-- [ ] T2 Pernas na espera e nas mesas.
-- [ ] T3 Aviso de chegada, plaquinhas com nome e o botão do modo dev.
-- [ ] T4 Caderninho maior e por mais tempo; `smoke74` com os tempos novos.
-- [ ] T5 O "?" sempre aberto.
-- [ ] T6 `shot_v12_13_4.js`: conferir em recortes e apagar.
-- [ ] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
+- [x] T1 `smoke135` com CA1 a CA7 (falhando).
+- [x] T2 Pernas na espera e nas mesas.
+- [x] T3 Aviso de chegada, plaquinhas com nome e o botão do modo dev.
+- [x] T4 Caderninho maior e por mais tempo; `smoke74` com os tempos novos.
+- [x] T5 O "?" sempre aberto.
+- [x] T6 `shot_v12_13_4.js`: escrito e rodado sem erros de página; a conferência visual ficou com o usuário (ver Desvios).
+- [x] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
 
 ## Avisos para a execução
 - As pernas já foram testadas numa cópia em 23/12, com as duas trocas acima: ficaram certas na espera e nas mesas, sem mexer no `drawPerson`.
@@ -70,6 +70,9 @@ Quem está sentado tem pernas. Quando o Bráulio ou o crítico da Noite da estre
 Nenhuma.
 
 ## Desvios
-(No fechamento.)
+- O caderninho maior (1,8) na posição antiga cobria o queixo; desceu de `s.y - 17` para `s.y - 4` (CA8, "sem cobrir o rosto").
+- CA8: a sessão não pôde abrir as imagens (`capturas/**` fora da leitura no modo automático); a conferência visual é do usuário.
+- Mudaram também `smoke73` (o cartão do molho agora abre a ficha), `smoke75` (a ficha do Bráulio abre na chegada) e `smoke86` (versão).
+- Medido: `smoke135` 30 de 30.
 
 **Modelo:** Sonnet, esforço médio (desenho e avisos com valores e textos dados)

@@ -400,7 +400,7 @@ function shopBtn(text, cls, enabled, fn, cost, pagaBanco){
 function maisAjuda(card, ficha, nome){
   if (!ficha) return card;
   const b = el('button', 'qm', '?'); b.type = 'button'; b.setAttribute('aria-label', 'No Manual: ' + nome); b.setAttribute('data-ficha', ficha);
-  b.addEventListener('click', () => { Sfx.init(); Sfx.tap(); abrirManual(ficha, 'shop'); });
+  b.addEventListener('click', () => { Sfx.init(); Sfx.tap(); game.manualVer(ficha); abrirManual(ficha, 'shop'); });   // v12.13.4: o "?" sempre abre a explicação
   card.appendChild(b); return card;
 }
 /* as linhas do quadro "agora → próximo nível" em bolinhas: defs [rótulo, campo, sentido] sobre a lista de níveis lv; a diária continua em R$ */
@@ -1078,7 +1078,7 @@ function buildNoite(grid){
 /* v10.8: o molho da Rosa: só o nome, o preço e o "?"; compra única */
 function buildRosa(grid){
   const own = !!game.save.rosa, c = staffCard(upgradeIcon('rosa'), 'O molho da Rosa');
-  c.setAttribute('data-ficha', 'l-rosa');
+  c.setAttribute('data-ficha', 'l-rosa'); game.manualVer('l-rosa');
   if (own) c.classList.add('own');
   c.appendChild(own ? shopBtn('Aprendido', 'btn', false, () => false) : shopBtn(devLivre() ? 'Aprender (grátis)' : 'Aprender ' + fmt(ROSA.preco), 'btn', true, () => game.buyRosa(), devLivre() ? 0 : ROSA.preco));
   grid.appendChild(c);
@@ -1087,7 +1087,7 @@ function buildRosa(grid){
 function buildBarraca(grid){
   const own = game.save.barraca === game.shopNext, p = game.barracaPreco();
   const c = staffCard(upgradeIcon('barraca'), EVENTOS.junina.nomeBarraca[game.ponto.id] || 'Barraca junina');
-  c.setAttribute('data-ficha', 'l-barraca');
+  c.setAttribute('data-ficha', 'l-barraca'); game.manualVer('l-barraca');
   if (own) c.classList.add('own');
   c.appendChild(shopBtn(own ? 'Montada' : devLivre() ? 'Montar (grátis)' : 'Montar ' + fmt(p), 'btn', !own, () => game.buyBarraca(), devLivre() ? 0 : p));
   grid.appendChild(c);

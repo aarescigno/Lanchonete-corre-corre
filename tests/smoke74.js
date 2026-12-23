@@ -22,7 +22,7 @@ const fecha=(H,ficha)=>{ const {g}=H; g.schedule=[]; g.nextIdx=0; g.money=3000; 
 
 // ---------- 1. o sorteio das visitas (CA1) ----------
 { const L=load({ historia:true }).L;
-  ok(L.CRITICO.tipo==='executiva' && L.CRITICO.chega[0]===0.3 && L.CRITICO.chega[1]===0.6 && L.CRITICO.primeira[0]===1 && L.CRITICO.primeira[1]===3 && L.CRITICO.segunda[0]===2 && L.CRITICO.segunda[1]===3 && L.CRITICO.caderno===1.8 && L.CRITICO.lotada===1.25 && L.CRITICO.salaoT===6 && L.CRITICO.pac===2,'CRITICO: executiva, chega 30–60%, 1ª em 1 a 3 dias, 2ª em 2 a 3, caderno 1,8 s, lotada ×1,25, salaoT 6, pac 2');
+  ok(L.CRITICO.tipo==='executiva' && L.CRITICO.chega[0]===0.3 && L.CRITICO.chega[1]===0.6 && L.CRITICO.primeira[0]===1 && L.CRITICO.primeira[1]===3 && L.CRITICO.segunda[0]===2 && L.CRITICO.segunda[1]===3 && L.CRITICO.caderno===3.2 && L.CRITICO.lotada===1.25 && L.CRITICO.salaoT===6 && L.CRITICO.pac===2,'CRITICO: executiva, chega 30–60%, 1ª em 1 a 3 dias, 2ª em 2 a 3, caderno 3,2 s, lotada ×1,25, salaoT 6, pac 2');
   ok(L.CRITICO.itens.join(',')==='Recepção,Atendimento,Prato,Salão,Refeição' && L.CRITICO.boato==='Boato na cidade: dizem que hoje a casa dá sobremesa de graça. Vai lotar!' && L.CRITICO.coment==='Ouvi dizer que o molho de lá é copiado.','CRITICO: os cinco itens e os textos');
   const vistos={}; let tudoOk=true;
   for(let i=0;i<40;i++){ const H=jogo(12,{ conversa:'depois', capVezes:3 }), g=H.g; g.avancaCap(); const sv=g.save, d=sv.guia.prox-sv.dia; vistos[d]=1; if(!(sv.cap===13 && sv.guia.n===0 && sv.guia.v.length===0 && d>=1 && d<=3)) tudoOk=false; }
@@ -76,10 +76,10 @@ const fecha=(H,ficha)=>{ const {g}=H; g.schedule=[]; g.nextIdx=0; g.money=3000; 
 { const H=dia1(), {g,L}=H; comeca(H); const s=g.schedule.find(x=>x.critico), grp=g.spawn(s), t=g.tables.find(q=>!q.group&&!q.dirty&&q.seats>=grp.size);
   g.seatGroup(grp,t); ok(grp.caderno===0,'antes de chegar à mesa, sem caderninho');
   for(let i=0;i<200 && grp.state!=='reading';i++) g.update(0.05);
-  ok(grp.state==='reading' && grp.caderno>1.6 && grp.caderno<=1.8,'logo depois de sentar, o caderninho sai por 1,8 s ('+grp.caderno.toFixed(2)+')');
-  roda(g,1.9); ok(grp.caderno===0,'e guarda depois de 1,8 s');
+  ok(grp.state==='reading' && grp.caderno>3 && grp.caderno<=3.2,'logo depois de sentar, o caderninho sai por 3,2 s ('+grp.caderno.toFixed(2)+')');
+  roda(g,3.3); ok(grp.caderno===0,'e guarda depois de 3,2 s');
   grp.setState('ordered');
-  const nomes=['bebida','entrada','prato','sobremesa']; nomes.forEach((nm,i)=>{ grp.notaT[i]=5; roda(g,0.1); ok(grp.caderno>1.6 && grp.cadV[i],'depois de servir a '+nm+', o caderninho sai de novo'); roda(g,1.9); });
+  const nomes=['bebida','entrada','prato','sobremesa']; nomes.forEach((nm,i)=>{ grp.notaT[i]=5; roda(g,0.1); ok(grp.caderno>3 && grp.cadV[i],'depois de servir a '+nm+', o caderninho sai de novo'); roda(g,3.3); });
   roda(g,0.5); ok(grp.caderno===0,'cada tempo só puxa o caderninho uma vez');
   const H2=jogo(13,{ guia:GUIA(0,70) }); comeca(H2); const q=H2.g.spawn({ type:'executiva', color:0, vip:true, av:true }); H2.g.groups.forEach(x=>x.update(1)); ok(q.caderno===0 && !q.critico,'o freguês comum nunca tem caderninho');
   ok(typeof L.drawCaderno==='function' && typeof L.drawGarfo==='function','(o desenho do caderninho e do garfinho existe)');
