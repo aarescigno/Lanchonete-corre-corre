@@ -47,10 +47,13 @@ function drawMoodRing(ctx,hearts,x,y,rx,ry,tm){
 function drawVipBadge(ctx,x,y,tm,dupla){
   const p = RM ? 1 : 1 + 0.06*Math.sin(tm*5);
   ctx.save(); ctx.translate(x,y); ctx.scale(p,p);
-  if (dupla === 'michel'){   // v10.10: o crítico da noite da estrela: a plaquinha de exigente com uma estrela vermelha
-    rr(ctx,-26,-9,52,18,6); fs(ctx,PAL.mostarda,2.2);
-    star(ctx,-14,0,6.4,'#D2262E');
-    txt(ctx,'VIP',9,1,12,PAL.tinta,'center',FD);
+  if (dupla === 'braulio'){   // v12.13.4: o Bráulio com o nome (a borda direita fica onde está a da plaquinha de exigente)
+    rr(ctx,-38,-9,64,18,6); fs(ctx,AB_COR.aurora,2.2);
+    txt(ctx,'BRÁULIO',-6,1,12,'#FFF8E3','center',FD);
+  } else if (dupla === 'critico'){   // v10.10 / v12.13.4: o crítico da noite da estrela, com a estrela vermelha e o nome
+    rr(ctx,-46,-9,72,18,6); fs(ctx,PAL.mostarda,2.2);
+    star(ctx,-36,0,6.4,'#D2262E');
+    txt(ctx,'CRÍTICO',-4,1,12,PAL.tinta,'center',FD);
   } else if (dupla){   // v10.1: o VIP exigente, com duas estrelas
     rr(ctx,-26,-9,52,18,6); fs(ctx,PAL.mostarda,2.2);
     star(ctx,-17,0,5.2,'#fff'); star(ctx,-6.5,0,5.2,'#fff');
@@ -62,6 +65,8 @@ function drawVipBadge(ctx,x,y,tm,dupla){
   }
   ctx.restore();
 }
+/* v12.13.4: qual plaquinha o grupo VIP leva */
+function vipPlaca(grp){ return grp.braulio ? 'braulio' : grp.critico ? 'critico' : grp.exigente; }
 /* v10.9, a pista do crítico: um caderninho com a caneta na frente do peito (a caneta escreve; parado com prefers-reduced-motion). A ficha do fim do dia usa o garfinho (cheio: ganho; apagado: perdido) */
 function drawCaderno(ctx,x,y,tm,parado,s){
   ctx.save(); ctx.translate(x,y); ctx.scale(s || 1,s || 1);

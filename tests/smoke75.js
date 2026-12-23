@@ -71,7 +71,7 @@ const fecha=(H,o)=>{ o=o||{}; const {g}=H; comeca(H); g.schedule=[]; g.nextIdx=0
   ok(bg.braulio && bg.vip && bg.exigente && bg.size===1 && bg.people.every(p=>p.bigode && p.paleto==='#7A2E3A' && !p.chapeu && !p.lenco && !p.echarpe && !p.shades),'o Bráulio: VIP exigente, sozinho, bigode e paletó bordô, sem chapéu, lenço, echarpe nem óculos');
   ok(bg.vipAberto===true && bg.bill>=L.EXIGENTE.casa.preco,'ele aparece como VIP e pede o prato da casa (a conta leva R$ '+L.EXIGENTE.casa.preco+')');
   { const ctl=g2.spawn({ type:'executiva', color:1, vip:true, exig:true, av:true }); ctl.state='ordered'; bg.state='ordered'; ok(Math.abs(bg.patPer()/ctl.patPer()-L.NOITE.brauPat)<1e-9,'a paciência do Bráulio é ×0,7 a de um exigente comum'); }
-  ok(g2.save.manual.indexOf('c-braulio')<0,'(a ficha do Bráulio ainda fechada: abre no fim da noite)');
+  ok(g2.save.manual.indexOf('c-braulio')>=0,'(v12.13.4: a ficha do Bráulio abre já na chegada)');
   try{ L.drawVela(cx,10,10,1,true); L.drawVela(cx,10,10,1,false); ok(ops.length>10,'a vela desenha (chama balançando e parada)'); }catch(e){ ok(false,'drawVela: '+e.message); } }
 
 // ---------- 4. as falas do Bráulio (CA4) ----------

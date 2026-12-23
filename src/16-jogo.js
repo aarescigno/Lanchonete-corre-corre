@@ -122,6 +122,7 @@ class Game {
     this.noite = !treino && !!n && this.noiteDia(n); this.brauFeliz = null;   // v10.10: a noite da estrela (o dia marcado, do começo ao fim) e como o Bráulio saiu (null: ainda não saiu)
     if (this.noite) this.day = this.diaNoite(this.day);
     this.money = 0; this.custo = 0; this.contas = 0; this.paidDiv = 0; this.conserto = 0; this.pontos = 0;
+    this.chegada = null;   // v12.13.4: o aviso de chegada (Bráulio ou crítico)
     this.visita = treino || !n ? null : this.criticoDia(n); this.ficha = null;   // v10.9: o crítico do dia (null, ou { n:1|2, boato, real }) e a ficha da visita (fechada quando o grupo dele sai)
     this.eggs = {};   // v12.12: as dancinhas dos 5 toques ({ n: toques seguidos, t: s desde o último, p: 0 parado, ou 0..1 dançando })
     this.dancou = new Set(); this.festa = 0; this.festaI = -1;   // v12.12.1: quem dançou no dia e a festa do fim do expediente (2 → 0 s)
@@ -1021,7 +1022,7 @@ class Game {
     const id = ++this.gid, g = this.desafio && this.desafio.semente && s.i != null ? comSemente(this.desafio.semente * 1000 + s.i, () => new Group(this, s.type, id, s.color, s.vip, s)) : new Group(this, s.type, id, s.color, s.vip, s);   // v12.2: no teste, o tamanho, as pessoas e os pedidos de cada grupo saem da semente da fase
     g.avalia = !!s.av; g.doApito = !!s.apito;   // doApito: uma das turmas que chegam com o apito da fábrica
     this.groups.push(g);
-    const novoMan = this.manualVer('c-' + s.type) | (g.vipAberto ? this.manualVer('c-vip') : 0) | (g.exigente && !g.disfarce ? this.manualVer('c-exigente') : 0);   // v9.6.7: a 1ª vez de cada tipo abre a ficha dele no Manual
+    const novoMan = this.manualVer('c-' + s.type) | (g.vipAberto ? this.manualVer('c-vip') : 0) | (g.exigente && !g.disfarce ? this.manualVer('c-exigente') : 0) | (g.braulio ? this.manualVer('c-braulio') : 0);   // v9.6.7: a 1ª vez de cada tipo abre a ficha dele no Manual
     if (novoMan) this.addText(QUEUE.x, DOOR.y + 34, 'Novo no Manual!', PAL.faixa, 14);
     if (g.retira){
       this.retirada.push(g); g.setState('retirada'); this.reslotRetirada();
@@ -1039,12 +1040,14 @@ class Game {
       this.queue.splice(i, 0, g);
       if (g.disfarce) Sfx.tone(880, 0.12, 'sine', 0.05);
       else {
-      this.addText(QUEUE.x, DOOR.y + 12, 'VIP chegou!', PAL.mostarda, 22);
+      const marcante = g.braulio || g.critico;   // v12.13.4: o Bráulio e o crítico sem disfarce têm o aviso próprio, no lugar do "VIP chegou!"
+      if (marcante) this.chegada = { quem:g.braulio ? 'braulio' : 'critico', pessoa:g.people[0], t:CHEGADA.dur };
+      else this.addText(QUEUE.x, DOOR.y + 12, 'VIP chegou!', PAL.mostarda, 22);
       if (this.mode === 'carreira' && !this.save.vipVisto){   // v9.6.4: o 1º VIP da carreira vem explicado, num balão branco
         this.save.vipVisto = 1; writeSave(this.save);
         this.fx.push({ k:'text', box:true, x:TW/2 - this.cam, y:250, vy:-6, life:5, max:5, text:'Chegou cliente VIP!\nFura a fila e quer tudo quentinho.', color:PAL.faixa, size:16 });
       }
-      if (g.exigente && this.mode === 'carreira' && !this.save.exigVisto){   // v10.1: o 1º exigente vem explicado, num balão branco
+      if (g.exigente && !marcante && this.mode === 'carreira' && !this.save.exigVisto){   // v10.1: o 1º exigente vem explicado, num balão branco
         this.save.exigVisto = 1; writeSave(this.save);
         this.fx.push({ k:'text', box:true, x:TW/2 - this.cam, y:250, vy:-6, life:5, max:5, text:'Cliente exigente!\nDuas estrelas: quer tudo no lugar.', color:PAL.faixa, size:16 });
       }
@@ -1331,6 +1334,7 @@ class Game {
     if (this.treino && this.treino.para){ this.updateFx(dt); return; }   // Missão zero: com o pop-up de explicação, o jogo espera
     if (this.starFlash > 0) this.starFlash = Math.max(0, this.starFlash - dt);
     if (this.golT > 0) this.golT = Math.max(0, this.golT - dt);
+    if (this.chegada && (this.chegada.t -= dt) <= 0) this.chegada = null;
     if (!this.ending){
       this.elapsed += dt;
       if (this.mode === 'treino'){ if (this.treino) this.treino.update(dt); }
@@ -2580,6 +2584,15 @@ class Game {
     return this.bia.reage(tipo);
   }
   devRelampago(){ if (!DEV.on) return false; DEV.relampago = this.anim; return true; }   // v12.11.1
+  /* v12.13.4: mostra o aviso de chegada na hora, alternando Bráulio e crítico (modo dev) */
+  devChegada(){
+    if (!DEV.on) return false;
+    const quem = DEV.chegada === 'braulio' ? 'critico' : 'braulio', p = makePeople(CRITICO.tipo, 1)[0];
+    if (quem === 'braulio'){ p.bigode = true; p.blazer = true; p.gravata = '#F2C23D'; p.paleto = AB_COR.aurora; }
+    else { p[EXIGENTE.acc[0]] = true; p.accC = EXIGENTE.cores[0]; }
+    DEV.chegada = quem; this.chegada = { quem, pessoa:p, t:CHEGADA.dur };
+    return true;
+  }
   devForca(k, v){
     if (!DEV.on) return false;
     if (!v || v === 'sorteio') delete DEV.forca[k]; else DEV.forca[k] = v;

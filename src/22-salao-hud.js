@@ -234,7 +234,7 @@ function drawTable(ctx,g,t,tm,menu){
     const cx = t.cx, cy = t.cy + 3;
     ctx.beginPath(); ctx.moveTo(cx-4,cy+5); ctx.lineTo(cx+4,cy+5); ctx.lineTo(cx,cy-5); ctx.closePath(); fs(ctx,PAL.creme,1.4);
   }
-  if (grp && grp.critico && grp.caderno > 0 && grp.seated && seats[0]) drawCaderno(ctx,seats[0].x + 13,seats[0].y - 17,tm,RM,1.25);   // v10.9: a pista do crítico
+  if (grp && grp.critico && grp.caderno > 0 && grp.seated && seats[0]) drawCaderno(ctx,seats[0].x + 13,seats[0].y - 4,tm,RM,1.8);   // v10.9: a pista do crítico (v12.13.4: maior e mais baixo, abaixo do rosto)
   if (g.noite && !menu && t.open) drawVela(ctx,t.cx + t.hx * 0.5,t.cy - 2,tm,RM);   // v10.10: a vela de cada mesa aberta na noite da estrela
   if (t.cami && (menu || g.camiMesasOn)) drawAventalCami(ctx,t.cx + t.hx - 22,t.cy - 4);   // v9.6: o avental vinho da Cami no tampo
   // toalhinha da comanda (do pedido até o grupo sair)
@@ -266,7 +266,7 @@ function drawTable(ctx,g,t,tm,menu){
 function drawSeatPerson(ctx,g,grp,i,s,tm){
   const eating = grp.state === 'eating';
   drawPerson(ctx,grp.people[i],s.x,s.y,{
-    sit:true, back:s.front, mood:grp.mood, shirt:CHAIRS[grp.color].c,
+    sit:true, back:s.front, pernas:s.front, mood:grp.mood, shirt:CHAIRS[grp.color].c,
     handUp: grp.state === 'wantOrder' && i === 0, t:tm,
     bob: eating && !RM ? Math.sin(tm*6 + i*1.7) * 1.2 : 0
   });
@@ -360,7 +360,7 @@ function drawTableOverlay(ctx,g,t,tm,menu){
   if (!grp || grp.state === 'toTable' || grp.state === 'leaving' || !t.open) return;
   drawHearts(ctx,grp,t.cx,t.cy-70,tm);
   if (grp.tempos) drawTempoTrilha(ctx,grp,t.cx,t.cy-54,tm);   // v10
-  if (grp.vipAberto) drawVipBadge(ctx,t.cx-60,t.cy-70,tm,grp.critico ? 'michel' : grp.exigente);   // v10.9: o crítico disfarçado não leva plaquinha
+  if (grp.vipAberto) drawVipBadge(ctx,t.cx-60,t.cy-70,tm,vipPlaca(grp));   // v10.9: o crítico disfarçado não leva plaquinha
   const pul = RM ? 1 : 1 + 0.12*Math.sin(tm*7);
   ctx.save(); ctx.translate(bx,by);
   if (grp.state === 'reading'){

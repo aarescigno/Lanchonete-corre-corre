@@ -378,6 +378,7 @@ function devAbaHoje(body, secao, botao){
     botao(r, 'Campainha', () => { Sfx.plim(); game.campainhaResposta(); });   // v12.12.1: o "Já vai, já vai!" na hora
     botao(r, 'Bia do menu', () => game.devBiaMenu());
     botao(r, 'Todos dançam', () => game.festaIni(true));
+    botao(secao('Aviso de chegada', 'Alterna e mostra na hora; fecha o painel para ver'), 'Chegada: Bráulio / crítico', () => game.devChegada());   // v12.13.4
   }
   { const r = secao('Entregador do eFood', 'Chega um agora na fila de retirada (com o dia aberto, onde há retirada)');   // v11.16.1
     botao(r, 'Chegar entregador', () => game.devEntregador()); }

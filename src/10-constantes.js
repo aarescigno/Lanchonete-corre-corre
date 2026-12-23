@@ -1115,7 +1115,8 @@ STATIONS.rosas = ROSA.vaso;   // v10.8: o vaso de rosas no armário do corredor,
 /* v10.9, o crítico do Michelzão (cap. 13, só no Terraço): vem duas vezes, sozinho e sem se apresentar (`tipo`, entre `chega` da janela de chegadas), a 1ª `primeira` e a 2ª `segunda` dias à frente
    (sorteio de dias). Parece um freguês qualquer (`disfarce`), mas por dentro é VIP exigente e tira o caderninho (`caderno` s) ao sentar e depois de cada tempo servido. A ficha tem 5 itens
    (`itens`), de 0 a 2 garfos; `salaoT`: segundos de salão bagunçado que ainda valem 1 garfo; `pac`: fator da paciência dele (medido em 13/11 com o bot: sem ele, o crítico, executiva e VIP, ia embora bravo em ~60% das visitas e a ficha média ficava em 4,0 e 2,4). Na 2ª visita o Bráulio espalha o `boato` e vem `lotada` × os grupos do dia. `coment`: o comentário plantado no Gúgou */
-const CRITICO = { tipo:'executiva', chega:[0.3, 0.6], primeira:[1, 3], segunda:[2, 3], caderno:1.8, lotada:1.25, salaoT:6, cap:13, pac:2,
+const CHEGADA = { dur:3.5, entra:0.25, braulio:'O Bráulio chegou!', critico:'O crítico do Michelzão chegou!' };   // v12.13.4: o aviso de chegada do Bráulio e do crítico sem disfarce
+const CRITICO = { tipo:'executiva', chega:[0.3, 0.6], primeira:[1, 3], segunda:[2, 3], caderno:3.2, lotada:1.25, salaoT:6, cap:13, pac:2,
   itens:['Recepção', 'Atendimento', 'Prato', 'Salão', 'Refeição'],
   boato:'Boato na cidade: dizem que hoje a casa dá sobremesa de graça. Vai lotar!',
   coment:'Ouvi dizer que o molho de lá é copiado.' };
@@ -2111,7 +2112,7 @@ const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.13.3';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.13.4';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */
