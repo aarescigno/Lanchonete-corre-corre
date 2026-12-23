@@ -4,6 +4,17 @@ Retornos com destino já feito, movidos de `docs/PROPOSTAS.md` em 30/10/2026 sem
 
 ---
 
+## 23/12 — usuário: o Terraço, as explicações e os clientes marcantes
+> "Cheguei no terraço e tem alguns problemas. As pessoas sentadas, não aparecem as pernas delas. Não ficou claro a diferença entre as formas de couvert ali, entre os dois tipos. O que cada um faz diferença, tem que ter alguma forma de saber, nem que seja na ajuda. E na ajuda não aparece o que tem diferença entre eles. Mesma coisa para vários upgrades. Então, recheca todos eles se tem alguma explicação dentro do nosso padrão de explicações que a gente delimitou, para todos eles ao clicar na interrogação na ajuda ali."
+
+> "não só no terraço, né? As definições e explicações não aparecem em algumas outras pessoas. Uma outra coisa que eu achei que é interessante de colocar no plano de correção é pessoas específicas, clientes específicos, marcantes, tem que ter alguma forma de destaque para saber. Por exemplo, Bráulio passou e eu nem vi"
+
+Achado: na espera, só as poltronas do Terraço ficam sem pernas; nas mesas, ninguém tem, em nenhum ponto. Nos quatro pontos, os "?" de Luxo, Cardápio, Divulgação e Manutenção e os dos cursos da equipe abrem a ficha geral da seção; a do trio e do pianista não diz a diferença; a Barraca junina e o molho da Rosa mostram "???" até a compra. O Bráulio usa a plaquinha dos exigentes e chega com o mesmo "VIP chegou!".
+Decidido em 23/12: uma ficha por item, com níveis em bolinhas; aviso de chegada e plaquinha com nome para o Bráulio e o crítico da Noite da estrela; o crítico disfarçado segue sem nome, com o caderninho maior e por mais tempo; pernas na espera e nas mesas.
+**Destino:** Etapas 23a (`docs/spec-v12.13.4.md`) e 23b (`docs/spec-v12.14.md`).
+
+---
+
 ## 30/11 — usuário: melhorias da Bia e da lanchonete nos pontos altos
 > "Tô sentindo falta de ter upgrades para BIA, de ter upgrades de melhorias do ambiente, do salão, sabe? Não do salão, melhorias da lanchonete. Parece que essas coisas ficaram velhas e se perderam agora que eu cheguei na Avenida Brasil, sabe?"
 

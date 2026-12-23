@@ -1,6 +1,6 @@
 # v12.14 — Uma ficha para cada item da lojinha (etapa 23b)
 
-**Situação:** aprovada (23/12)
+**Situação:** entregue em 23/12
 **Origem:** retorno do usuário em 23/12 (`docs/PROPOSTAS.md`, "o Terraço, as explicações e os clientes marcantes"); decisões fechadas na mesma conversa.
 
 ## Objetivo
@@ -146,12 +146,12 @@ A Gerência de salão usa a ficha que já existe: o cartão ganha `data-ficha` `
 - `src/01-estilo.css`: `#manual-abas`, se precisar.
 
 ## Tarefas
-- [ ] T1 `smoke136` com CA1 a CA9 (falhando).
-- [ ] T2 As fichas geradas, os textos e `manualTracosItem`.
-- [ ] T3 As duas abas, o destaque do grupo e a revelação sem "novo".
-- [ ] T4 O `data-ficha` de cada cartão; a Lia e a Gerência.
-- [ ] T5 Smokes antigos (ver Testes), `menu_fit` e `shot_v12_14.js`.
-- [ ] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
+- [x] T1 `smoke136` com CA1 a CA9 (falhando).
+- [x] T2 As fichas geradas, os textos e `manualTracosItem`.
+- [x] T3 As duas abas, o destaque do grupo e a revelação sem "novo".
+- [x] T4 O `data-ficha` de cada cartão; a Lia e a Gerência.
+- [x] T5 Smokes antigos (ver Testes), `menu_fit` e `shot_v12_14.js`.
+- [x] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
 
 ## Avisos para a execução
 - `TERRACO.musica[].amb` e `DECOR[].amb` não entram mais na conta do Gúgou (é o luxo, desde a v10.7): use `LUXO.musica` e `lux`.
@@ -166,6 +166,10 @@ A Gerência de salão usa a ficha que já existe: o cartão ganha `data-ficha` `
 Nenhuma.
 
 ## Desvios
-(No fechamento.)
+- Medido: 114 fichas novas (212 no total); `smoke136` 26 de 26; `menu_fit` sem falha no Manual.
+- `l-contas`, `l-negativo` e `l-folha`, sem grupo, também abrem sem "novo" (CA8: "as fichas novas não entram em `manualNovo`").
+- "Croquete de costela de 12 horas" é o nome do curso no cartão; `smoke53` o aceita como a única ficha com algarismo.
+- Mudaram `smoke53` (212 fichas), `smoke54` (o "?" aponta para o item), `smoke62` (a Lia em bolinhas), `smoke86` (versão) e `menu_fit` (as abas Cursos e Luxo; a contagem das Versões, que estava parada em 45).
+- CA11: a sessão não pôde abrir as imagens (`capturas/**` fora da leitura no modo automático); a conferência visual é do usuário.
 
 **Modelo:** Sonnet, esforço médio (muitas fichas, mas com textos, ids e fontes dos valores dados)

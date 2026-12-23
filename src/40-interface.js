@@ -604,6 +604,7 @@ function manualIcone(f){
   if (f.id === 'l-maquina') return nv >= 3 ? 'aguas' : nv === 2 ? 'jarra' : 'maquina';
   if (f.id === 'l-assento') return nv === 4 ? 'poltronas' : nv === 3 ? 'sofas' : 'assento';
   if (f.id.indexOf('e-') === 0) return f.quem;
+  if (f.ico) return f.ico;
   return MANUAL_ICO[f.id] || null;
 }
 function manualNome(f){ return f.id === 'l-maquina' ? upgradeDe(UPGRADES.find(u => u.id === 'maquina'), game.ponto).name : f.nome; }
@@ -632,8 +633,19 @@ function manualCliente(c, f){
     }
   } finally { Math.random = antes; }
 }
+/* v12.14: o desenho das fichas de curso: o mesmo do cartão (com a cabecinha de quem aprende, quando o cartão tem) */
+function manualDesenhoCurso(f){
+  if (f.curso) return cursoCabeca(cursoIcon(cursoOf(f.curso.id), f.curso.av, f.curso.ponto), 'tonhao');
+  if (!f.eq) return null;
+  const { quem, id } = f.eq;
+  if (!f.eq.item) return tipCanvas(c => c.drawImage(upgradeIcon(quem), 0, 0, 64, 64));
+  if (quem === 'dani') return cursoCabeca(cursoItemIcon('doce', id === 'confAlta' ? 8 : id === 'confGourmet' ? 5 : 1), 'dani');
+  if (quem === 'joca') return cursoCabeca(cursoItemIcon('cafeesp', id === 'espresso' ? 0 : 2), 'joca');
+  if (quem === 'anselmo') return cursoCabeca(cursoItemIcon('drink', drinkIdx(DRINKS.autor[0].id)), 'anselmo');
+  return cursoCabeca(cursoItemIcon('dish'), 'lia');
+}
 function manualCanvas(f, aberta){
-  const cv = tipCanvas(c => {
+  const cv = manualDesenhoCurso(f) || tipCanvas(c => {
     if (DES_BASICO[f.id]) return DES_BASICO[f.id](c);
     if (f.id.indexOf('c-') === 0) return manualCliente(c, f);
     const ico = manualIcone(f);
@@ -656,7 +668,7 @@ let manualAba = 'basico', manualVolta = 'menu', manualEls = {};
 function manualTracosDe(f){
   if (f.tipo) return manualTracos(f.tipo, { aberta:manualAberta });
   if (f.quem) return manualTracos(f.quem, { save:game.manualReal });
-  return [];
+  return manualTracosItem(f, manualAberta);
 }
 function buildManual(){
   const sv = game.manualReal, box = $('manual-grid'), abas = $('manual-abas');
@@ -664,7 +676,10 @@ function buildManual(){
   const temNovo = aba => !devLivre() && (sv.manualNovo || []).some(id => { const f = manualFicha(id); return (f && f.aba === aba) || (aba === 'caderno' && id.indexOf('cad:') === 0); });
   const cadVis = devLivre() || pontoOf(sv.salao && sv.salao.ponto).nivel >= 2;   // v12.10.2: o Caderno da Rosa, da área industrial em diante
   if (!cadVis && manualAba === 'caderno') manualAba = 'basico';
-  MANUAL_ABAS.filter(a => a[0] !== 'caderno' || cadVis).forEach(a => {
+  const soAbertas = aba => aba === 'cursos' || aba === 'luxo';   // v12.14: sem "???" nessas abas, e elas somem enquanto não tiverem nenhuma ficha aberta
+  const temFicha = aba => !soAbertas(aba) || MANUAL.some(f => f.aba === aba && manualAberta(f.id));
+  if (!temFicha(manualAba)) manualAba = 'basico';
+  MANUAL_ABAS.filter(a => (a[0] !== 'caderno' || cadVis) && temFicha(a[0])).forEach(a => {
     const b = el('button', null, a[1]); b.type = 'button'; b.setAttribute('data-v', a[0]);
     b.setAttribute('aria-pressed', a[0] === manualAba ? 'true' : 'false');
     if (a[0] !== manualAba && temNovo(a[0])) b.classList.add('novo');
@@ -683,7 +698,7 @@ function buildManual(){
     game.manualVista(paginas.map(k => 'cad:' + k)); manualBolinha(); return;
   }
   box.classList.remove('caderno');
-  const fichas = MANUAL.filter(f => f.aba === manualAba), novas = devLivre() ? [] : (sv.manualNovo || []).filter(id => fichas.some(f => f.id === id));
+  const fichas = MANUAL.filter(f => f.aba === manualAba && (!soAbertas(manualAba) || manualAberta(f.id))), novas = devLivre() ? [] : (sv.manualNovo || []).filter(id => fichas.some(f => f.id === id));
   fichas.forEach(f => {
     const ab = manualAberta(f.id), card = el('div', 'ficha' + (ab ? '' : ' trancada') + (novas.indexOf(f.id) >= 0 ? ' nova' : ''));
     card.setAttribute('data-id', f.id); card.setAttribute('role', 'listitem');
@@ -712,7 +727,9 @@ function abrirManual(fichaId, volta){
   if (box && !card) box.scrollTop = 0;
   if (card){
     if (card.scrollIntoView) card.scrollIntoView({ block:'nearest' });
-    card.classList.add('foco'); setTimeout(() => card.classList.remove('foco'), 1500);
+    // v12.14: o "?" de um cartão com opções destaca a ficha dele e as opções (as do ponto de agora)
+    const juntas = [card].concat(MANUAL.filter(x => x.grupo === f.id && (!x.ponto || x.ponto === game.ponto.nivel) && manualAberta(x.id)).map(x => manualEls[x.id]).filter(Boolean));
+    juntas.forEach(c => c.classList.add('foco')); setTimeout(() => juntas.forEach(c => c.classList.remove('foco')), 1500);
   }
 }
 function fecharManual(){

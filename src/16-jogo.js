@@ -1846,7 +1846,7 @@ class Game {
   manualVer(id){
     const sv = this.save;
     if (this.mode !== 'carreira' || sv._treino || sv._desafio || devLivre() || sv.manual.indexOf(id) >= 0 || !manualFicha(id)) return 0;
-    sv.manual.push(id); sv.manualNovo.push(id); writeSave(sv);
+    sv.manual.push(id); if (!manualFicha(id).item) sv.manualNovo.push(id); writeSave(sv);   // v12.14: as fichas de item abrem sem "novo"
     if (this.state === 'playing') this.manualDia.push(id);
     return 1;
   }

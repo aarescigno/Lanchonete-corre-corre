@@ -2112,7 +2112,7 @@ const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.13.4';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.14';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */
@@ -2283,7 +2283,7 @@ const FISCAL = { nivel:3, dia:2, chance:0.15, quando:[0.3, 0.7], visita:20, mesa
    Sem número nenhum no texto, na linha ou nos traços: só palavras e bolinhas.
    sempre: aberta desde o começo da carreira; tipo: a chave de CUSTOMER_TYPES (ou 'vip' e 'veg') para os traços; quem: a chave de STAFF
    ============================================================ */
-const MANUAL_ABAS = [['basico', 'Básico'], ['clientes', 'Clientes'], ['equipe', 'Equipe'], ['lojinha', 'Lojinha'], ['lugares', 'Lugares'], ['imprevistos', 'Imprevistos'], ['desafios', 'Desafios'], ['caderno', 'Caderno']];
+const MANUAL_ABAS = [['basico', 'Básico'], ['clientes', 'Clientes'], ['equipe', 'Equipe'], ['lojinha', 'Lojinha'], ['cursos', 'Cursos'], ['luxo', 'Luxo'], ['lugares', 'Lugares'], ['imprevistos', 'Imprevistos'], ['desafios', 'Desafios'], ['caderno', 'Caderno']];
 /* v12.10.2 (etapa 18c): o Caderno da Rosa, 25 páginas (chave `técnica.ponto`; f: a frase da Rosa, r: a receita sem números; no Terraço, a receita é na letra do Tonhão). A página abre com o básico do degrau
    (o PF da área industrial, com o avançado); a aba aparece da área industrial em diante. Texto sem algarismo. Spec: docs/spec-v12.10.2.md */
 const CADERNO = {
@@ -2383,9 +2383,9 @@ const MANUAL = [
   { id:'l-tvsom',      aba:'lojinha', nome:'TV e som', linha:'Distraem quem está nas mesas: a paciência dura mais. Gastam luz.' },
   { id:'l-tvs',        aba:'lojinha', nome:'TVs com sertanejo', linha:'A paciência nas mesas dura mais; sem anúncios, mais ainda.' },
   { id:'l-assento',    aba:'lojinha', nome:'Assento da espera', linha:'Quem espera sentado perde a paciência mais devagar.' },
-  { id:'l-couvert',    aba:'lojinha', nome:'Couvert artístico', linha:'Música ao vivo: a paciência nas mesas dura mais, e cada mesa paga o couvert.' },
+  { id:'l-couvert',    aba:'lojinha', nome:'Couvert artístico', linha:'Música ao vivo: a freguesia espera na mesa com mais calma. Dá para cobrar de cada pessoa.' },
   { id:'l-musica',     aba:'lojinha', nome:'Música ao vivo', linha:'Trio ou pianista: a paciência nas mesas dura mais, o ambiente melhora e a mesa pede mais uma rodada.' },
-  { id:'l-fogao',      aba:'lojinha', nome:'Fogão industrial', linha:'Uma boca a mais: o Tonhão faz mais pratos ao mesmo tempo.' },
+  { id:'l-fogao',      aba:'lojinha', nome:'Fogão industrial', linha:'Uma boca a mais: o Tonhão faz mais pratos ao mesmo tempo. E se gasta mais devagar.' },
   { id:'l-cardapio',   aba:'lojinha', nome:'Cardápio', linha:'Cursos do Tonhão e da equipe. Cada ponto tem os seus: o básico ensina pratos, e o avançado, liberado depois do básico, deixa os pratos daquele curso mais caros e caprichados. Quem já fez o curso de um ponto paga menos pelo do seguinte. No ponto novo, o Tonhão já arrisca um prato de cada coisa que sabe.' },
   { id:'l-salao',      aba:'lojinha', nome:'Salão', linha:'Compre, venda e arrume as mesas.' },
   { id:'l-luxo',       aba:'lojinha', nome:'Luxo', linha:'Enfeites, móveis, música e um endereço melhor deixam a casa mais chique, e cada ponto tem os enfeites que combinam com ele. Mais luxo traz mais VIPs e melhora o ambiente no Gúgou.' },   // v10.7: a antiga ficha da Decoração
@@ -2427,6 +2427,93 @@ const MANUAL = [
 const MANUAL_PONTO_NOME = { garagem:'Garagem', industrial:'Área industrial', avenida:'Avenida Brasil', terraco:'Terraço Suíça' };
 const MANUAL_CATS = { pf:'prato principal', frito:'fritos', assado:'assados', chapa:'lanches na chapa', pastel:'pastel' };
 function manualFicha(id){ return MANUAL.find(f => f.id === id) || null; }
+
+/* v12.14 (etapa 23b): uma ficha para cada item da lojinha. `item`: abre sem a marca de "novo"; `grupo`: a ficha do cartão de que ela é opção (o "?" dele destaca as duas); `ponto`: o nível do ponto em que
+   a opção existe; `ico`: o desenho do cartão; `curso` e `eq`: os desenhos com a cabecinha; `bolas()`: [[rótulo, cheias, total]], calculadas das constantes; `onde()`: os pontos (ids). Spec: docs/spec-v12.14.md */
+function manualPos(v, fam){ const vals = fam.filter(x => x).filter((x, i, a) => a.indexOf(x) === i).sort((a, b) => a - b); return [v ? vals.indexOf(v) + 1 : 0, vals.length]; }
+function manualBola(rot, v, fam){ return [rot].concat(manualPos(v, fam)); }
+function manualInserir(depois, lista){ let i = MANUAL.findIndex(f => f.id === depois); if (i < 0) i = MANUAL.length - 1; MANUAL.splice(i + 1, 0, ...lista); }
+function manualItem(id, aba, nome, linha, o){ return Object.assign({ id, aba, nome, linha, item:true }, o || {}); }
+function manualOpcao(grupo, id, nome, linha, ico, bolas, o){ return manualItem(id, 'lojinha', nome, linha, Object.assign({ grupo, ico, bolas }, o || {})); }
+(function manualGerar(){
+  const M = () => TERRACO.musica, mus = i => () => [
+    manualBola('Calma', M()[i].effect, [M()[1].effect, M()[2].effect]),
+    manualBola('Mais uma rodada', M()[i].rodada.chance, [M()[1].rodada.chance, M()[2].rodada.chance]),
+    manualBola('Luxo', LUXO.musica[i], LUXO.musica)];
+  manualInserir('l-musica', [manualOpcao('l-musica', 'l-musica-trio', 'Trio de cordas', 'Violinos e violoncelo ao vivo no salão.', 'musica', mus(1)),
+    manualOpcao('l-musica', 'l-musica-piano', 'Pianista', 'Toca no piano da casa.', 'musica', mus(2))]);
+  const couv = taxa => () => [manualBola('Calma', couvertEffect({ taxa }), [couvertEffect({ taxa:false }), couvertEffect({ taxa:true })]), manualBola('Dinheiro', taxa ? STAFF.couvert.fee : 0, [0, STAFF.couvert.fee])];
+  manualInserir('l-couvert', [manualOpcao('l-couvert', 'l-couvert-livre', 'Sem cobrar', 'A música é por conta da casa.', 'couvert', couv(false)),
+    manualOpcao('l-couvert', 'l-couvert-pago', 'Cobrando', 'Cada pessoa paga pela música na conta.', 'couvert', couv(true))]);
+  const tvs = i => () => [manualBola('Calma', INDUSTRIAL.tvs.modos[i].effect, [INDUSTRIAL.tvs.modos[1].effect, INDUSTRIAL.tvs.modos[2].effect]), manualBola('Luxo', LUXO.tvs[i], LUXO.tvs)];
+  manualInserir('l-tvs', [manualOpcao('l-tvs', 'l-tvs-com', 'Com anúncios', 'Sertanejo com propaganda no meio.', 'tvs', tvs(1)),
+    manualOpcao('l-tvs', 'l-tvs-sem', 'Sem anúncios', 'Sertanejo direto, sem propaganda.', 'tvs', tvs(2))]);
+  const ASS = ['cadeira', 'banco', 'sofa', 'poltrona'], ass = a => () => [manualBola('Calma na espera', assentoSlow(a), ASS.map(assentoSlow)), manualBola('Luxo', LUXO.assento[a], ASS.map(k => LUXO.assento[k]))];
+  manualInserir('l-assento', [['cadeira', 'Cadeirinhas de plástico', 'Para ninguém esperar de pé.', 'assento', 2], ['banco', 'Banquinhos de madeira', 'Mais firmes e mais bonitos.', 'assento', 2],
+    ['sofa', 'Sofás com almofadas', 'Espera macia na Avenida.', 'sofas', 3], ['poltrona', 'Poltronas do foyer', 'Veludo para quem espera no Terraço.', 'poltronas', 4]]
+    .map(a => manualOpcao('l-assento', 'l-assento-' + a[0], a[1], a[2], a[3], ass(a[0]), { ponto:a[4] })));
+  const mediaG = d => (d.groups[0] + d.groups[1]) / 2;
+  manualInserir('l-divulga', DIVULGA.map(d => manualOpcao('l-divulga', 'l-div-' + d.id, d.name,
+    { boca:'De graça: a freguesia conta para os vizinhos.', panfleto:'Papel na mão de quem passa na rua.', redes:'Foto do prato rodando a cidade.' }[d.id], 'div-' + d.id,
+    () => [manualBola('Movimento', mediaG(d), DIVULGA.map(mediaG)), manualBola('VIPs', d.vip, DIVULGA.map(x => x.vip)), manualBola('Luxo', LUXO.divulga[d.id], DIVULGA.map(x => LUXO.divulga[x.id]))])));
+  manualInserir('l-manut', [['fogao', 'Fogão', 'Quebrado, o Tonhão cozinha mais devagar.'], ['geladeira', 'Geladeira', 'Quebrada, os ingredientes saem mais caros.'], ['cafeteira', 'Cafeteira', 'Quebrada, fica todo mundo sem cafezinho.']]
+    .map(a => manualOpcao('l-manut', 'l-man-' + a[0], a[1], a[2], 'm-' + a[0], null)));
+  manualInserir('l-banco', [manualItem('l-negativo', 'lojinha', 'Caixa no negativo', 'Muitos dias seguidos devendo, e o banco empresta à força.', { ico:'negativo' }),
+    manualItem('l-folha', 'lojinha', 'Folha sem dinheiro', 'Ligado: se faltar dinheiro, a folha do dia encolhe para caber no caixa.', { ico:'contas' })]);
+  manualInserir(MANUAL[MANUAL.findIndex(f => f.id === 'l-manut') + 3].id, [manualItem('l-contas', 'lojinha', 'Contas do dia', 'Luz e gás: quanto mais mesas e lugares, maior a conta.', { ico:'contas' })]);
+  /* os degraus das melhorias: as fichas que já existem ganham bolinhas */
+  const fix = (id, ...l) => { const f = manualFicha(id); f.bolas = () => l.map(x => typeof x === 'function' ? x() : x); };
+  const calma = v => () => manualBola('Calma', v, [AR.pac, LUZ.pac, CLIMA_CENTRAL.pac]);
+  fix('l-tenis', ['Rapidez', 1, 3]); fix('l-corrida', ['Rapidez', 2, 3]); fix('l-amortece', ['Rapidez', 3, 3]);
+  fix('l-bandeja', ['Carrega', 1, 2]); fix('l-bandejaG', ['Carrega', 2, 2]);
+  fix('l-ventilador', ['Refeição rápida', 1, 3]); fix('l-arcond', ['Refeição rápida', 2, 3], calma(AR.pac)); fix('l-luzJantar', calma(LUZ.pac)); fix('l-clima', ['Refeição rápida', 3, 3], calma(CLIMA_CENTRAL.pac));
+  fix('l-triturador', ['Lixeira', 1, 2]); fix('l-compactador', ['Lixeira', 2, 2]);
+  /* os cursos do Tonhão, um por degrau à venda */
+  const minus = s => s.split(' ').map(w => w.length > 1 && w === w.toUpperCase() ? w : w.toLowerCase()).join(' ');
+  const lista = ks => { const n = ks.map(k => minus(CARDAPIO[k].nome)); return n.length > 1 ? n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1] : n[0]; };
+  const cursos = [];
+  CURSOS.forEach(c => PONTOS.forEach(p => { const g = c.degraus[p.id]; if (!g) return;
+    [1, 2].forEach(n => { if (n === 1 ? !(g.preco > 0) : !g.av) return;
+      const ps = pratosCurso(c.id, p.id, n), ensina = ps.length ? 'Ensina: ' + lista(ps) + '.' : '';
+      cursos.push(manualItem('k-' + c.id + '-' + p.id + '-' + n, 'cursos', n === 1 ? g.nome : g.av.nome,
+        n === 1 ? ensina : (ensina ? ensina + ' ' : '') + 'Os pratos deste curso ficam mais caros e mais caprichados.',
+        { curso:{ id:c.id, ponto:p.id, av:n === 2 }, bolas:() => [['Preço do prato', n, 2], ['Capricho', n, 2]].concat(c.id === 'veg' ? [['Movimento', n, 2]] : []), onde:() => [p.id] }));
+    });
+  }));
+  /* os cursos da equipe */
+  const eq = (quem, arr, q, linha, o) => manualItem('k-' + quem + '-' + q.id, 'cursos', q.nome, linha, Object.assign({ eq:{ quem, id:q.id, item:!!q.item } }, o || {}));
+  const XP = { dani:'Dá experiência: a Dani chega mais cedo ao próximo nível.', joca:'Dá experiência: o Joca chega mais cedo ao próximo nível.' };
+  const LINHAS = {
+    'dani-confCaseira':['A Dani passa a fazer doces caseiros para a sobremesa.', ['Doces', 1, 3]], 'dani-confGourmet':['Doces gourmet na vitrine, mais caros.', ['Doces', 2, 3]], 'dani-confAlta':['Os doces finos do Terraço.', ['Doces', 3, 3]],
+    'joca-espresso':['O Joca assume o café e serve espresso.', ['Cafés', 1, 2]], 'joca-cafesEsp':['Coado, prensa francesa e café gelado no cardápio.', ['Cafés', 2, 2]],
+    'cami-agil':['A Cami anda mais rápido e cuida de mais tarefas.', 2], 'cami-mesa':['A Cami cuida sozinha das mesas que você marcar no Salão.', 3], 'cami-salao':['A Cami ajuda em qualquer mesa que ficou esperando.', 4],
+    'anselmo-festa':['O Anselmo prepara os drinks mais rápido.', ['Rapidez', 1, 2]], 'anselmo-classica':['O Anselmo prepara os drinks bem mais rápido.', ['Rapidez', 2, 2]], 'anselmo-autor':['Drinks criados por ele e o coquetel de boas-vindas na espera.', null],
+    'lia-praca':['A Lia cuida das entradas, e a cozinha anda mais rápido.', ['Cozinha', 2, 2]], 'lia-autor':['A Lia cria um prato só dela, com feijão-manteiguinha.', null]
+  };
+  const camiBolas = lv => () => [['Rapidez', 'speed'], ['Tarefas', 'tasks']].map(([rot, k]) => manualBola(rot, STAFF.cami.levels[lv][k], STAFF.cami.levels.map(l => l && l[k])));
+  [['dani', DANI_CURSOS], ['joca', JOCA_CURSOS], ['cami', CAMI_CURSOS], ['anselmo', ANSELMO_CURSOS], ['lia', LIA_CURSOS]].forEach(([quem, arr]) => arr.forEach(q => {
+    if (q.id === 'gerente') return;   // a Gerência de salão usa a ficha que já existe (l-gerente)
+    const l = LINHAS[quem + '-' + q.id], o = {};
+    if (l && typeof l[1] === 'number') o.bolas = camiBolas(l[1]); else if (l && l[1]) o.bolas = () => [l[1]];
+    cursos.push(eq(quem, arr, q, l ? l[0] : XP[quem], o));
+  }));
+  MANUAL.push(...cursos);
+  /* os enfeites e os móveis */
+  const DL = { espada:'Protege a entrada, diz a dona Cida.', lata:'Cheirinho de tempero na porta.', samambaia:'Verde pendurado na parede.', violeta:'Cactos que quase não pedem água.', anturio:'Vermelho vivo na calçada.',
+    pendente:'Folhas caindo do vaso no alto.', tulipa:'Tulipas coloridas na entrada.', copo:'Flores brancas e elegantes.', orquidea:'Flor delicada para receber bem.', ikebana:'Arranjo japonês, simples e fino.',
+    orqArranjo:'Uma árvore inteira num vasinho.', campo:'Um pedaço do campo no alto da cidade.', foto:'A mãe da Bia, de olho em tudo.', giz:'O prato do dia escrito à mão.', placa:'"Comida é afeto", na parede.',
+    pisca:'Luzinhas o ano inteiro.', chita:'Pano florido na janela.', luminaria:'Luz de galpão em cima de cada mesa.', quadros:'Arte de verdade na parede.', lustre:'Cristal brilhando no meio do salão.',
+    espelho:'Deixa o salão parecendo maior.', palmeira:'Uma de cada lado da porta.', vinhos:'Garrafas à vista, casa de respeito.', cortina:'Pano leve na janela.', arandela:'Luz suave saindo da parede.' };
+  const ML = { madeira:'Mesas de madeira no lugar das antigas.', acolch:'Almofada no assento e no encosto.', linho:'Toalha fina em todas as mesas.', marmore:'Tampo de mármore e cadeira de veludo.' };
+  MANUAL.push(...DECOR.map(d => manualItem('x-' + d.id, 'luxo', d.name, DL[d.id], { ico:'d-' + d.id, bolas:() => [['Luxo', d.lux, 3]], onde:() => PONTOS.filter(p => decorCombina(d, p)).map(p => p.id) })));
+  MANUAL.push(...MOVEIS.map((m, i) => manualItem('x-m-' + m.id, 'luxo', m.name, ML[m.id], { ico:'m-' + m.id, bolas:() => [['Luxo', i + 1, MOVEIS.length]] })));
+})();
+/* v12.14: os traços de uma ficha de item: as bolinhas e, quando há, o "Onde" (só os pontos já revelados) */
+function manualTracosItem(f, aberta){
+  const out = (f.bolas ? f.bolas() : []).map(b => b[0] + ' ' + manualBolas(b[1], b[2]));
+  if (f.onde){ const on = f.onde().filter(id => !aberta || aberta('p-' + id)); if (on.length) out.push('Onde: ' + on.map(id => MANUAL_PONTO_NOME[id]).join(', ')); }
+  return out;
+}
 /* os traços de uma ficha de cliente (chips), calculados de CUSTOMER_TYPES e GOSTOS para seguirem o balanceamento sozinhos.
    Os de equipe (bia, tonhao, dani, joca, cami, anselmo) usam opt.save (bolinhas do nível atual). opt.aberta(id): se a ficha `p-` já abriu (padrão: todas) */
 function manualBolas(cur, total){ cur = clamp(cur, 0, total); return '●'.repeat(cur) + '○'.repeat(total - cur); }
@@ -2437,8 +2524,7 @@ function manualTracos(tipo, opt){
   if (tipo === 'veg') return ['só prato sem carne', 'sem opção, reclama no Gúgou'];
   if (tipo === 'exigente') return ['pede o prato da casa', 'bebida antes da entrada', 'repara em mesa suja', 'sempre avalia no Gúgou', 'gorjeta ótima'];   // v10.1
   if (tipo === 'braulio') return ['pouca paciência', 'pede o prato da casa', 'sempre avalia no Gúgou'];   // v10.10
-  if (tipo === 'lia') return ['cozinha mais rápida'];   // v10.2
-  if (['bia', 'tonhao', 'dani', 'joca', 'cami', 'anselmo'].indexOf(tipo) >= 0) return manualTracosEquipe(tipo, opt.save);
+  if (['bia', 'tonhao', 'dani', 'joca', 'cami', 'anselmo', 'lia'].indexOf(tipo) >= 0) return manualTracosEquipe(tipo, opt.save);
   const T = CUSTOMER_TYPES[tipo]; if (!T) return out;
   const media = a => (a[0] + a[1]) / 2;
   out.push('Paciência: ' + (T.pat <= 0.55 ? 'muito curta' : T.pat <= 0.75 ? 'curta' : T.pat <= 1.2 ? 'média' : T.pat <= 1.6 ? 'longa' : 'muito longa'));
@@ -2459,7 +2545,7 @@ function manualTracos(tipo, opt){
   if (onde.length) out.push('Onde: ' + onde.join(', '));
   return out;
 }
-/* equipe: o nível e as qualidades em bolinhas (a posição do valor atual entre os valores diferentes dessa qualidade nos níveis dele) */
+/* equipe: o nível e as qualidades em bolinhas (v12.14: também a Lia) (a posição do valor atual entre os valores diferentes dessa qualidade nos níveis dele) */
 function manualTracosEquipe(quem, sv){
   const out = [];
   if (quem === 'bia'){

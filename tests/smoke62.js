@@ -124,7 +124,7 @@ const TIPOS=['estudante','executiva','familia','vovos','turma','motorista','nego
 // ---------- 7. o Manual e o save ----------
 { const H=jogo(8,'terraco',{ v10:1, equipe:{ tonhao:3, dani:2, lia:1 } }), {g,L}=H;
   const f=L.MANUAL.find(q=>q.id==='e-lia'); ok(f && f.aba==='equipe' && f.quem==='lia' && f.nome==='Lia' && f.linha==='Cozinheira: começa no pré-preparo; com cursos, cuida das entradas e cria um prato dela.','ficha e-lia (aba Equipe, v12.5)');
-  ok(L.manualTracos('lia').join('|')==='cozinha mais rápida' && !/\d/.test(f.linha+L.manualTracos('lia').join(' ')),'o traço "cozinha mais rápida", sem números');
+  const tl=L.manualTracos('lia',{ save:g.save }).join('|'); ok(/^Nível [●○]+\|Rapidez /.test(tl) && !/\d/.test(f.linha+tl),'v12.14: a Lia com Nível e Rapidez em bolinhas, sem números: '+tl);
   ok(L.manualSemente(L.normSave({ dia:12, salao:{ ponto:'terraco' }, pontoDia:10, equipe:{ tonhao:3, dani:2, lia:1 } })).indexOf('e-lia')>=0,'um save com a Lia abre a ficha');
   ok(typeof L.drawLia==='function' && L.LIA_HOME.x>766 && L.LIA_HOME.y>200,'drawLia e LIA_HOME expostos (na cozinha)');
   const sv=L.normSave(JSON.parse(JSON.stringify(g.save))); ok(sv.equipe.lia===1,'o save guarda a Lia');

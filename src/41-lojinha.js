@@ -457,6 +457,7 @@ function buildCursosFeitos(grid){
   CURSOS.forEach(c => Object.keys(c.degraus).forEach(d => { const g = c.degraus[d], n = cursoNivel(cur, c.id, d); if (g.preco > 0 && n >= 1) l.push('Curso de ' + g.nome + ' (básico)'); if (g.av && n >= 2) l.push(g.av.nome + ' (avançado)'); }));   // v12.10: os degraus de todos os pontos
   const card = staffCard(upgradeIcon('cardapio'), 'Cursos de cardápio concluídos', l.length ? '' : 'Nenhum ainda.');
   l.forEach(t => card.appendChild(el('span', null, t)));
+  card.setAttribute('data-ficha', 'l-cardapio');
   card.appendChild(shopBtn('Ver cursos', 'btn', true, () => { shopAbrir('cardapio'); return true; }));
   grid.appendChild(card);
 }
@@ -555,6 +556,7 @@ function buildJoca(grid){
   const maxN = jocaNivelXp(sv) === jMax;   // v12.12.2: como a Dani, no nível máximo os cursos sem item (só experiência) que ele não fez somem
   JOCA_CURSOS.filter(q => !q.item && cursoDaniVis(q, game.ponto) && !(maxN && !sv.jocaCursos[q.id])).forEach(q => {
     const feito = !!sv.jocaCursos[q.id], card = el('div', 'item' + (feito ? ' own' : ''));
+    card.setAttribute('data-ficha', 'k-joca-' + q.id);
     card.appendChild(upgradeIcon('joca'));
     card.appendChild(el('b', null, 'Curso de ' + q.nome));
     card.appendChild(el('span', 'cursos-lista', '+' + JOCA_XP.curso + ' de experiência'));
@@ -616,7 +618,7 @@ function buildCami(grid){
   if (game.cursoMsg) grid.appendChild(el('p', 'cursomsg', game.cursoMsg));
   CAMI_CURSOS.filter(q => cursoDaniVis(q, game.ponto) && (!q.cap || devLivre() || sv.cap >= q.cap)).forEach(q => {
     const feito = !!sv.camiCursos[q.id], card = el('div', 'item' + (feito ? ' own' : ''));
-    if (q.id === 'gerente') game.manualVer('l-gerente');   // v10.8: a ficha abre com o cartão
+    card.setAttribute('data-ficha', q.id === 'gerente' ? 'l-gerente' : 'k-cami-' + q.id);
     card.appendChild(upgradeIcon('cami'));
     card.appendChild(el('b', null, 'Curso de ' + q.nome));
     if (!feito && game.camiCursoTrava) card.appendChild(el('span', 'cursos-lista', 'Em curso'));
@@ -642,6 +644,7 @@ function buildAnselmo(grid){
   const sv = game.save;   // v10.3: os cursos do Anselmo no Terraço (o de autor, que traz item, fica no Cardápio)
   ANSELMO_CURSOS.filter(q => !q.item && anselmoCursoVis(q, game.ponto)).forEach(q => {
     const feito = !!sv.anselmoCursos[q.id], pr = anselmoCursoPreco(q, sv), card = el('div', 'item' + (feito ? ' own' : ''));
+    card.setAttribute('data-ficha', 'k-anselmo-' + q.id);
     card.appendChild(upgradeIcon('anselmo'));
     card.appendChild(el('b', null, 'Curso de ' + q.nome));
     if (!feito && game.anselmoCursoTrava) card.appendChild(el('span', 'cursos-lista', 'Em curso'));
@@ -667,6 +670,7 @@ function buildLia(grid){
   if (game.cursoMsg) grid.appendChild(el('p', 'cursomsg', game.cursoMsg));
   LIA_CURSOS.filter(q => !q.item && game.liaCursoVis(q)).forEach(q => {   // v12.5: o Chefe de praça
     const feito = !!sv.liaCursos[q.id], card = el('div', 'item' + (feito ? ' own' : ''));
+    card.setAttribute('data-ficha', 'k-lia-' + q.id);
     card.appendChild(upgradeIcon('lia'));
     card.appendChild(el('b', null, 'Curso de ' + q.nome));
     if (!feito && !(lv > 0) && !devLivre()) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa da Lia contratada.'));
@@ -682,6 +686,7 @@ function buildDaniCursos(grid){
   const cs = DANI_CURSOS.filter(c => !c.item && cursoDaniVis(c, game.ponto) && !(maxN && !sv.daniCursos[c.id]));
   cs.forEach(c => {   // v9.2: os cursos de item ficam no Cardápio
     const feito = !!sv.daniCursos[c.id], card = el('div', 'item' + (feito ? ' own' : ''));
+    card.setAttribute('data-ficha', 'k-dani-' + c.id);
     card.appendChild(upgradeIcon('dani'));
     card.appendChild(el('b', null, 'Curso de ' + c.nome));
     card.appendChild(el('span', 'cursos-lista', '+' + DANI_XP.curso + ' de experiência'));
@@ -985,6 +990,7 @@ function buildDecor(grid){
     const tem = d.id in dec, on = !!dec[d.id], cost = decorPreco(d, game.ponto);
     const c = decorCard(DECOR_GRUPOS.find(x => x.id === d.grupo).nome, upgradeIcon('d-' + d.id), d.name, tem && !on ? 'Guardado' : '');
     if (on) c.classList.add('own');
+    c.setAttribute('data-ficha', 'x-' + d.id);
     c.appendChild(!tem ? shopBtn('Comprar ' + fmt(cost), 'btn', bank >= cost, () => game.buyDecor(d.id), cost)
       : shopBtn(on ? 'Guardar' : 'Pôr de volta', on ? 'btn alt' : 'btn', true, () => game.mostraDecor(d.id, !on)));
     grid.appendChild(c);
@@ -1032,14 +1038,16 @@ function buildMoveis(grid){
   if (!m) return;
   const c = decorCard('Móveis', upgradeIcon('m-' + m.id), m.name, '');
   if (!vende) c.classList.add('own');
+  c.setAttribute('data-ficha', 'x-m-' + m.id);
   c.appendChild(vende ? shopBtn('Comprar ' + fmt(m.cost), 'btn', bank >= m.cost, () => game.buyMovel(m.id), m.cost) : shopBtn('Já comprado', 'btn', false, () => false));
   grid.appendChild(c);
 }
 /* aba Divulgação (v7): escolha do dia, paga junto com a folha (no fim do dia, desde a v8.2.2); e o resumo das contas do dia */
 /* aba Cursos (v8.6.9): um cartão por curso do Tonhão; feito o básico, o cartão vira o do avançado. Um curso por lojinha (dois na Avenida e no Terraço) */
-function cursoIcon(c, av){
+function cursoIcon(c, av, ponto){
+  ponto = ponto || game.ponto;
   // v12.7: o desenho é o de um prato da técnica que o ponto vende (o básico; sem ele, o do avançado ou o prato de base)
-  const bas = pratosCurso(c.id, game.ponto, 1)[0], k = bas || pratosCurso(c.id, game.ponto, 2)[0] || (c.id === 'pf' ? pratoBase(game.ponto) : Object.keys(CARDAPIO).find(x => tecnicaDe(x) === c.id)) || 'pf';
+  const bas = pratosCurso(c.id, ponto, 1)[0], k = bas || pratosCurso(c.id, ponto, 2)[0] || (c.id === 'pf' ? pratoBase(PONTOS[pontoIdx(ponto)]) : Object.keys(CARDAPIO).find(x => tecnicaDe(x) === c.id)) || 'pf';
   return tipCanvas(x => { x.translate(32,32); drawDish(x, k, 0, 4, 1.7, false, 'frango', av || !bas); });
 }
 /* v12.11.2: a cabecinha de quem aprende, no canto de baixo à direita do ícone do curso (o retrato das conversas, escala 0,36, borda branca) */
@@ -1101,6 +1109,7 @@ function buildCursos(grid){
   CURSOS.filter(c => cursoOk(c, game.ponto) && (c.degraus[game.ponto.id].preco > 0 || c.degraus[game.ponto.id].av)).forEach(c => {
     const g = c.degraus[game.ponto.id], n = cursoNivel(cur, c.id, game.ponto), p = game.cursoProx(c.id), av = n >= 1;
     const card = el('div', 'item' + (!p ? ' own' : ''));
+    card.setAttribute('data-ficha', 'k-' + c.id + '-' + game.ponto.id + '-' + (av ? 2 : 1));   // v12.14: o degrau à venda (ou o último feito)
     card.appendChild(cursoCabeca(cursoIcon(c, av), 'tonhao'));
     card.appendChild(el('b', null, av ? g.av.nome : 'Curso de ' + g.nome));
     const lis = pratosCurso(c.id, game.ponto, av ? 2 : 1);
@@ -1115,6 +1124,7 @@ function buildCursosAjudantes(grid){
   const sv = game.save, bank = sv.bank;
   DANI_CURSOS.filter(c => c.item && cursoDaniVis(c, game.ponto) && game.cartaoAberto('confeitaria') && game.daniChegou).forEach(c => {
     const feito = !!sv.daniCursos[c.id], card = el('div', 'item' + (feito ? ' own' : '')), falta = !!c.dep && !sv.daniCursos[c.dep];
+    card.setAttribute('data-ficha', 'k-dani-' + c.id);
     card.appendChild(cursoCabeca(cursoItemIcon('doce', c.id === 'confAlta' ? 8 : c.id === 'confGourmet' ? 5 : 1), 'dani'));
     card.appendChild(el('b', null, 'Curso de ' + c.nome));
     if (!feito && falta) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa do curso de ' + cursoDaniNome(c.dep) + '.'));
@@ -1125,6 +1135,7 @@ function buildCursosAjudantes(grid){
   // v9.3: o espresso do Joca (só na Avenida, com o Joca contratado); v10.3: os cafés especiais (só no Terraço, depois do espresso)
   JOCA_CURSOS.filter(c => c.item && cursoDaniVis(c, game.ponto) && game.cartaoAberto('joca')).forEach(c => {
     const feito = !!sv.jocaCursos[c.id], card = el('div', 'item' + (feito ? ' own' : '')), falta = !!c.dep && !sv.jocaCursos[c.dep];
+    card.setAttribute('data-ficha', 'k-joca-' + c.id);
     card.appendChild(cursoCabeca(cursoItemIcon('cafeesp', c.id === 'espresso' ? 0 : 2), 'joca'));
     card.appendChild(el('b', null, 'Curso ' + c.nome.charAt(0).toLowerCase() + c.nome.slice(1)));
     if (!feito && !(sv.equipe.joca > 0) && !devLivre()) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa do Joca contratado.'));
@@ -1136,6 +1147,7 @@ function buildCursosAjudantes(grid){
   // v10.3: a coquetelaria de autor do Anselmo (só no Terraço, depois da clássica)
   ANSELMO_CURSOS.filter(c => c.item && anselmoCursoVis(c, game.ponto) && game.cartaoAberto('anselmo')).forEach(c => {
     const feito = !!sv.anselmoCursos[c.id], pr = anselmoCursoPreco(c, sv), card = el('div', 'item' + (feito ? ' own' : '')), falta = !!c.dep && !sv.anselmoCursos[c.dep];
+    card.setAttribute('data-ficha', 'k-anselmo-' + c.id);
     card.appendChild(cursoCabeca(cursoItemIcon('drink', drinkIdx(DRINKS.autor[0].id)), 'anselmo'));
     card.appendChild(el('b', null, 'Curso de ' + c.nome.charAt(0).toLowerCase() + c.nome.slice(1)));
     if (!feito && !(sv.equipe.anselmo > 0) && !devLivre()) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa do Anselmo contratado.'));
@@ -1147,6 +1159,7 @@ function buildCursosAjudantes(grid){
   // v12.5: a cozinha de autor da Lia (só no Terraço, depois do Chefe de praça; na História, depois da conversa liaPetala)
   LIA_CURSOS.filter(c => c.item && game.liaCursoVis(c)).forEach(c => {
     const feito = !!sv.liaCursos[c.id], card = el('div', 'item' + (feito ? ' own' : '')), falta = !!c.dep && !sv.liaCursos[c.dep];
+    card.setAttribute('data-ficha', 'k-lia-' + c.id);
     card.appendChild(cursoCabeca(cursoItemIcon('dish'), 'lia'));
     card.appendChild(el('b', null, 'Curso de ' + c.nome.charAt(0).toLowerCase() + c.nome.slice(1)));
     if (!feito && !(sv.equipe.lia > 0) && !devLivre()) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa da Lia contratada.'));
@@ -1163,12 +1176,13 @@ function buildDivulga(grid){
     const on = open && cur === d.id;
     const c = staffCard(upgradeIcon('div-' + d.id), d.name, d.cost ? fmt(d.cost) + ' por dia' : 'Grátis');
     if (on) c.classList.add('own');
+    c.setAttribute('data-ficha', 'l-div-' + d.id);
     c.appendChild(shopBtn(on ? 'Escolhida' : 'Escolher', 'btn', open && !on && (!d.cost || game.payroll() + d.cost <= game.save.bank), () => game.setDivulga(d.id)));
     grid.appendChild(c);
   });
   const p = game.ponto;
   const c = staffCard(upgradeIcon('contas'), 'Contas do dia ' + n, 'Luz e gás: ' + fmt(contasDia(game.tables, p)) + ' por dia');
-  grid.appendChild(c);
+  c.setAttribute('data-ficha', 'l-contas'); grid.appendChild(c);
 }
 /* aba Manutenção (v8): o estado de cada equipamento, o risco de quebrar e a revisão (volta a 100%) */
 function buildManut(grid){
@@ -1190,6 +1204,7 @@ function buildManut(grid){
     const fill = el('i'); fill.style.width = Math.round(e * 100) + '%'; fill.style.background = e >= MANUT.verde ? PAL.ok : e >= MANUT.vermelho ? PAL.mostarda : PAL.perigo; bar.appendChild(fill);
     c.appendChild(bar);
     if (e >= 0.995) c.classList.add('own');
+    c.setAttribute('data-ficha', 'l-man-' + q.id);
     c.appendChild(shopBtn(!v ? 'Em dia' : devLivre() ? 'Revisão (grátis)' : 'Revisão: ' + fmt(v), 'btn', !!v && (devLivre() || game.save.bank >= v), () => game.revisar(q.id), devLivre() ? 0 : v));
     grid.appendChild(c);
   });
@@ -1296,9 +1311,11 @@ function buildBanco(grid){
   }
   grid.appendChild(c);
   c = staffCard(upgradeIcon('negativo'), 'Caixa no negativo');
+  c.setAttribute('data-ficha', 'l-negativo');
   c.appendChild(el('span', 'full', sv.bank < 0 ? 'Agora: ' + fmt(sv.bank) + ', no negativo há ' + sv.neg + (sv.neg === 1 ? ' dia.' : ' dias.') : 'Agora: no positivo.'));
   grid.appendChild(c);
   c = staffCard(upgradeIcon('contas'), 'Folha sem dinheiro');
+  c.setAttribute('data-ficha', 'l-folha');
   const tg = el('button', 'toggle', (sv.corta ? 'Ligado' : 'Desligado') + ': cortar a folha se faltar dinheiro'); tg.type = 'button';
   tg.setAttribute('aria-pressed', sv.corta ? 'true' : 'false');
   tg.addEventListener('click', () => { Sfx.tap(); game.setCorta(!sv.corta); buildShop(); });
@@ -1498,6 +1515,8 @@ function buildShopTela(){
   if (shopTab !== 'caixa' && shopTab !== 'gurugol') Array.prototype.slice.call(grid.children).filter(c => (c.className || '').split(' ').indexOf('item') >= 0).forEach(card => {   // v9.6.8: o "?" no canto de cada cartão
     const f = card.getAttribute('data-ficha') || SEC_FICHA[shopTab] || FICHA_PADRAO[shopTab], t = Array.prototype.find.call(card.children, x => x.tagName === 'B');
     maisAjuda(card, f, t ? t.textContent : aberta.nome);
+    game.manualVer(f);   // v12.14: a ficha do item (e as opções dele, as do ponto) abre com o cartão
+    MANUAL.filter(x => x.grupo === f && (!x.ponto || x.ponto === game.ponto.nivel)).forEach(x => game.manualVer(x.id));
   });
 }
 (function(){ const box = $('shop-tabs'); if (box) Array.prototype.forEach.call(box.querySelectorAll('button'), b => b.addEventListener('click', () => { Sfx.init(); Sfx.tap(); shopGrupoAbrir(b.getAttribute('data-v')); }));
