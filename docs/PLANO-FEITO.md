@@ -2171,3 +2171,9 @@ Planejada em 27/11 (Opus) e dividida em 3 sessões, na ordem:
 ## Etapa 22 — Os upgrades do Anselmo (v12.13.3)
 Retorno do usuário em 03/12: o Anselmo é lento na Avenida e faz perder clientes. Planejada em 04/12 (Opus), uma sessão (`docs/spec-v12.13.3.md`): na Avenida, o curso Coquetelaria de festa (R$ 350, preparo mais rápido) e a melhoria Balcão de drinks maior (R$ 400, 4 copos; R$ 550 no Terraço); no Terraço, a Coquetelaria clássica vira o degrau acima (ainda mais rápida; R$ 235 com a de festa).
   **Modelo:** Sonnet, esforço médio (curso, melhoria e save com regras e valores dados)
+
+## Etapa 23 — O retorno do Terraço: pernas, clientes marcantes e as explicações (23a, v12.13.4; 23b, v12.14)
+- **23a, v12.13.4** (`docs/spec-v12.13.4.md`): pernas em quem está sentado, aviso de chegada e plaquinha com nome para o Bráulio e o crítico da Noite da estrela, o caderninho mais visível e o "?" que nunca abre trancado. **Modelo:** Sonnet, esforço médio.
+- **23b, v12.14** (`docs/spec-v12.14.md`): uma ficha do Manual para cada item da lojinha, com níveis em bolinhas. **Modelo:** Sonnet, esforço médio.
+
+---

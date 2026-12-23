@@ -17,11 +17,9 @@ Origem: retorno do Renan Martorelli (beta-tester) e conversa com o Arthur (15/10
 |---|---|---|---|
 | 5 | ~~Modo História, parte 1~~: juntou-se à 2f e aos capítulos da 3a, 3b e 4a (28/10) | — | — |
 | 14b | O bot humano, calibrado pelos relatórios | — (testes) | depois dos relatórios dos testers |
-| 21b | As melhorias novas da lanchonete | v12.13.1 | feita em 02/12 (`docs/spec-v12.13.1.md`; `smoke132`; Cardápio na mesa, Compactador, Campainha e Ar-condicionado) |
-| 21c | As melhorias novas da lanchonete no Terraço | v12.13.2 | feita em 02/12 (`docs/spec-v12.13.2.md`; `smoke133`; Lava-louças, Iluminação de jantar e Climatização central, `pacMesa`) |
 | 22 | Os upgrades do Anselmo | v12.13.3 | feita em 04/12 (`docs/spec-v12.13.3.md`; `smoke134`; `anselmoCursoPreco`, `UPGRADES.balcaoDrinks` e `balcaoV` no save) |
-| 23a | Pernas, clientes marcantes e o "?" sempre aberto | v12.13.4 | **a próxima** (`docs/spec-v12.13.4.md`, aprovada) |
-| 23b | Uma ficha para cada item da lojinha | v12.14 | depois da 23a (`docs/spec-v12.14.md`, aprovada) |
+| 23a | Pernas, clientes marcantes e o "?" sempre aberto | v12.13.4 | feita em 23/12 (`docs/spec-v12.13.4.md`; `smoke135`; `CHEGADA`, `vipPlaca`) |
+| 23b | Uma ficha para cada item da lojinha | v12.14 | feita em 23/12 (`docs/spec-v12.14.md`; `smoke136`; `manualTracosItem`, abas Cursos e Luxo) |
 
 ---
 
@@ -96,12 +94,6 @@ Pedido do usuário em 17/11: o bot joga "bem demais, melhor do que gente". Os al
   - O que muda no equilíbrio do jogo com esses perfis fica para a ideia guardada "Revisão geral de equilíbrio".
 
   **Modelo:** Sonnet, esforço alto (calibração por tentativa, em 4 fases e 2 perfis)
-
-## Etapa 23 — O retorno do Terraço: pernas, clientes marcantes e as explicações (23a, v12.13.4; 23b, v12.14)
-- **23a, v12.13.4** (`docs/spec-v12.13.4.md`): pernas em quem está sentado, aviso de chegada e plaquinha com nome para o Bráulio e o crítico da Noite da estrela, o caderninho mais visível e o "?" que nunca abre trancado. **Modelo:** Sonnet, esforço médio.
-- **23b, v12.14** (`docs/spec-v12.14.md`): uma ficha do Manual para cada item da lojinha, com níveis em bolinhas. **Modelo:** Sonnet, esforço médio.
-
----
 
 ## Ideias guardadas (sem etapa ainda)
 - **Ranking compartilhado** (saiu da Etapa 7 em 15/11: "fica offline"): o código continua no jogo, desligado (`Rank.online = false`, `src/30-ranking.js`), e as chamadas ainda batem com o `db` do artifact (conferido em 15/11). Religar pede `Rank.online = true`, declarar nas capacidades a leitura da coleção `ranking-campanha` e decidir a ordem (lucro acumulado, ou estrelas do Michelzão com o lucro no desempate, a ideia adiada na v10.10).

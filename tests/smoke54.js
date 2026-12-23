@@ -37,9 +37,9 @@ for (const ponto of ['garagem','industrial','avenida']){
     q.fire('click'); ok(els['ov-manual'].classList.contains('show'),sec+': o "?" abre o Manual');
     els['btn-manual-voltar'].fire('click'); ok(els['ov-shop'].classList.contains('show'),sec+': Voltar volta à lojinha'); };
   toca('melhorias','lanchonete',c=>/Ar-condicionado/.test(txt(c)),'l-arcond');   // v12.13.1: na Avenida o Ventilador sai da lojinha e o Ar entra
-  toca('luxo','lanchonete',c=>true,'l-luxo');
-  toca('divulga','lanchonete',c=>/Redes sociais/.test(txt(c)),'l-divulga');
-  toca('cardapio','lanchonete',c=>/Curso de/.test(txt(c)),'l-cardapio');
+  toca('luxo','lanchonete',c=>/Tulipas/.test(txt(c)),'x-tulipa');   // v12.14: o "?" é a ficha do item
+  toca('divulga','lanchonete',c=>/Redes sociais/.test(txt(c)),'l-div-redes');
+  toca('cardapio','lanchonete',c=>/Curso de Panquecas/.test(txt(c)),'k-pastel-avenida-1');
   toca('tonhao','equipe',c=>/Tonhão ·/.test(txt(c)),'e-tonhao');
   toca('dani','equipe',c=>/Dani ·/.test(txt(c)),'e-dani');
 }
