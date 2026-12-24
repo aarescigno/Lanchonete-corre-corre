@@ -35,17 +35,6 @@ Destino: `docs/PLANO.md`, Etapa 22 (`docs/spec-v12.13.3.md`, v12.13.3).
 
 ---
 
-## 27/11 — usuário: a Dani perde uma tarefa na chegada à Avenida
-> "ao iniciar a avenida brasil as atividades que a Dani estiver fazendo devem se manter, uma delas se desativou na passagem" (e, na pergunta: "era outra tarefa, ela estava com cafezinho e doce e uma delas estava desmarcada"; a folha estava paga)
-
-Achado (27/11): na mudança (`trocaPonto`), só a tarefa da água/suco da espera some (a jarra fica para trás). Com o cafezinho e o doce, a mudança, a conversa da chegada e três dias na Avenida mantêm as duas marcadas (Dani nos níveis 2 a 4, com o Joca no básico). Não reproduzido. Suspeitas a conferir: o curso de espresso do Joca (nível 3, aparece na 1ª lojinha da Avenida) tira o cafezinho da Dani (v9.3).
-
-**Achada em 24/12**, na revisão da v12.14: o save cortava a lista de tarefas dela em 3 ao recarregar e ao mudar de ponto. Com as básicas guardadas na frente (que já são do Joca), o corte levava o cafezinho ou o doce.
-
-**Destino:** v12.14.1 (`docs/spec-v12.14.1.md`, CA6).
-
----
-
 ## 27/11 — usuário: o couvert sem a porcentagem
 > "na avenida brasil, no couvert artístico não precisa aparecer que o efeito cai para 10% quando cobra, pode deixar mais vago que o efeito é menor se cobrar das pessoas, lembra do sdd para jogo sem estimular calculos, apenas escolhas"
 

@@ -596,7 +596,7 @@ function salaoAuto(mesas, ponto){
   const nRows = Math.max(1, Math.floor((a.y1 - a.y0 - 2 * S + G) / (hRow + G)));
   const yTop = a.y0 + S + MESA.top, yBot = a.y1 - S - MESA.bot;
   const ys = []; for (let r = 0; r < nRows; r++) ys.push(Math.floor((nRows > 1 ? yTop + (yBot - yTop) * r / (nRows - 1) : (yTop + yBot) / 2) / S) * S);
-  const l = salaoOrdena(mesas), wid = m => 2 * tableHalfW(m);
+  let l = salaoOrdena(mesas); const wid = m => 2 * tableHalfW(m);
   const width = (i, j) => l.slice(i, j).reduce((s, m) => s + wid(m) + G + S, -G);   // com folga para o encaixe na grade
   // melhor divisão em até nRows fileiras seguidas (as mesas cabem em poucas fileiras: busca completa)
   let best = null, bestW = Infinity;
@@ -607,6 +607,7 @@ function salaoAuto(mesas, ponto){
     for (let j = i + 1; j <= l.length; j++){ const w = width(i, j); if (w > W0) break; go(j, r + 1, cuts.concat([[i, j]]), Math.max(mx, w)); }
   };
   go(0, 0, [], 0);
+  if (!best){ l = l.slice().sort((a, b) => b.seats - a.seats); go(0, 0, [], 0); }   // v12.14.1: não coube na ordem do salão: as de 4 primeiro
   if (!best) return null;
   const out = [];
   best.forEach((c, r) => {
@@ -2112,7 +2113,7 @@ const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.14';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.14.1';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */

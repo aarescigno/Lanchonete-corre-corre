@@ -3,7 +3,7 @@ const CACHE = 'lcc-__VERSAO__';
 const PRECACHE = __PRECACHE__;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE.map(u => new Request(u, { cache:'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -21,9 +21,15 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin && !fonte) return;
   // página: rede primeiro (pega a versão nova), cache se estiver sem internet
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => {
-      const copia = r.clone(); caches.open(CACHE).then(c => c.put(req, copia)); return r;
-    }).catch(() => caches.match(req).then(r => r || caches.match('index.html'))));
+    // v12.14.1: rede primeiro, mas só guarda e só mostra resposta boa; sem resposta em 4 s, abre a guardada e a rede termina por trás
+    const guardada = () => caches.match(req).then(r => r || caches.match('index.html'));
+    const rede = fetch(req).then(r => {
+      if (r.ok){ const copia = r.clone(); return caches.open(CACHE).then(c => c.put(req, copia)).then(() => r, () => r); }
+      return guardada().then(g => g || r);
+    });
+    e.waitUntil(rede.catch(() => {}));
+    const espera = new Promise(ok => setTimeout(ok, 4000)).then(guardada).then(g => g || rede);
+    e.respondWith(Promise.race([rede.catch(() => guardada().then(g => g || Response.error())), espera]));
     return;
   }
   // demais arquivos e fontes: cache primeiro, guardando o que vier da rede

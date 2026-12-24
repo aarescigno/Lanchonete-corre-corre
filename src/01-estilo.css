@@ -303,6 +303,9 @@ table.cx .rs{font-size:inherit}
 .ver-ico:focus-visible{outline:3px solid var(--faixa);outline-offset:2px}
 .menu-panel .links{display:flex;gap:calc(var(--u)*18);flex-wrap:wrap;align-items:flex-end}
 .ver-ico + .ver-ico{margin-left:0}
+.btn-som .som-off,.btn-som.mudo .som-on{display:none}
+.btn-som.mudo .som-off{display:inline}
+#btn-som-pausa{margin-left:0;align-self:center}
 /* instalar no celular: passo a passo para Android e iPhone */
 .app-panel{width:calc(var(--u)*760);max-width:100%}
 .app-url{display:flex;flex-wrap:wrap;gap:calc(var(--u)*8);align-items:center;justify-content:center;margin:calc(var(--u)*6) 0}
@@ -359,7 +362,7 @@ table.rank tr.me td{background:#fbe7a8}
 .verlist li .cur{font-size:max(10px,calc(var(--u)*12));font-weight:800;background:var(--ok);color:#fff;border-radius:999px;padding:0 calc(var(--u)*8);margin-left:calc(var(--u)*6)}
 .verlist li a{color:var(--faixa);font-weight:800}
 #rotate{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);background:var(--mostarda);color:var(--tinta);border:2px solid var(--tinta);border-radius:999px;padding:6px 14px;font:600 13px var(--fb);display:none;z-index:5;white-space:nowrap}
-@media (orientation:portrait){#rotate{display:block}}
+@media (orientation:portrait){#rotate{display:block}.ov{padding-bottom:calc(var(--u)*10 + 44px)}}   /* v12.14.1: em pé, os painéis terminam acima do aviso de girar */
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
 /* celular em pé: o card da Dani fica estreito e as tarefas não cabem em 2 colunas (invadiam o card do couvert) */
 @media (max-width:600px) and (min-height:461px){.item .tasks{grid-template-columns:1fr}.item .toggle{border-radius:12px}}

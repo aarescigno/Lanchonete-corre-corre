@@ -1,6 +1,6 @@
 # v12.14.1 — A campanha que não se perde (etapa 24b)
 
-**Situação:** aprovada (24/12)
+**Situação:** entregue em 24/12
 **Origem:** revisão completa da v12.14, pedida em 23/12 (`docs/revisao-v12.14/`: TELAS-1 a 11, LOJA-2 e 4, DIA-1, TOQUE-1, EQUIPE-1, DADOS-4); decisões do usuário em 24/12.
 
 ## Objetivo
@@ -20,7 +20,7 @@ O código está pronto e testado: `python3 docs/revisao-v12.14/consertos/aplica.
 - **Tarefas da equipe:** `normEquipe` não corta mais as listas em 3 e 4 (era o relato de 27/11: a Dani perdia uma tarefa na chegada à Avenida e ao recarregar). Quantas tarefas cada um faz continua vindo do nível.
 - **Desfazer do salão:** a lista é zerada na mudança de ponto, na compra e na troca de toalhas.
 - **Selo "novo" do Cardápio:** o save guarda até 80 cartões vistos (eram 40; o Terraço tem 49).
-- **Celular em pé:** os painéis usam a altura toda da tela; o jogo segue no meio, com o aviso "Gire o celular para jogar melhor".
+- **Celular em pé:** os painéis usam a altura toda da tela; o jogo segue no meio, com o aviso "Gire o celular para jogar melhor". Os painéis terminam acima do aviso, sem botão por baixo dele. No menu em pé, os botões podem ficar em até 3 fileiras (deitado, no máximo 2).
 - **Som (decisão do usuário):** a escolha fica em `lcc2_mudo` e vale ao abrir de novo. Botão redondo de alto-falante no menu (antes do ícone de instalar) e na pausa (depois de "Menu"), com "Desligar o som" e "Ligar o som" no `title` e no `aria-label`. O botão da barra do dia usa a mesma função (`somTroca`).
 - **Voltar do Android (decisão do usuário):** no dia, pausa; na pausa, continua; num painel com botão de voltar ou fechar, faz o que esse botão faz (`VOLTA`); numa seção da lojinha, volta para os grupos; no menu, sai. Na abertura e nas conversas, nada acontece.
 - **Teclado:** tecla segurada não repete, e espaço ou P só tiram da pausa com o painel da pausa à vista.
@@ -47,12 +47,12 @@ O código está pronto e testado: `python3 docs/revisao-v12.14/consertos/aplica.
 Só para conferir o que o script trocou: `src/43-telas.js` (`atuAplica`, `pausaConfirma`, `somTroca`, `voltaAparelho`, `keydown`), `src/40-interface.js` (`fit`), `src/10-constantes.js` (`salaoAuto`), `src/12-clientes.js` (`normEquipe`), `src/02-telas.html`, `app/`.
 
 ## Tarefas
-- [ ] T1 `smoke137` com CA1 a CA11 (falhando).
-- [ ] T2 `aplica.py perda` e conferir o `git diff`.
-- [ ] T3 `smoke76` e `smoke86` sem os links das versões (ver Testes).
-- [ ] T4 `menu_fit.py`: os dois tamanhos em pé passam da lista `EM_PE` para a principal. A captura.
-- [ ] T5 `CLAUDE.md` e `docs/RESUMO.md` sem o link "Abrir" e sem o envio das versões.
-- [ ] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
+- [x] T1 `smoke137` com CA1 a CA11 (falhando).
+- [x] T2 `aplica.py perda` e conferir o `git diff`.
+- [x] T3 `smoke76` e `smoke86` sem os links das versões (ver Testes).
+- [x] T4 `menu_fit.py`: os dois tamanhos em pé passam da lista `EM_PE` para a principal. A captura.
+- [x] T5 `CLAUDE.md` e `docs/RESUMO.md` sem o link "Abrir" e sem o envio das versões.
+- [x] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
 
 ## Avisos para a execução
 - Conferido em 24/12: o som, o voltar e o menu foram testados no navegador com este código, e só `smoke76` e `smoke86` mudaram.
@@ -62,11 +62,15 @@ Só para conferir o que o script trocou: `src/43-telas.js` (`atuAplica`, `pausaC
 ## Testes
 - Novo: `smoke137`. Mudam: `smoke86` (a lista sem links) e `smoke76` (linha 129, o link da v10).
 - Captura: `shot_v12_14_1.js`.
+- Medido em 24/12: `smoke137` 49/49; `menu_fit.py` 870 conferências, 0 falhas; `run_all.sh` verde.
 
 ## Decisões em aberto
 Nenhuma.
 
 ## Desvios
-(No fechamento.)
+- Fora do script: com os painéis na altura toda, o aviso de girar cobria parte dos botões da lojinha em pé; `.ov` ganhou folga embaixo em pé (`src/01-estilo.css`), e o `menu_fit.py` passou a cobrar que nenhum botão fique sob o aviso (decisão do usuário, 24/12).
+- O menu em pé com o botão Desafios já tinha 3 fileiras antes; o `menu_fit.py` aceita 3 só em pé (decisão do usuário, 24/12).
+- `harness.js`: `click()`, ouvintes de `window`/`document` e `opts.location`/`opts.history`, para o `smoke137`.
+- O `menu_fit.py` confere 53 linhas nas Versões.
 
 **Modelo:** Sonnet, esforço médio (código pronto; o trabalho é o smoke e a conferência)

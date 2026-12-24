@@ -272,6 +272,11 @@ on('btn-teste-fase-volta',  () => { Sfx.tap(); game.setState('teste'); });
 on('btn-teste-copia',   () => { Sfx.init(); testeCopia(); });
 on('btn-teste-de-novo', () => { Sfx.init(); Sfx.resume(); Sfx.tap(); if (game.teste) game.startTeste(game.teste.id); });
 on('btn-teste-volta',   () => { Sfx.tap(); game.setState(DEV.on ? 'teste' : 'menu'); });   // v12.3.1: no modo dev, volta à tela do Teste
+/* v12.14.1: o som (menu, pausa e barra do dia): a escolha fica guardada no aparelho */
+function somMostra(){ ['btn-som-menu','btn-som-pausa'].forEach(id => { const b = $(id); if (!b) return; b.classList[Sfx.muted ? 'add' : 'remove']('mudo'); const t = Sfx.muted ? 'Ligar o som' : 'Desligar o som'; b.title = t; b.setAttribute('aria-label', t); }); }
+function somTroca(){ Sfx.muted = !Sfx.muted; lsSet(LS.mudo, Sfx.muted ? '1' : ''); if (!Sfx.muted){ Sfx.init(); Sfx.tap(); } somMostra(); }
+Sfx.muted = lsGet(LS.mudo) === '1'; somMostra();
+on('btn-som-menu',  somTroca); on('btn-som-pausa', somTroca);
 on('btn-ver',        () => { Sfx.tap(); showOnly(['ov-ver']); });
 on('btn-ver-close',  () => { Sfx.tap(); showOnly(['ov-menu']); });
 /* modo dev: 10 toques seguidos no selo da versão (no máximo 1,5 s entre um e outro) ligam e desligam */
@@ -315,10 +320,11 @@ function atuAplica(){
   if (DEV.forca.atu){ showOnly(['ov-menu']); return Promise.resolve(false); }   // simulando: só volta ao menu
   atuMostra('atualizando'); $('btn-atu-ir').disabled = true;
   const passo = fn => { try { return Promise.resolve(fn()).catch(() => {}); } catch(e) { return Promise.resolve(); } };
-  return passo(() => navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))))
+  let nova; try { nova = Promise.resolve(window.fetch(location.href.split(/[?#]/)[0] + '?atu=' + Date.now(), { cache:'no-store' })); } catch(e) { nova = Promise.reject(e); }   // v12.14.1: só com a versão nova na mão apaga a antiga
+  return nova.then(r => { if (!r || !r.ok) throw 0; return r.text(); }).then(() =>
+    passo(() => navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))))
     .then(() => passo(() => window.caches && window.caches.keys().then(ks => Promise.all(ks.filter(k => k.indexOf('lcc-') === 0).map(k => window.caches.delete(k))))))
-    .then(() => passo(() => window.fetch(location.href.split('#')[0], { cache:'reload' })))
-    .then(() => { try { location.reload(); } catch(e) {} return true; });
+    .then(() => { try { location.reload(); } catch(e) {} return true; }), () => { atuMostra('erro'); return false; });
 }
 on('btn-atu',        () => { Sfx.init(); Sfx.tap(); showOnly(['ov-atu']); atuVerifica(); });
 on('btn-atu-ir',     () => { Sfx.tap(); atuAplica(); });
@@ -343,7 +349,7 @@ on('btn-aviso',      () => { Sfx.tap(); game.save.avisoCard = false; game.save.a
 /* Recomeçar do zero (v8.3): o 1º toque pede confirmação; o 2º apaga a carreira */
 on('btn-reset',      () => {
   Sfx.init();
-  if (!resetPede){ resetPede = true; $('btn-reset').textContent = 'Confirmar: apagar a carreira e voltar ao dia 1?'; Sfx.tap(); return; }
+  if (!resetPede){ resetPede = true; seguraToque('btn-reset'); $('btn-reset').textContent = 'Confirmar: apagar a carreira e voltar ao dia 1?'; Sfx.tap(); return; }
   recomeca();
 });
 on('btn-start',      () => { Sfx.init(); Sfx.resume(); Sfx.ok(); game.begin(); });
@@ -352,6 +358,7 @@ on('btn-resume',     () => { Sfx.tap(); game.resume(); });
 /* v9.6.13: na carreira com o dia aberto, Reiniciar e Menu da pausa pedem um 2º toque (o 1º só troca o texto do botão) */
 let pausaPede = null;
 function pausaReset(){ pausaPede = null; const r = $('btn-restart'), m = $('btn-pause-menu'); if (r) r.textContent = 'Reiniciar'; if (m) m.textContent = 'Menu'; }
+function seguraToque(id){ const b = $(id); if (!b) return; b.style.pointerEvents = 'none'; setTimeout(() => { b.style.pointerEvents = ''; }, 700); }   // v12.14.1: o 2º toque de um toque duplo não confirma
 function pausaConfirma(id, normal){
   if (!(game.mode === 'carreira' && game.aberto)) return true;
   if (pausaPede === id) return true;
@@ -359,7 +366,7 @@ function pausaConfirma(id, normal){
   const mb = game.multaSeSair;
   $(id).textContent = mb > 0 ? 'Confirmar: multa de ' + fmt(mb) : normal;
   Sfx.tap();
-  return false;
+  seguraToque(id); return false;
 }
 on('btn-restart',    () => { if (!pausaConfirma('btn-restart', 'Confirmar: recomeçar o dia')) return; pausaReset(); if (game.mode === 'semfim') game.startEndless(); else if (game.mode === 'treino') game.startTreino(); else if (game.teste) game.startTeste(game.teste.id); else if (game.desafio) game.startDesafio(game.desafio.id); else { game.encerrar(); game.startDay(game.day.n); } });
 on('btn-treino-dia1', () => { Sfx.tap(); playCareer(); });
@@ -411,6 +418,7 @@ canvas.addEventListener('pointercancel', e => { game.drag = null; game.hover = n
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('keydown', e => {
   const k = e.key;
+  if (e.repeat) return;   // v12.14.1
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   if (retratosTela){ if (k === 'Escape' || k === 'Enter' || k === ' ' || k === 'Spacebar'){ fechaRetratos(); e.preventDefault(); } return; }
   // abertura: Esc pula; a seta para a esquerda volta; Enter, espaço e a seta para a direita seguem
@@ -430,10 +438,26 @@ window.addEventListener('keydown', e => {
   if (k === 'Enter' && game.state === 'playing' && game.treino && game.treino.para && !(e.target && e.target.tagName === 'BUTTON')){ game.treino.seguir(); e.preventDefault(); return; }
   if (k === 'p' || k === 'P' || k === 'Escape' || ((k === ' ' || k === 'Spacebar') && !(e.target && e.target.tagName === 'BUTTON'))){
     if (game.state === 'playing'){ game.pause(); e.preventDefault(); }
-    else if (game.state === 'paused' && k !== 'Escape'){ game.resume(); e.preventDefault(); }
+    else if (game.state === 'paused' && k !== 'Escape' && $('ov-pause').classList.contains('show')){ game.resume(); e.preventDefault(); }
   }
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden) game.pause(); });
+/* v12.14.1: o voltar do aparelho: no dia, pausa; num painel, o mesmo que o botão de fechar dele; no menu, sai; na abertura e nas conversas, nada */
+const VOLTA = { 'ov-pause':'btn-resume', 'ov-manual':'btn-manual-voltar', 'ov-desafios':'btn-desafios-voltar', 'ov-teste':'btn-teste-menu-volta', 'ov-teste-fase':'btn-teste-fase-volta', 'ov-intro':'btn-intro-menu', 'ov-escolha':'btn-esc-voltar', 'ov-rank':'btn-rank-back', 'ov-app':'btn-app-close', 'ov-atu':'btn-atu-close', 'ov-ver':'btn-ver-close', 'ov-dev':'btn-dev-close' };
+let voltaPreso = false;
+function voltaArma(){ if (voltaPreso) return; try { history.pushState({ lcc:1 }, ''); voltaPreso = true; } catch(e) {} }
+function voltaAparelho(){
+  voltaPreso = false;
+  const a = id => { const e = $(id); return !!e && e.classList.contains('show'); }, k = Object.keys(VOLTA).find(a);
+  if (retratosTela) fechaRetratos();
+  else if (k) $(VOLTA[k]).click();
+  else if (a('ov-shop') && $('btn-shop-voltar').offsetParent) $('btn-shop-voltar').click();
+  else if (a('ov-menu')){ try { history.back(); } catch(e) {} return; }
+  else if (game.state === 'playing' && !game.conversa && !abertura) game.pause();
+  voltaArma();
+}
+window.addEventListener('popstate', voltaAparelho);
+document.addEventListener('pointerdown', voltaArma, true);   // o 1º toque arma (o Android ignora entradas criadas sem toque)
+document.addEventListener('visibilitychange', () => { if (document.hidden){ game.pause(); Sfx.suspend(); } else Sfx.resume(); });
 window.addEventListener('blur', () => game.pause());
 window.addEventListener('resize', fit);
 window.addEventListener('orientationchange', fit);

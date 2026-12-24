@@ -2,7 +2,7 @@
 """Monta o app instalável (PWA) em app/site a partir de ../lanchonete.html.
 
 O jogo não muda: o script só envolve o HTML com <head> próprio (manifest,
-ícones, registro do service worker) e copia as versões antigas.
+ícones, registro do service worker).
 Uso: python3 app/build.py
 """
 import hashlib, json, os, re, shutil
@@ -70,12 +70,6 @@ manifest = {
 }
 json.dump(manifest, open(os.path.join(SITE, 'manifest.webmanifest'), 'w', encoding='utf8'),
           ensure_ascii=False, indent=2)
-
-# ---------- versões antigas (links do painel Versões) ----------
-os.makedirs(os.path.join(SITE, 'versoes'))
-for f in sorted(os.listdir(os.path.join(RAIZ, 'versoes'))):
-    if re.fullmatch(r'v\d+\.html', f):
-        shutil.copy(os.path.join(RAIZ, 'versoes', f), os.path.join(SITE, 'versoes', f))
 
 # ---------- versao.json (fora do cache do service worker) ----------
 json.dump({'versao': mv.group(1)}, open(os.path.join(SITE, 'versao.json'), 'w', encoding='utf8'))
