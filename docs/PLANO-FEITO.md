@@ -2197,3 +2197,6 @@ Retorno do usuário em 03/12: o Anselmo é lento na Avenida e faz perder cliente
 
 ## Etapa 24c — O dia sem tropeços (v12.14.2)
 - **24c, v12.14.2** (`docs/spec-v12.14.2.md`): o gol em todo jogo, pratos e drinks que se perdiam, a noite da estrela e a festa, dois dedos na tela. **Modelo:** Sonnet, esforço médio.
+
+## Etapa 24f — As cenas e a leveza (v12.14.5)
+- **24f, v12.14.5** (`docs/spec-v12.14.5.md`): abertura e final sem defeitos, menos trabalho por quadro, limpeza. **Modelo:** Sonnet, esforço médio.
