@@ -142,7 +142,7 @@ with sync_playwright() as p:
             conf(pg,f'{tag} Versões','#ov-ver .panel',['#btn-ver-close'])
             r=pg.evaluate("()=>{const l=document.querySelector('.verlist');return [l.scrollHeight,l.clientHeight,l.querySelectorAll('li').length]}")
             total+=1
-            if r[2]!=55: fails+=1; print(f'FAIL: {tag} a lista das Versões tem {r[2]} linhas (esperado 55: as menores da série v12 e as cheias v1 a v11)')
+            if r[2]!=56: fails+=1; print(f'FAIL: {tag} a lista das Versões tem {r[2]} linhas (esperado 56: as menores da série v12 e as cheias v1 a v11)')
         # ---- v11.15: a abertura (os botões Voltar e Pular, por cima do quadro cheio, à vista e sem se cobrir) ----
         if not em_pe and SOLO in ('','abertura'):
             run(pg,"g.setState('menu');document.getElementById('btn-historia').click();")

@@ -541,7 +541,7 @@ table.rank tr.me td{background:#fbe7a8}
 
     <div class="ov show" id="ov-menu">
       <div class="panel menu-panel">
-        <span class="vtag" id="vtag" aria-label="Versão 12.14.3">v12.14.3</span>
+        <span class="vtag" id="vtag" aria-label="Versão 12.14.4">v12.14.4</span>
         <h1 class="title">Lanchonete <br>Corre-Corre</h1>
         <p class="tag">Ajude a Bia a atender a freguesia da esquina antes que o cafezinho esfrie!</p>
         <div class="lbl" id="menu-dia">História</div>
@@ -845,7 +845,8 @@ table.rank tr.me td{background:#fbe7a8}
       <div class="panel">
         <h2>Versões</h2>
         <ul class="verlist">
-          <li><b>v12.14.3</b><span class="cur">versão atual</span><br>24/12/2026 &mdash; A lojinha diz a verdade: contas com o aluguel, preços e cursos certos, quem faz o quê, e o &quot;?&quot; mais fácil de tocar.</li>
+          <li><b>v12.14.4</b><span class="cur">versão atual</span><br>24/12/2026 &mdash; Nada mais fica em cima de nada: corações, balões e avisos cada um no seu lugar, e postezinhos com bandeirinhas nos dias de festa.</li>
+          <li><b>v12.14.3</b><br>24/12/2026 &mdash; A lojinha diz a verdade: contas com o aluguel, preços e cursos certos, quem faz o quê, e o &quot;?&quot; mais fácil de tocar.</li>
           <li><b>v12.14.2</b><br>24/12/2026 &mdash; O dia sem tropeços: o gol do Brasil sai em todo dia de jogo, nenhum prato ou drink se perde, ninguém fica preso com um café na mão e dois dedos na tela não se atrapalham.</li>
           <li><b>v12.14.1</b><br>24/12/2026 &mdash; A campanha não se perde mais: o jogo lembra o som, o botão voltar do celular pausa o dia e a equipe não perde tarefas.</li>
           <li><b>v12.14</b><br>23/12/2026 &mdash; Cada item da lojinha ganha a própria ficha no Manual, com bolinhas para comparar.</li>
@@ -3040,7 +3041,7 @@ const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.14.3';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.14.4';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */
@@ -10441,12 +10442,14 @@ function drawParedeAv(ctx,g,t){
 }
 /* selo "Aprovado pela vigilância" (v9.4), na meia-parede de azulejo */
 function drawSeloVig(ctx,x,y){
+  ctx.save(); ctx.translate(x,y); ctx.scale(0.87,0.87); ctx.translate(-x,-y);   // v12.14.4: 13% menor
   rr(ctx,x-38,y-13,76,26,5); fs(ctx,'#FFFDF5',2);
   ctx.strokeStyle = PAL.ok; ctx.lineWidth = 1.4; rr(ctx,x-35,y-10,70,20,3.5); ctx.stroke();
   circ(ctx,x-24,y,8); fs(ctx,PAL.ok,1.4);
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(x-28,y); ctx.lineTo(x-25,y+3.5); ctx.lineTo(x-20,y-3.5); ctx.stroke();
   txt(ctx,'VIGILÂNCIA',x+8,y-3.5,7,PAL.tinta,'center',FD,0,46);
   txt(ctx,'Aprovado',x+8,y+5.5,7.5,PAL.ok,'center',FD,0,46);
+  ctx.restore();
 }
 /* o fiscal da vigilância (v9.4): colete azul-claro com "VIGILÂNCIA", prancheta e caneta; as falhas viram ícones em cima dele */
 function drawFiscal(ctx,f,tm){
@@ -11106,7 +11109,7 @@ let edDesenho = false;   // o editor do salão desenha a parede: o quadro de giz
 const DECOR_POS = [
   { samambaia:[42,30,1],   foto:[88,36,1],    placa:[234,68,1], giz:[62,150,1] },
   { samambaia:[664,60,.6], foto:[297,70,.55],  placa:[237,68,1], giz:[62,150,1] },   // v11.16.1: nada passa da linha da parede (y 82); a foto entre a plaquinha e o cardápio, a samambaia entre o cardápio e o relógio
-  { samambaia:[630,78,.8], foto:[301,76,.8],  placa:[242,68,1], giz:[62,150,1] }
+  { samambaia:[630,78,.8], foto:[301,76,.8],  placa:[235,68,1], giz:[62,150,1] }
 ];
 function drawDecorParede(ctx,g){
   const nv = (g && g.ponto && g.ponto.nivel) || 1, P = DECOR_POS[Math.max(0, Math.min(2, nv - 1))], fino = nv >= 3;

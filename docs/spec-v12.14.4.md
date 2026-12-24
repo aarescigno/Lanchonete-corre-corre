@@ -1,6 +1,6 @@
 # v12.14.4 — Tudo no lugar (etapa 24e)
 
-**Situação:** aprovada (24/12)
+**Situação:** entregue em 24/12
 **Origem:** revisão completa da v12.14, pedida em 23/12 (`docs/revisao-v12.14/`: HUD-1 a 11, S1 a S7, CENARIO-2, 5 e 6) e a varredura de sobreposições de 17/11 (`docs/VARREDURA.md`); visual aprovado pelo usuário em 24/12 por imagens (A a F), com a ideia dele dos postezinhos e, no mesmo dia, as bolinhas da refeição em cima dos corações.
 
 ## Objetivo
@@ -20,11 +20,12 @@ O código está pronto e testado: `python3 docs/revisao-v12.14/consertos/aplica.
 - **Mãos no HUD:** com a Bandeja grande, o rótulo é "BANDEJA · MÃO", como na comum.
 - **Refeição completa, no Terraço (escolha do usuário, 24/12):** as 4 bolinhas (bebida, entrada, prato, sobremesa) saem de cima do cabelo e vão para uma plaquinha clara em cima dos corações (70×19, y da mesa menos 88), que só aparece depois do pedido. Na mesa perto do balcão de drinks, a plaquinha chega para o lado dele (`trilhaX`). O tamanho, os desenhos e as cores das bolinhas não mudam.
 - **Plaquinha VIP larga** (exigente, crítico, Bráulio): um pouco menor na mesa (0,86) e 6 px para a esquerda; não cobre o primeiro coração.
-- **Lustre:** pende no vão entre as mesas de cima (`LUSTRE_VAOS`, `lustreX`), e não atrás dos corações.
+- **Lustre:** pende no vão entre as mesas de cima (`LUSTRE_VAOS`, `lustreX`; o último vão é o x 300), e não atrás dos corações.
 - **Campainha do passe:** aparece na cozinha, em (790,238) (duas funções tinham o mesmo nome; a dela virou `drawCampainhaPasse`).
 - **Conversa:** o balão conta a largura da nota entre parênteses.
 - **Festa (ideia do usuário):** dois pares de postezinhos de madeira na faixa entre a parede e as mesas, cada um com um fio curto de 6 bandeirinhas (`BAND_POSTES`, `drawPostesFesta`). Saem as bandeirinhas que cruzavam o salão. Festa junina: nos 4 pontos. Jogo do Brasil e feriado: só no Terraço, no lugar do fio que cruzava o letreiro. Nos outros três, o fio da rua continua, mais raso.
 - **Casas da equipe:** o Joca espera ao lado da lixeira e a Dani mais perto da parede. A Cami espera no primeiro vão livre da fileira de baixo (`CAMI_VAOS`, `camiCasa`), nunca na frente de quem está sentado; só com a fileira toda cheia fica em `CAMI_HOME`.
+- **Plaquinha "Comida é afeto" na Avenida:** 7 px à esquerda (x 235), sem encostar na foto da Rosa (usuário, 24/12).
 - **Enfeites:** a cortina de linho não cobre a placa do Michelzão; a foto da Rosa sai de cima do selo da vigilância; a lata, a espada-de-são-jorge, as tulipas, a ikebana, o aparador, as almofadas, a vela, o Ar da Avenida, as luzes de jantar e a palmeira da Avenida nas posições da imagem aprovada; as poças de chuva saem de baixo dos lugares.
 - **Música:** o trio toca atrás do piano (x 44, 83 e 122, y 398); o músico do couvert, no vão entre as mesas (x 250). O segredo dos 5 toques acompanha os dois.
 - **Crachá do Anselmo:** na frente do balcão, sem cobrir o preço do cafezinho.
@@ -54,12 +55,12 @@ O código está pronto e testado: `python3 docs/revisao-v12.14/consertos/aplica.
 Só para conferir o que o script trocou: `src/21-cenario.js`, `src/22-salao-hud.js`, `src/23-render.js`, `src/20-desenho-base.js`, `src/16-jogo.js` (`addText`, `updateFx`, `bounce`), `src/10-constantes.js` (casas, `EGG`), `src/15-dani.js`, `src/14-bia.js`, `src/26-conversa.js`.
 
 ## Tarefas
-- [ ] T1 `smoke140` com CA1 a CA12 (falhando).
-- [ ] T2 `aplica.py lugar` e conferir o `git diff`. Tirar a exceção da `drawCampainha` do `ferramentas/confere.py`.
-- [ ] T3 `smoke55`, `smoke85` e `smoke129` com as posições novas (ver Testes).
-- [ ] T4 `balance` (CA13) e a captura (CA14), olhada em recorte ampliado.
-- [ ] T5 `docs/VARREDURA.md`: no alto, uma linha dizendo que os achados saíram na v12.14.4, menos a A1 (jiboia da industrial).
-- [ ] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
+- [x] T1 `smoke140` com CA1 a CA12 (falhando).
+- [x] T2 `aplica.py lugar` e conferir o `git diff`. Tirar a exceção da `drawCampainha` do `ferramentas/confere.py`.
+- [x] T3 `smoke55`, `smoke85` e `smoke129` com as posições novas (ver Testes).
+- [x] T4 `balance` (CA13) e a captura (CA14), olhada em recorte ampliado.
+- [x] T5 `docs/VARREDURA.md`: no alto, uma linha dizendo que os achados saíram na v12.14.4, menos a A1 (jiboia da industrial).
+- [x] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
 
 ## Avisos para a execução
 - As posições vieram de imagens que o usuário aprovou: não ajuste a olho. Se algo encostar numa captura, mostre a ele.
@@ -73,6 +74,14 @@ Só para conferir o que o script trocou: `src/21-cenario.js`, `src/22-salao-hud.
 Nenhuma.
 
 ## Desvios
-(No fechamento.)
+Decididos pelo usuário em 24/12, sobre imagens, durante a execução:
+- **Lustre:** `LUSTRE_VAOS` ganhou o 300. O salão com 1 mesa de 4 e 7 ou 8 de 2 (em cima, x 220/370/500/630) ficava sem vão e não estava entre as 2 exceções do CA12.
+- **Lugar 1 da espera:** os corações vão embaixo do grupo (15 px), porque à direita passavam por cima da jarra (área industrial) e das garrafas (Avenida). O CA4 foi ajustado junto.
+- **Plaquinha da Avenida:** 7 px à esquerda (encostava na foto da Rosa).
+- **Selo da vigilância:** 13% menor em todos os pontos (pedido do usuário, 24/12; `drawSeloVig`).
+- **Festa:** a luminária da mesa passa na frente das bandeirinhas na Garagem e na Avenida: aceito.
+- **Equilíbrio (CA13):** nas rodadas de 60, o dia 1 deu 54 e 55 algumas vezes (o `claude/main` sem a mudança também). Com 600 jogos por dia, antes → depois: dia 1 93,3% → 93,7%, dia 7 96,2% → 93,7% (95,5% com as casas antigas da Dani e do Joca, que explicam a maior parte); os demais dias quase iguais. Aceito. Dias 8 a 10 na Avenida: 39, 39 e 38 em 40.
+- **Captura (CA14):** a sessão não podia ler `capturas/`; `shot_v12_14_4.js` aceita `OUT=` e as imagens foram geradas no scratchpad.
+- **Smokes:** `smoke140` tem 56 checagens; mudaram o `smoke55`, o `smoke85` e o `smoke129`.
 
 **Modelo:** Sonnet, esforço médio (código pronto e visual aprovado; o trabalho é o smoke e a captura)

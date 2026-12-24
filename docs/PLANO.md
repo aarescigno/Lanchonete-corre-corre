@@ -17,10 +17,9 @@ Origem: retorno do Renan Martorelli (beta-tester) e conversa com o Arthur (15/10
 |---|---|---|---|
 | 5 | ~~Modo História, parte 1~~: juntou-se à 2f e aos capítulos da 3a, 3b e 4a (28/10) | — | — |
 | 14b | O bot humano, calibrado pelos relatórios | — (testes) | depois dos relatórios dos testers |
-| 24b | A campanha que não se perde | v12.14.1 | feita em 24/12 (`docs/spec-v12.14.1.md`; `smoke137`; `seguraToque`, `somTroca`, `voltaAparelho`) |
 | 24c | O dia sem tropeços | v12.14.2 | feita em 24/12 (`docs/spec-v12.14.2.md`; `smoke138`; `daCami`, `outroDedo`) |
 | 24d | A lojinha e os textos certos | v12.14.3 | feita em 24/12 (`docs/spec-v12.14.3.md`; `smoke139`; `shopFoco`, `avisoCurso`) |
-| 24e | Tudo no lugar | v12.14.4 | spec aprovada (`docs/spec-v12.14.4.md`) |
+| 24e | Tudo no lugar | v12.14.4 | feita em 24/12 (`docs/spec-v12.14.4.md`; `smoke140`; `drawPostesFesta`, `camiCasa`, `lustreX`, `trilhaX`) |
 | 24f | As cenas e a leveza | v12.14.5 | spec aprovada (`docs/spec-v12.14.5.md`) |
 | 24g | Só deitado, e as avaliações que faltavam | v12.14.6 | spec aprovada (`docs/spec-v12.14.6.md`) |
 
@@ -101,8 +100,7 @@ Pedido do usuário em 17/11: o bot joga "bem demais, melhor do que gente". Os al
 ## Etapa 24 — A revisão completa da v12.14 (24a, testes; 24b a 24g, v12.14.1 a v12.14.6)
 Pedido do usuário em 23/12: revisar todo o código atrás de bugs e melhoras. Dez áreas lidas e conferidas; decisões fechadas com ele em 24/12. Os consertos estão quase todos prontos e testados juntos em `docs/revisao-v12.14/consertos/` (um conjunto por versão, aplicado pelo `aplica.py`). **Ordem fixa:** 24a, 24b, 24c, 24d, 24e, 24f, 24g, uma por sessão; cada conjunto conta com o anterior já aplicado.
 
-### 24e a 24g
-- **24e, v12.14.4** (`docs/spec-v12.14.4.md`): sobreposições, enfeites e os postezinhos de festa. **Modelo:** Sonnet, esforço médio.
+### 24f e 24g
 - **24f, v12.14.5** (`docs/spec-v12.14.5.md`): abertura e final sem defeitos, menos trabalho por quadro, limpeza. **Modelo:** Sonnet, esforço médio.
 - **24g, v12.14.6** (`docs/spec-v12.14.6.md`): com o celular ou o tablet em pé, o jogo para e pede para virar a tela (no Android, com um botão que vira); e o conserto das avaliações em dia com poucos clientes. **Modelo:** Sonnet, esforço médio.
 

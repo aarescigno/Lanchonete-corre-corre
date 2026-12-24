@@ -377,12 +377,14 @@ function drawParedeAv(ctx,g,t){
 }
 /* selo "Aprovado pela vigilância" (v9.4), na meia-parede de azulejo */
 function drawSeloVig(ctx,x,y){
+  ctx.save(); ctx.translate(x,y); ctx.scale(0.87,0.87); ctx.translate(-x,-y);   // v12.14.4: 13% menor
   rr(ctx,x-38,y-13,76,26,5); fs(ctx,'#FFFDF5',2);
   ctx.strokeStyle = PAL.ok; ctx.lineWidth = 1.4; rr(ctx,x-35,y-10,70,20,3.5); ctx.stroke();
   circ(ctx,x-24,y,8); fs(ctx,PAL.ok,1.4);
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(x-28,y); ctx.lineTo(x-25,y+3.5); ctx.lineTo(x-20,y-3.5); ctx.stroke();
   txt(ctx,'VIGILÂNCIA',x+8,y-3.5,7,PAL.tinta,'center',FD,0,46);
   txt(ctx,'Aprovado',x+8,y+5.5,7.5,PAL.ok,'center',FD,0,46);
+  ctx.restore();
 }
 /* o fiscal da vigilância (v9.4): colete azul-claro com "VIGILÂNCIA", prancheta e caneta; as falhas viram ícones em cima dele */
 function drawFiscal(ctx,f,tm){
@@ -1042,7 +1044,7 @@ let edDesenho = false;   // o editor do salão desenha a parede: o quadro de giz
 const DECOR_POS = [
   { samambaia:[42,30,1],   foto:[88,36,1],    placa:[234,68,1], giz:[62,150,1] },
   { samambaia:[664,60,.6], foto:[297,70,.55],  placa:[237,68,1], giz:[62,150,1] },   // v11.16.1: nada passa da linha da parede (y 82); a foto entre a plaquinha e o cardápio, a samambaia entre o cardápio e o relógio
-  { samambaia:[630,78,.8], foto:[301,76,.8],  placa:[242,68,1], giz:[62,150,1] }
+  { samambaia:[630,78,.8], foto:[301,76,.8],  placa:[235,68,1], giz:[62,150,1] }
 ];
 function drawDecorParede(ctx,g){
   const nv = (g && g.ponto && g.ponto.nivel) || 1, P = DECOR_POS[Math.max(0, Math.min(2, nv - 1))], fino = nv >= 3;
