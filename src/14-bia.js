@@ -107,7 +107,7 @@ class Waitress {
   clearActs(){ this.acts = []; this.phase = 'idle'; this.path = []; this.doing = null; }
   /* o grupo foi embora: o prato dele na mão vira louça suja (se não couber nas mãos, vai direto para a pia) */
   purgeGroup(group){
-    this.hands = this.hands.filter(h => h.group !== group || h.kind === 'dish');
+    this.hands = this.hands.filter(h => h.group !== group || (h.kind === 'dish' && h.tempo !== 0));
     this.hands.filter(h => h.kind === 'dish' && h.group === group).forEach(h => {
       const i = this.hands.indexOf(h), sujo = { kind:'dirty', n:group.size };
       this.hands[i] = sujo;
@@ -249,7 +249,7 @@ class Waitress {
       this.submitTickets();
       const ach = g.kitchen.achaPronto(a.pid);   // v9.6.5: o prato (plates) ou a marmita (marmJ)
       if (!ach) return this.fail('?');
-      if ((ach.p.group && ach.p.group.cami) || ach.p.camiVai) return this.fail('É da Cami!');   // v10.3: camiVai = ela já está indo buscar   // v9.6: o prato do grupo que a Cami atende
+      if (g.daCami(ach.p)) return this.fail('É da Cami!');   // v10.3: camiVai = ela já está indo buscar   // v9.6: o prato do grupo que a Cami atende
       if (!this.canTake('dish')) return this.fail('Mãos cheias!');
       const p = ach.p;
       ach.arr[ach.i] = null;
@@ -328,6 +328,7 @@ class Waitress {
       const fine = fora.reduce((v,h) => v + (h.kind === 'suco' ? g.bebida.preco : h.kind === 'doce' ? docePreco(g.up) : h.kind === 'cafeesp' ? cafePrecoDe(h.id, g.ponto) : h.kind === 'drink' ? drinkPreco(g.up) : h.kind === 'coffee' ? cafePreco(g.ponto) : h.kind === 'juice' ? sucoPreco(g.ponto) : h.kind === 'pote' ? docePreco(g.up) : DRINK_PRICE[h.kind]) / 2, 0);
       g.addMoney(-fine);
       g.stats.trash += fora.length;
+      fora.forEach(h => { if (h.kind === 'drink' && h.group && h.group.seated && h.group.drinksFalta > 0) g.drinkQ.push({ grp:h.group, id:h.id }); });   // v12.14.2: o pedido volta para a fila do Anselmo
       g.addText(this.x, this.y - 82, 'No lixo!', PAL.perigo, 15);
       if (fine) g.addText(this.x, this.y - 104, '-' + (fine % 1 ? fine.toFixed(2).replace('.', ',') : fine), PAL.perigo, 18);
       Sfx.noise(0.18, 0.12, 0, 500); Sfx.tone(160, 0.12, 'square', 0.04);

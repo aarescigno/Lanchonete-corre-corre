@@ -116,7 +116,7 @@ const H0=nova(), L0=H0.L, HI=L0.HISTORIA;
   ok(lin(7,'dia')===34 && lin(7,'caixa')===1500 && lin(7,'eq').cami===0 && lin(7,'pdia')===30 && lin(7,'ponto')==='avenida','DEV_CAPS 7: dia 34, caixa 1500, Cami 0');
   ok(lin(8,'dia')===38 && lin(8,'caixa')===2500 && lin(8,'eq').cami===1,'DEV_CAPS 8: a 7 de antes, com dia 38');
   ok(lin(9,'dia')===50 && lin(9,'pdia')===50 && lin(9,'ponto')==='terraco' && lin(9,'caixa')===1500,'DEV_CAPS 9: a 8 de antes, com dia 50 e pdia 50');
-  ok(lin(10,'dia')===54 && lin(10,'pdia')===50 && lin(10,'caixa')===4000 && lin(10,'eq').lia===0 && lin(10,'eq').anselmo===3,'DEV_CAPS 10: a 9 de antes, com dia 54, caixa 4000 e Lia 0');
+  ok(lin(10,'dia')===54 && lin(10,'pdia')===50 && lin(10,'caixa')===4000 && lin(10,'eq').lia===0 && lin(10,'eq').anselmo===2 && L.DEV_CAPS[9].cami.join()==='agil','DEV_CAPS 10: a 9 de antes, com dia 54, caixa 4000 e Lia 0');
   ok(lin(11,'dia')===58 && lin(11,'pdia')===50 && lin(11,'caixa')===6000 && lin(11,'eq').lia===1,'DEV_CAPS 11: a 9 de antes, com dia 58');
   ok(lin(12,'dia')===64 && lin(12,'pdia')===50 && lin(12,'eq')===null && lin(13,'dia')===64 && lin(13,'eq')===null,'DEV_CAPS 12 (o molho da Rosa) e 13 (o Fim): dia 64');
   let erro=null; const caps=[];

@@ -858,11 +858,11 @@ function edEvents(cv){
     if (!h){ if (game.salaoSel >= 0 || game.estoqueSel >= 0 || game.salaoMsg){ game.salaoSel = -1; game.estoqueSel = -1; game.salaoMsg = ''; buildShop(); } return; }
     const m = h.est ? null : game.save.salao.mesas[h.i];
     // do estoque, a mesa sai já no tamanho do salão, presa no dedo
-    edDrag = { est:h.est, i:h.i, dx:m ? m.x - p.x : 0, dy:m ? m.y - p.y : 0, sx:p.x, sy:p.y, x:m ? m.x : p.x, y:m ? m.y : p.y, moved:false, ok:true, why:'', pad, inEst:h.est };
+    edDrag = { dedo:e.pointerId, est:h.est, i:h.i, dx:m ? m.x - p.x : 0, dy:m ? m.y - p.y : 0, sx:p.x, sy:p.y, x:m ? m.x : p.x, y:m ? m.y : p.y, moved:false, ok:true, why:'', pad, inEst:h.est };
   });
   cv.addEventListener('pointermove', e => {
     const d = edDrag;
-    if (!d) return;
+    if (!d || e.pointerId !== d.dedo) return;
     const p = edPt(cv, e);
     // no dedo, um tremidinho não vira arrasto
     if (!d.moved && Math.hypot(p.x - d.sx, p.y - d.sy) > Math.max(9, d.pad)){ d.moved = true; const pop = cv.parentNode && cv.parentNode.querySelector && cv.parentNode.querySelector('.ed-pop'); if (pop) pop.style.display = 'none'; }
@@ -872,7 +872,8 @@ function edEvents(cv){
     d.x = x; d.y = y; d.inEst = inEst; d.vez = true; edValida(d);
     drawEditor(cv);
   });
-  cv.addEventListener('pointerup', () => {
+  cv.addEventListener('pointerup', e => {
+    if (edDrag && e.pointerId !== edDrag.dedo) return;
     const d = edDrag; edDrag = null;
     if (!d) return;
     if (d.moved){
@@ -883,7 +884,7 @@ function edEvents(cv){
     else { game.salaoSel = game.salaoSel === d.i ? -1 : d.i; game.estoqueSel = -1; game.salaoMsg = ''; Sfx.tap(); }
     buildShop();
   });
-  cv.addEventListener('pointercancel', () => { edDrag = null; drawEditor(cv); });
+  cv.addEventListener('pointercancel', e => { if (edDrag && e.pointerId !== edDrag.dedo) return; edDrag = null; drawEditor(cv); });
   cv.addEventListener('contextmenu', e => e.preventDefault());
 }
 /* cor das cadeiras (v7.4.3, de graça), em bolinhas com o nome da cor no rótulo */

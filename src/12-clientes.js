@@ -560,7 +560,7 @@ class Group {
     if (a.type === 'plate'){ const ac = g.kitchen.achaPronto(a.pid); return !!(ac && ac.p.group === this); }
     if (a.type === 'table' && a.id === t.id){
       if (this.state === 'wantOrder' || this.state === 'wantBill') return true;
-      return b.hands.some(h => h.kind !== 'ticket' && h.kind !== 'dirty' && (h.group === this || (h.kind === 'juice' && this.juiceOpen && this.juicePending > 0)));
+      return b.hands.some(h => h.kind !== 'ticket' && h.kind !== 'dirty' && (h.group === this || (h.kind === 'juice' && this.juiceOpen && this.juicePending > 0) || (this.esperaSuco && ((h.kind === 'doce' && this.docesFalta > 0) || (h.kind === 'cafeesp' && this.cafesFalta > 0))) || (h.kind === 'coffee' && this.cafeBalao)));
     }
     return false;
   }
@@ -587,7 +587,7 @@ class Group {
         return;
       }
       this.hearts--;
-      if (this.state === 'queue') this.perdFila++; else { this.perdMesa++; if (this.tempos){ if (this.state === 'ordered') this.perdTempo[this.tempo]++; else if (this.esperaSuco && this.bebFalta > 0) this.perdBeb++; } if (this.esperaSuco && (this.docesFalta > 0 || this.cafesFalta > 0)) this.perdDoce++; if (this.drinksFalta > 0) this.perdDrink++; }
+      if (this.state === 'queue') this.perdFila++; else { this.perdMesa++; if (this.tempos){ if (this.state === 'ordered') this.perdTempo[this.tempo]++; else if (this.esperaSuco && this.bebFalta > 0) this.perdBeb++; } if (this.esperaSuco && this.docesFalta > 0) this.perdDoce++; if (this.drinksFalta > 0) this.perdDrink++; }
       if (this.hearts <= 0) this.game.angryLeave(this);
       else this.patLeft += this.patPer();
     }

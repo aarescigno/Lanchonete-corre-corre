@@ -103,9 +103,11 @@ const tempoDe=(g,grp,t)=>{ g.kitchen.queue=[]; g.kitchen.cooking=[]; g.kitchen.s
 
 // ---------- 7. saiu bravo: o dia seguinte tem 10% menos gente e o aviso ----------
 { const H=terr(), {g,L,els}=H, x=sentar(g,'casal',true), grp=x.grp; g.save.aval=[]; g.save.exigBravo=0;
-  const d=Object.assign({},g.day,{ n:11, groups:200 }); const norm=g.buildSchedule(d).length;
+  const d=Object.assign({},g.day,{ n:11, groups:200 });
   grp.hearts=0; grp.avalia=true; g.angryLeave(grp);
-  ok(g.save.exigBravo===g.day.n && g.stats.vipLost===1,'o exigente que sai bravo guarda o dia (save.exigBravo)');
+  ok(g.save.exigBravo===0 && g.stats.exigBravo===1 && g.stats.vipLost===1,'o exigente que sai bravo marca o dia (v12.14.2: só vale se o dia terminar)');
+  const dn=g.day.n; g.money=1000; g.finishDay(); g.save.aval=[]; ok(g.save.exigBravo===dn,'com o dia terminado, o save guarda o dia (save.exigBravo)');
+  g.save.exigBravo=0; const norm=g.buildSchedule(d).length; g.save.exigBravo=dn;
   const ruim=g.buildSchedule(d).length; ok(Math.abs(ruim/norm-0.9)<0.02,'o dia seguinte vem com 10% menos grupos ('+ruim+' contra '+norm+')');
   const d2=Object.assign({},g.day,{ n:12, groups:200 }); ok(g.buildSchedule(d2).length===norm,'dois dias depois, tudo normal');
   const H2=jogo(8,'terraco',{ v10:1, exigBravo:9 }); H2.g.startDay(10); ok(/Um cliente exigente saiu bravo ontem: hoje vem menos gente\./.test(H2.els['intro-manut'].textContent),'o aviso aparece na introdução do dia seguinte');

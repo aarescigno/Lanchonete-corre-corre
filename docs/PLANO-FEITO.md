@@ -2191,3 +2191,6 @@ Retorno do usuário em 03/12: o Anselmo é lento na Avenida e faz perder cliente
 
 ## Etapa 24b — A campanha que não se perde (v12.14.1)
 - **24b, v12.14.1** (`docs/spec-v12.14.1.md`): versões antigas sem link, toque duplo, atualizar sem internet, tarefas da equipe na mudança de ponto, som lembrado, voltar do Android. **Modelo:** Sonnet, esforço médio.
+
+## Etapa 24c — O dia sem tropeços (v12.14.2)
+- **24c, v12.14.2** (`docs/spec-v12.14.2.md`): o gol em todo jogo, pratos e drinks que se perdiam, a noite da estrela e a festa, dois dedos na tela. **Modelo:** Sonnet, esforço médio.

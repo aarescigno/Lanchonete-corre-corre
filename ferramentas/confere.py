@@ -10,7 +10,7 @@ import sys
 
 # Exceções conhecidas: a etapa que consertar cada uma tira a linha daqui.
 REPETIDAS_OK = {'drawCampainha'}   # 24e
-ENGOLIDOS_OK = [('16-jogo.js', 'this.golFeito = false; this.golT = 0;')]   # 24c: o gol do jogo
+ENGOLIDOS_OK = []
 
 CODIGO = [
     r"(?:^|[\s;)])(?:this|g|game|sv|s|eq|c|ctx|p|o|d)\.[\w.]+(?:\[[^\]]*\])?\s*(?:=|\+=|-=)\s*[^=\s>][^;]*;",
