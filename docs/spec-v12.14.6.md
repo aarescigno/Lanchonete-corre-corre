@@ -1,6 +1,6 @@
 # v12.14.6 — Só deitado, e as avaliações que faltavam (etapa 24g)
 
-**Situação:** aprovada (24/12)
+**Situação:** entregue em 24/12
 **Origem:** achados das etapas 24a (o `smoke61`) e 24b (o título cortado no menu em pé); decisões do usuário em 24/12: em vez de arrumar o menu em pé, o jogo só roda deitado (aviso com botão; celular e tablet).
 
 ## Objetivo
@@ -48,11 +48,11 @@ Com o celular ou o tablet em pé, o jogo para e pede para virar a tela; no Andro
 - `src/40-interface.js` (`fit` e o botão do modo dev), `src/43-telas.js` (`keydown`, `voltaAparelho`, `visibilitychange`, `frame`), `src/16-jogo.js` (`buildSchedule`, o laço do `AVAL.porDia`).
 
 ## Tarefas
-- [ ] T1 `harness.js`: `matchMedia` que responde por consulta (ver Avisos). `smoke142` com CA1 a CA8 (falhando).
-- [ ] T2 Regra 1.
-- [ ] T3 Regra 2, e o `smoke61` sem o corte dos dias com menos de 7 comuns.
-- [ ] T4 `balance` (CA9) e a captura (CA10).
-- [ ] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
+- [x] T1 `harness.js`: `matchMedia` que responde por consulta (ver Avisos). `smoke142` com CA1 a CA8 (falhando).
+- [x] T2 Regra 1.
+- [x] T3 Regra 2, e o `smoke61` sem o corte dos dias com menos de 7 comuns.
+- [x] T4 `balance` (CA9) e a captura (CA10).
+- [x] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
 
 ## Avisos para a execução
 - O `matchMedia` do `harness.js` responde o mesmo a tudo (`!!opts.rm`): com `rm:true`, o aviso apareceria em todo smoke. Separe por consulta antes de tudo.
@@ -64,11 +64,17 @@ Com o celular ou o tablet em pé, o jogo para e pede para virar a tela; no Andro
 - Novo: `smoke142`. Muda: `smoke61` (linha do `outros.length<7`: sai o corte, e a conta passa a `Math.min(4, comuns)`).
 - Captura: `shot_v12_14_6.js`.
 - Medido em 24/12, antes do conserto: 8 de 880 jogos com 60 agendas do Terraço tiveram um dia com avaliação a menos.
+- Medido no fechamento: `smoke142` 32 checagens, 0 falhas; `run_all.sh` verde; `EQUIPE=auto node balance.js 60`, dias 1 a 7: 58, 60, 60, 60, 59, 59 e 56 passes de 60 (CA9); `menu_fit.py` 870 conferências, 0 falhas; `shot_v12_14_6.js` 28 conferências, 0 falhas (CA10, mais a regra 1 no dia, na abertura e na lojinha).
 
 ## Decisões em aberto
 Nenhuma.
 
 ## Desvios
-(No fechamento.)
+- Nenhuma regra mudou.
+- `harness.js`: além do `matchMedia` por consulta (`opts.retrato`, `opts.toque`, `H.midia`), passou a guardar o `frame` do laço (`win.__frame`) e a aceitar `opts.screen`.
+- `smoke61`: sem o corte dos dias com menos de 7 comuns, a checagem exige os 60 dias com `Math.min(4, comuns)`.
+- `menu_fit.py`: o painel Versões tem 58 linhas (esperava 56); o `smoke86` (lista das Versões e selo) passou a esperar a v12.14.6.
+- O botão do modo dev fica na aba História, depois dos "Assistir o final", numa seção própria ("Aviso de virar"); como essa aba, só no jeito De verdade.
+- No Chromium headless o `lock` é aceito sem girar a tela; o caso do `lock` recusado foi conferido trocando a função.
 
 **Modelo:** Sonnet, esforço médio (regras fechadas; o cuidado é parar o laço, o som e o teclado juntos)

@@ -25,6 +25,39 @@ function starsHtml(box, n, total){
   for (let i=0;i<total;i++){ box.appendChild(el('span', i < n ? 'on' : 'off', '★')); }
 }
 
+/* ---------- v12.14.6: só deitado (celular e tablet). Com o aparelho em pé, o #girar cobre tudo e o jogo para: o dia pausa, o som para,
+   o laço não anda nem desenha, o teclado não age e o #stage fica inerte. No modo dev, o botão "Ver o aviso de virar" o mostra em qualquer aparelho ---------- */
+let girado = false, girarDev = false, semTrava = false;
+function emPe(){ try { return !!(window.matchMedia && window.matchMedia('(orientation:portrait) and (pointer:coarse)').matches); } catch(e) { return false; } }
+function podeTravar(){ try { const el = document.documentElement, so = window.screen && window.screen.orientation; return !!(document.fullscreenEnabled && el && el.requestFullscreen && so && so.lock); } catch(e) { return false; } }
+function girarBotao(){
+  const tem = podeTravar() && !semTrava;
+  $('btn-girar').style.display = tem ? '' : 'none';
+  $('girar-dica').style.display = tem ? 'none' : '';
+  return tem;
+}
+function girarAplica(){
+  const quer = girarDev || emPe();
+  if (quer === girado) return;
+  girado = quer;
+  $('girar').classList[quer ? 'add' : 'remove']('show');
+  stage.inert = quer;
+  if (quer){
+    game.pause(); Sfx.suspend();
+    if (girarBotao() && $('btn-girar').focus) $('btn-girar').focus();
+  } else if (!document.hidden) Sfx.resume();
+}
+/* tela cheia e trava deitado, tudo dentro do clique; se um dos dois falhar, sai da tela cheia e fica só a dica */
+function jogarDeitado(){
+  const falhou = () => {
+    semTrava = true; girarBotao();
+    try { const p = document.exitFullscreen && document.exitFullscreen(); if (p && p.catch) p.catch(() => {}); } catch(e) {}
+  };
+  try { Promise.resolve(document.documentElement.requestFullscreen()).then(() => window.screen.orientation.lock('landscape')).catch(falhou); } catch(e) { falhou(); }
+}
+$('btn-girar').addEventListener('click', jogarDeitado);
+$('girar').addEventListener('click', e => { if (girarDev && e.target !== $('btn-girar')){ girarDev = false; girarAplica(); } });
+
 /* ---------- escala / DPR ---------- */
 function fit(){
   const vw = window.innerWidth || 960, vh = window.innerHeight || 600;
@@ -40,6 +73,7 @@ function fit(){
   canvas.style.marginTop = Math.floor((sh - H*s) / 2) + 'px';
   canvas.width = Math.round(TW*s*dpr);
   canvas.height = Math.round(H*s*dpr);
+  girarAplica();   // v12.14.6: o fit já roda no resize e no orientationchange
 }
 
 /* ---------- menu (v8.3): a carreira é uma campanha; "Continuar" abre o próximo dia ---------- */
@@ -331,6 +365,8 @@ function devAbaHistoria(body, secao, botao){
   botao(r, 'Retratos', () => devRetratos());
   r = secao('O final', 'Toca as cenas finais e os créditos, sem mudar o jogo');
   botao(r, 'Assistir o final: ★', () => devFinal(1)); botao(r, 'Assistir o final: ★★', () => devFinal(2)); botao(r, 'Assistir o final: ★★★', () => devFinal(3));
+  r = secao('Aviso de virar', 'O aviso do celular em pé; um toque fora do botão fecha');
+  botao(r, 'Ver o aviso de virar', () => { girarDev = true; girarAplica(); });
   r = secao('Manual');
   botao(r, 'Manual: todas as fichas', () => game.devManual(true)); botao(r, 'Manual: só o básico', () => game.devManual(false));
   r = secao('Lojinha');

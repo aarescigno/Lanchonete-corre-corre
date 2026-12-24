@@ -368,6 +368,15 @@ table.rank tr.me td{background:#fbe7a8}
 .verlist li a{color:var(--faixa);font-weight:800}
 #rotate{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);background:var(--mostarda);color:var(--tinta);border:2px solid var(--tinta);border-radius:999px;padding:6px 14px;font:600 13px var(--fb);display:none;z-index:5;white-space:nowrap}
 @media (orientation:portrait){#rotate{display:block}.ov{padding-bottom:calc(var(--u)*10 + 44px)}}   /* v12.14.1: em pé, os painéis terminam acima do aviso de girar */
+/* v12.14.6: celular e tablet em pé, o jogo para e pede para virar; fora do #stage, o --u (dos botões) vale 1px */
+#girar{--u:1px;position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:var(--tinta);color:var(--creme);font-family:var(--fb);box-sizing:border-box}
+#girar.show{display:flex}
+#girar.show~#rotate{display:none}
+#girar svg{color:var(--mostarda);animation:girar-cel 2.6s ease-in-out infinite}
+#girar h2{font-size:26px;margin:0;color:var(--creme);text-shadow:none}
+#girar p{font-size:14px;margin:0;max-width:280px}
+@keyframes girar-cel{0%,19%{transform:rotate(0)}81%,100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){#girar svg{animation:none;transform:rotate(-90deg)}}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
 /* celular em pé: o card da Dani fica estreito e as tarefas não cabem em 2 colunas (invadiam o card do couvert) */
 @media (max-width:600px) and (min-height:461px){.item .tasks{grid-template-columns:1fr}.item .toggle{border-radius:12px}}
@@ -541,7 +550,7 @@ table.rank tr.me td{background:#fbe7a8}
 
     <div class="ov show" id="ov-menu">
       <div class="panel menu-panel">
-        <span class="vtag" id="vtag" aria-label="Versão 12.14.5">v12.14.5</span>
+        <span class="vtag" id="vtag" aria-label="Versão 12.14.6">v12.14.6</span>
         <h1 class="title">Lanchonete <br>Corre-Corre</h1>
         <p class="tag">Ajude a Bia a atender a freguesia da esquina antes que o cafezinho esfrie!</p>
         <div class="lbl" id="menu-dia">História</div>
@@ -845,7 +854,8 @@ table.rank tr.me td{background:#fbe7a8}
       <div class="panel">
         <h2>Versões</h2>
         <ul class="verlist">
-          <li><b>v12.14.5</b><span class="cur">versão atual</span><br>24/12/2026 &mdash; A abertura e o final sem defeitos (a mão da Bia no braço, os balões longe dos botões, o cartão do fim sempre aparece) e o jogo mais leve no celular.</li>
+          <li><b>v12.14.6</b><span class="cur">versão atual</span><br>24/12/2026 &mdash; No celular e no tablet, o jogo é deitado: em pé, ele pausa e pede para virar a tela (no Android, um botão vira). E o Gúgou não perde mais avaliação em dia com pouca gente.</li>
+          <li><b>v12.14.5</b><br>24/12/2026 &mdash; A abertura e o final sem defeitos (a mão da Bia no braço, os balões longe dos botões, o cartão do fim sempre aparece) e o jogo mais leve no celular.</li>
           <li><b>v12.14.4</b><br>24/12/2026 &mdash; Nada mais fica em cima de nada: corações, balões e avisos cada um no seu lugar, e postezinhos com bandeirinhas nos dias de festa.</li>
           <li><b>v12.14.3</b><br>24/12/2026 &mdash; A lojinha diz a verdade: contas com o aluguel, preços e cursos certos, quem faz o quê, e o &quot;?&quot; mais fácil de tocar.</li>
           <li><b>v12.14.2</b><br>24/12/2026 &mdash; O dia sem tropeços: o gol do Brasil sai em todo dia de jogo, nenhum prato ou drink se perde, ninguém fica preso com um café na mão e dois dedos na tela não se atrapalham.</li>
@@ -917,6 +927,12 @@ table.rank tr.me td{background:#fbe7a8}
     <p class="sr" id="treino-live" role="status" aria-live="polite"></p>
     <p class="sr" id="ab-live" role="status" aria-live="polite"></p>
     <p class="sr" id="conv-live" role="status" aria-live="polite"></p>
+  </div>
+  <div id="girar" role="dialog" aria-modal="true" aria-labelledby="girar-tit">
+    <svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="21" y="8" width="30" height="56" rx="6"/><path d="M31 56h10"/></svg>
+    <h2 id="girar-tit">Vire a tela para jogar</h2>
+    <button class="btn go" id="btn-girar" type="button">Jogar deitado</button>
+    <p id="girar-dica">Se a tela não virar, ligue a rotação automática.</p>
   </div>
   <div id="rotate" role="status">Gire o celular para jogar melhor</div>
 </div>
@@ -3040,7 +3056,7 @@ const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.14.5';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.14.6';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */
@@ -5728,7 +5744,8 @@ class Game {
     const exg = this.mode === 'carreira' && !!this.ponto.exigente;
     out.forEach(s => { if ((exg && s.vip) || s.exig) s.av = true; });
     const idx = out.map((_, i) => i).filter(i => !((exg && out[i].vip) || out[i].exig));
-    for (let k = 0; k < Math.min(AVAL.porDia, idx.length); k++) out[idx.splice(randi(0, idx.length - 1), 1)[0]].av = true;
+    const nAv = Math.min(AVAL.porDia, idx.length);   // v12.14.6: antes do laço (a lista encolhe e o limite não pode encolher junto)
+    for (let k = 0; k < nAv; k++) out[idx.splice(randi(0, idx.length - 1), 1)[0]].av = true;
     if (this.desafio && this.desafio.semente) out.forEach((x, i) => { x.i = i; });   // v12.2: a posição na agenda (o spawn semeia o grupo com semente × 1000 + i)
     return out;
   }
@@ -16722,6 +16739,39 @@ function starsHtml(box, n, total){
   for (let i=0;i<total;i++){ box.appendChild(el('span', i < n ? 'on' : 'off', '★')); }
 }
 
+/* ---------- v12.14.6: só deitado (celular e tablet). Com o aparelho em pé, o #girar cobre tudo e o jogo para: o dia pausa, o som para,
+   o laço não anda nem desenha, o teclado não age e o #stage fica inerte. No modo dev, o botão "Ver o aviso de virar" o mostra em qualquer aparelho ---------- */
+let girado = false, girarDev = false, semTrava = false;
+function emPe(){ try { return !!(window.matchMedia && window.matchMedia('(orientation:portrait) and (pointer:coarse)').matches); } catch(e) { return false; } }
+function podeTravar(){ try { const el = document.documentElement, so = window.screen && window.screen.orientation; return !!(document.fullscreenEnabled && el && el.requestFullscreen && so && so.lock); } catch(e) { return false; } }
+function girarBotao(){
+  const tem = podeTravar() && !semTrava;
+  $('btn-girar').style.display = tem ? '' : 'none';
+  $('girar-dica').style.display = tem ? 'none' : '';
+  return tem;
+}
+function girarAplica(){
+  const quer = girarDev || emPe();
+  if (quer === girado) return;
+  girado = quer;
+  $('girar').classList[quer ? 'add' : 'remove']('show');
+  stage.inert = quer;
+  if (quer){
+    game.pause(); Sfx.suspend();
+    if (girarBotao() && $('btn-girar').focus) $('btn-girar').focus();
+  } else if (!document.hidden) Sfx.resume();
+}
+/* tela cheia e trava deitado, tudo dentro do clique; se um dos dois falhar, sai da tela cheia e fica só a dica */
+function jogarDeitado(){
+  const falhou = () => {
+    semTrava = true; girarBotao();
+    try { const p = document.exitFullscreen && document.exitFullscreen(); if (p && p.catch) p.catch(() => {}); } catch(e) {}
+  };
+  try { Promise.resolve(document.documentElement.requestFullscreen()).then(() => window.screen.orientation.lock('landscape')).catch(falhou); } catch(e) { falhou(); }
+}
+$('btn-girar').addEventListener('click', jogarDeitado);
+$('girar').addEventListener('click', e => { if (girarDev && e.target !== $('btn-girar')){ girarDev = false; girarAplica(); } });
+
 /* ---------- escala / DPR ---------- */
 function fit(){
   const vw = window.innerWidth || 960, vh = window.innerHeight || 600;
@@ -16737,6 +16787,7 @@ function fit(){
   canvas.style.marginTop = Math.floor((sh - H*s) / 2) + 'px';
   canvas.width = Math.round(TW*s*dpr);
   canvas.height = Math.round(H*s*dpr);
+  girarAplica();   // v12.14.6: o fit já roda no resize e no orientationchange
 }
 
 /* ---------- menu (v8.3): a carreira é uma campanha; "Continuar" abre o próximo dia ---------- */
@@ -17028,6 +17079,8 @@ function devAbaHistoria(body, secao, botao){
   botao(r, 'Retratos', () => devRetratos());
   r = secao('O final', 'Toca as cenas finais e os créditos, sem mudar o jogo');
   botao(r, 'Assistir o final: ★', () => devFinal(1)); botao(r, 'Assistir o final: ★★', () => devFinal(2)); botao(r, 'Assistir o final: ★★★', () => devFinal(3));
+  r = secao('Aviso de virar', 'O aviso do celular em pé; um toque fora do botão fecha');
+  botao(r, 'Ver o aviso de virar', () => { girarDev = true; girarAplica(); });
   r = secao('Manual');
   botao(r, 'Manual: todas as fichas', () => game.devManual(true)); botao(r, 'Manual: só o básico', () => game.devManual(false));
   r = secao('Lojinha');
@@ -19781,6 +19834,7 @@ canvas.addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('keydown', e => {
   const k = e.key;
   if (e.repeat) return;   // v12.14.1
+  if (girado) return;   // v12.14.6
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   if (retratosTela){ if (k === 'Escape' || k === 'Enter' || k === ' ' || k === 'Spacebar'){ fechaRetratos(); e.preventDefault(); } return; }
   if (k === 'Escape' && $('ov-manual').classList.contains('show')){ fecharManual(); e.preventDefault(); return; }   // v12.14.3: Esc no Manual é o mesmo que Voltar
@@ -19811,7 +19865,8 @@ function voltaArma(){ if (voltaPreso) return; try { history.pushState({ lcc:1 },
 function voltaAparelho(){
   voltaPreso = false;
   const a = id => { const e = $(id); return !!e && e.classList.contains('show'); }, k = Object.keys(VOLTA).find(a);
-  if (retratosTela) fechaRetratos();
+  if (girado){ if (a('ov-menu') && !k){ try { history.back(); } catch(e) {} return; } }   // v12.14.6: com o aviso, só o menu sai
+  else if (retratosTela) fechaRetratos();
   else if (k) $(VOLTA[k]).click();
   else if (a('ov-shop') && $('btn-shop-voltar').offsetParent) $('btn-shop-voltar').click();
   else if (a('ov-menu')){ try { history.back(); } catch(e) {} return; }
@@ -19820,7 +19875,7 @@ function voltaAparelho(){
 }
 window.addEventListener('popstate', voltaAparelho);
 document.addEventListener('pointerdown', voltaArma, true);   // o 1º toque arma (o Android ignora entradas criadas sem toque)
-document.addEventListener('visibilitychange', () => { if (document.hidden){ game.pause(); Sfx.suspend(); } else Sfx.resume(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden){ game.pause(); Sfx.suspend(); } else if (!girado) Sfx.resume(); });
 window.addEventListener('blur', () => game.pause());
 window.addEventListener('resize', fit);
 window.addEventListener('orientationchange', fit);
@@ -19832,6 +19887,7 @@ function passoJogo(dt){ const k = DEV.on && game.state === 'playing' && !game.te
 let last = 0;
 function frame(ts){
   window.requestAnimationFrame(frame);
+  if (girado){ last = 0; return; }   // v12.14.6: nada anda nem é desenhado; na volta, o 1º quadro não pula tempo
   if (!last) last = ts;
   let dt = (ts - last) / 1000; last = ts;
   if (!(dt > 0)) dt = 0.016;
