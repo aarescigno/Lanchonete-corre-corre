@@ -20,6 +20,12 @@ Origem: retorno do Renan Martorelli (beta-tester) e conversa com o Arthur (15/10
 | 22 | Os upgrades do Anselmo | v12.13.3 | feita em 04/12 (`docs/spec-v12.13.3.md`; `smoke134`; `anselmoCursoPreco`, `UPGRADES.balcaoDrinks` e `balcaoV` no save) |
 | 23a | Pernas, clientes marcantes e o "?" sempre aberto | v12.13.4 | feita em 23/12 (`docs/spec-v12.13.4.md`; `smoke135`; `CHEGADA`, `vipPlaca`) |
 | 23b | Uma ficha para cada item da lojinha | v12.14 | feita em 23/12 (`docs/spec-v12.14.md`; `smoke136`; `manualTracosItem`, abas Cursos e Luxo) |
+| 24a | A bateria de testes mais rápida e mais atenta | — (testes) | planejada em 24/12 |
+| 24b | A campanha que não se perde | v12.14.1 | spec aprovada (`docs/spec-v12.14.1.md`) |
+| 24c | O dia sem tropeços | v12.14.2 | spec aprovada (`docs/spec-v12.14.2.md`) |
+| 24d | A lojinha e os textos certos | v12.14.3 | spec aprovada (`docs/spec-v12.14.3.md`) |
+| 24e | Tudo no lugar | v12.14.4 | spec aprovada (`docs/spec-v12.14.4.md`) |
+| 24f | As cenas e a leveza | v12.14.5 | spec aprovada (`docs/spec-v12.14.5.md`) |
 
 ---
 
@@ -95,6 +101,28 @@ Pedido do usuário em 17/11: o bot joga "bem demais, melhor do que gente". Os al
 
   **Modelo:** Sonnet, esforço alto (calibração por tentativa, em 4 fases e 2 perfis)
 
+## Etapa 24 — A revisão completa da v12.14 (24a, testes; 24b a 24f, v12.14.1 a v12.14.5)
+Pedido do usuário em 23/12: revisar todo o código atrás de bugs e melhoras. Dez áreas lidas e conferidas; decisões fechadas com ele em 24/12. Os consertos estão quase todos prontos e testados juntos em `docs/revisao-v12.14/consertos/` (um conjunto por versão, aplicado pelo `aplica.py`). **Ordem fixa:** 24a, 24b, 24c, 24d, 24e, 24f, uma por sessão; cada conjunto conta com o anterior já aplicado.
+
+### 24a — A bateria de testes mais rápida e mais atenta (sem versão nem spec: só `tests/` e `ferramentas/`)
+- **`tests/run_all.sh` em paralelo:** os smokes com `xargs -P "$(nproc)"`, cada um com a saída num arquivo temporário; no fim, o mesmo resumo de hoje, na ordem de sempre, e o mesmo código de saída. Medido com 4 ao mesmo tempo: 48 s.
+- **`--tudo` acusa o `menu_fit.py`:** se ele falhar ou nem rodar (sem o playwright de Python), sai com 1 e diz por quê. Hoje sai com 0.
+- **`ferramentas/confere.py`**, chamado pelo `run_all.sh`, falha com: função declarada duas vezes em `src/*.js` (`^function nome(` no começo da linha, todas as partes juntas) e código engolido por `//` (a busca pronta está em `docs/revisao-v12.14/consertos/engolido.py`). Duas exceções escritas no alto, cada uma com a etapa que a tira: `drawCampainha` (24e) e a linha do gol em `16-jogo.js` (24c).
+- **`smoke3`** (linha 134; falha à toa em 2%): contar `g.groups.length` nas chegadas do Turno sem fim e, para o grupo bravo, esperar alguém na fila sem o limite de 400 passos.
+- **`smoke42`** (linha 81): `k<40` vira `k<400`. **`smoke72`** (linha 83): a faixa de 20% a 30% dos VIPs exigentes vira 18% a 32% (deu 19,8% uma vez em 400).
+- **`menu_fit.py`:** mais dois tamanhos em pé, (390,844) e (360,740), só para o menu e a lojinha. Eles falham até a 24b: deixe os dois numa lista `EM_PE` que só avisa, e a 24b os passa para a lista principal.
+- **Pronto quando:** `run_all.sh` verde 5 vezes seguidas; `smoke3` e `smoke42`, 30 vezes cada; uma função repetida de propósito em `src/` faz o `run_all.sh` sair com 1 (desfaça depois). Registre no `docs/TESTES.md`.
+
+**Modelo:** Sonnet, esforço baixo (tudo definido e localizado)
+
+### 24b a 24f
+- **24b, v12.14.1** (`docs/spec-v12.14.1.md`): versões antigas sem link, toque duplo, atualizar sem internet, tarefas da equipe na mudança de ponto, som lembrado, voltar do Android. **Modelo:** Sonnet, esforço médio.
+- **24c, v12.14.2** (`docs/spec-v12.14.2.md`): o gol em todo jogo, pratos e drinks que se perdiam, a noite da estrela e a festa, dois dedos na tela. **Modelo:** Sonnet, esforço médio.
+- **24d, v12.14.3** (`docs/spec-v12.14.3.md`): preços, contas, avisos e falas certos; o "?" mais fácil de tocar. **Modelo:** Sonnet, esforço médio.
+- **24e, v12.14.4** (`docs/spec-v12.14.4.md`): sobreposições, enfeites e os postezinhos de festa. **Modelo:** Sonnet, esforço médio.
+- **24f, v12.14.5** (`docs/spec-v12.14.5.md`): abertura e final sem defeitos, menos trabalho por quadro, limpeza. **Modelo:** Sonnet, esforço médio.
+
 ## Ideias guardadas (sem etapa ainda)
 - **Ranking compartilhado** (saiu da Etapa 7 em 15/11: "fica offline"): o código continua no jogo, desligado (`Rank.online = false`, `src/30-ranking.js`), e as chamadas ainda batem com o `db` do artifact (conferido em 15/11). Religar pede `Rank.online = true`, declarar nas capacidades a leitura da coleção `ranking-campanha` e decidir a ordem (lucro acumulado, ou estrelas do Michelzão com o lucro no desempate, a ideia adiada na v10.10).
 - **Revisão geral de equilíbrio com o retorno dos jogadores** (saiu da Etapa 7 em 15/11): medido na v11.8 com os bots, a Garagem passa 54% das metas sem equipe e 96% com; a área industrial 92%, a Avenida 82% e o Terraço 88% (20 rodadas por dia); a história fecha no dia 63 em 6 de 6 carreiras, sem banco tomar a casa, sempre com 2 estrelas e nunca com 3. Só mexer quando houver retorno de jogador (o "Copiar resumo" do Caixa) ou depois das conferências pendentes do `docs/RESUMO.md`.
+- **O fiscal na Noite da estrela** (revisão da v12.14, 24/12): hoje ele pode chegar no meio da noite (em 15% dos sorteios), junto com o crítico. A v10.10 tirou da noite o clima, o evento e a quebra, e não falou dele. Sugestão: ele não vem nessa noite.
