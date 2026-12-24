@@ -4,6 +4,17 @@ Retornos com destino já feito, movidos de `docs/PROPOSTAS.md` em 30/10/2026 sem
 
 ---
 
+## 27/11 — usuário: a Dani perde uma tarefa na chegada à Avenida
+> "ao iniciar a avenida brasil as atividades que a Dani estiver fazendo devem se manter, uma delas se desativou na passagem" (e, na pergunta: "era outra tarefa, ela estava com cafezinho e doce e uma delas estava desmarcada"; a folha estava paga)
+
+Achado (27/11): na mudança (`trocaPonto`), só a tarefa da água/suco da espera some (a jarra fica para trás). Com o cafezinho e o doce, a mudança, a conversa da chegada e três dias na Avenida mantêm as duas marcadas (Dani nos níveis 2 a 4, com o Joca no básico). Não reproduzido. Suspeitas a conferir: o curso de espresso do Joca (nível 3, aparece na 1ª lojinha da Avenida) tira o cafezinho da Dani (v9.3).
+
+**Achada em 24/12**, na revisão da v12.14: o save cortava a lista de tarefas dela em 3 ao recarregar e ao mudar de ponto. Com as básicas guardadas na frente (que já são do Joca), o corte levava o cafezinho ou o doce.
+
+**Destino:** v12.14.1 (`docs/spec-v12.14.1.md`, CA6).
+
+---
+
 ## 23/12 — usuário: o Terraço, as explicações e os clientes marcantes
 > "Cheguei no terraço e tem alguns problemas. As pessoas sentadas, não aparecem as pernas delas. Não ficou claro a diferença entre as formas de couvert ali, entre os dois tipos. O que cada um faz diferença, tem que ter alguma forma de saber, nem que seja na ajuda. E na ajuda não aparece o que tem diferença entre eles. Mesma coisa para vários upgrades. Então, recheca todos eles se tem alguma explicação dentro do nosso padrão de explicações que a gente delimitou, para todos eles ao clicar na interrogação na ajuda ali."
 

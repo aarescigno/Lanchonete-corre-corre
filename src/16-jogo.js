@@ -1690,7 +1690,7 @@ class Game {
       sv.bank += v; caixaGasto(sv, 'sal', -v);
     }
     const r = salaoAuto(sv.salao.mesas, para); if (r) sv.salao.mesas = r;
-    sv.salao = normSalao(sv.salao);
+    sv.salao = normSalao(sv.salao); this.salaoUndo = []; this.salaoSel = -1; this.estoqueSel = -1; this.salaoMsg = '';
     sv.equipe = normEquipe(sv.equipe, para);
   }
   mudarPonto(){
@@ -2163,7 +2163,7 @@ class Game {
     mv[id] = 1;
     if (id === 'linho'){   // v12.8.4: o linho cobre todas as mesas: o enfeite de cada uma sai e volta pela metade
       const com = this.save.salao.mesas.concat(this.estoque).filter(x => x.t), v = Math.round(com.length * TOALHA.cost * TOALHA.devolve);
-      com.forEach(x => { delete x.t; });
+      com.forEach(x => { delete x.t; }); this.salaoUndo = [];
       if (v){ this.save.bank += v; caixaGasto(this.save, 'sal', -v); }
       if (com.length){ this.tablesKey = ''; this.buildTables(); }
     }
@@ -2185,7 +2185,7 @@ class Game {
     if (!m || m.t || this.linho) return false;   // v12.8.4: com o linho, o enfeite não se compra
     if (this.save.bank < TOALHA.cost) return this.salaoNao('Falta dinheiro.');
     this.save.bank -= TOALHA.cost; caixaGasto(this.save, 'sal', TOALHA.cost);
-    m.t = 1; Sfx.coin();
+    m.t = 1; this.salaoUndo = []; Sfx.coin();
     return this.salaoSaved();
   }
   /* toalha em todas as mesas que ainda não têm (salão e estoque) */
@@ -2196,7 +2196,7 @@ class Game {
     const l = this.semToalha, v = l.length * TOALHA.cost;
     if (!l.length || this.linho || this.save.bank < v) return false;
     this.save.bank -= v; caixaGasto(this.save, 'sal', v);
-    l.forEach(m => { m.t = 1; }); Sfx.coin();
+    l.forEach(m => { m.t = 1; }); this.salaoUndo = []; Sfx.coin();
     return this.salaoSaved();
   }
   arrumarSalao(){
@@ -2760,7 +2760,7 @@ class Game {
     if (this.treino && this.treino.para && !(h && (h.k === 'pause' || h.k === 'sound'))){ this.treino.seguir(); return; }
     if (h){
       if (h.k === 'pause') this.pause();
-      else if (h.k === 'sound'){ Sfx.muted = !Sfx.muted; if (!Sfx.muted) Sfx.tap(); this.addGlow('som'); }
+      else if (h.k === 'sound'){ somTroca(); this.addGlow('som'); }
       else if (h.k === 'slot') { if (h.i < this.bia.acts.length){ this.bia.remove(h.i); Sfx.tap(); this.addGlow('acao' + h.i); } }
       return;
     }

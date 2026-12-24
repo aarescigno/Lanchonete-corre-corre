@@ -126,6 +126,6 @@ const E1=['telefone','placa','apagou','retrato','escola','roda'], E2=['telefone'
   if(!temCommit) console.log('pulo: histórico incompleto (clone raso, sem o commit da v10.10): a comparação de versoes/v10.html foi pulada');
   else { let base=''; try{ base=cp.execSync('git show e85d8ac:lanchonete.html',{ cwd:__dirname+'/..', maxBuffer:64*1024*1024 }).toString(); }catch(e){}
     ok(base.length>1000 && v10.split('\n').slice(1).join('\n')===base,'versoes/v10.html: o resto é o lanchonete.html do commit da v10.10'); }
-  const html=fs.readFileSync(__dirname+'/../lanchonete.html','utf8'); ok(/href="versoes\/v10\.html"[^>]*>Abrir a v10</.test(html),'o painel Versões tem o link "Abrir a v10"'); }
+  const html=fs.readFileSync(__dirname+'/../lanchonete.html','utf8'); ok(!/href="versoes\//.test(html),'o painel Versões não tem mais links para versões antigas (v12.14.1)'); }
 
 console.log('\n'+(total-fails)+'/'+total+' ok; fails = '+fails); process.exit(fails?1:0);

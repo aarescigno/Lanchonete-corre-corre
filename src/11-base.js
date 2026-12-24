@@ -35,7 +35,8 @@ const Sfx = {
       this.ctx = new AC();
     } catch(e) { this.ctx = null; }
   },
-  resume(){ try { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); } catch(e) {} },
+  resume(){ try { if (this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed') this.ctx.resume(); } catch(e) {} },
+  suspend(){ try { if (this.ctx && this.ctx.state === 'running') this.ctx.suspend(); } catch(e) {} },   // v12.14.1: com a página escondida
   tone(f, dur, type, vol, delay, to, saida){   // v11.12: saida, um nó de ganho de Sfx.faixa() (sem ela, a saída de sempre)
     if (!this.ctx || this.muted) return;
     try {

@@ -23,13 +23,15 @@ module.exports=function load(opts){
       get firstChild(){return this.children[0]||null},
       addEventListener(n,f){(this.listeners[n]=this.listeners[n]||[]).push(f)},
       fire(n,ev){(this.listeners[n]||[]).forEach(f=>f(ev||{preventDefault(){}}))},
+      click(){ this.fire('click') },
       setAttribute(k,v){(this.attrs=this.attrs||{})[k]=v}, getAttribute(k){return (this.attrs||{})[k]},
       querySelectorAll(){ return this.children.filter(c=>c.tagName==='BUTTON'); },
       getBoundingClientRect(){return{left:0,top:0,width:960,height:600}}, getContext(){return ctx}};
     return e;
   }
-  const doc={createTextNode:t=>{const e=mkEl('#text'); e.textContent=String(t); return e;}, getElementById:id=>els[id]||(els[id]=mkEl(id)), createElement:t=>{const e=mkEl(t); e.tagName=String(t).toUpperCase(); return e;}, addEventListener(){}, hidden:false};
-  const win={innerWidth:960,innerHeight:600,devicePixelRatio:1,addEventListener(){},requestAnimationFrame(){},matchMedia:()=>({matches:!!opts.rm})};
+  const dl={}, wl={}, ouve=(o)=>(n,f)=>{(o[n]=o[n]||[]).push(f)};
+  const doc={_l:dl, createTextNode:t=>{const e=mkEl('#text'); e.textContent=String(t); return e;}, getElementById:id=>els[id]||(els[id]=mkEl(id)), createElement:t=>{const e=mkEl(t); e.tagName=String(t).toUpperCase(); return e;}, addEventListener:ouve(dl), hidden:false};
+  const win={_l:wl,innerWidth:960,innerHeight:600,devicePixelRatio:1,addEventListener:ouve(wl),requestAnimationFrame(){},matchMedia:()=>({matches:!!opts.rm})};
   const store=Object.assign(opts.abertura?{}:{lcc2_abertura:'1'}, opts.store||{});
   // v8.6.9: um save injetado sem cardV valeria como antigo e recomeçaria do dia 1; os testes que não são do save antigo ganham o cardV (opts.saveAntigo: deixa como veio)
   if(!opts.saveAntigo&&store.lcc2_save){ try{ const o=JSON.parse(store.lcc2_save); if(o&&typeof o==='object'&&o.cardV==null){ o.cardV=1; store.lcc2_save=JSON.stringify(o); } }catch(e){} }   // v8.5: abertura já vista, a não ser que o teste peça (opts.abertura)
@@ -41,6 +43,8 @@ module.exports=function load(opts){
   if (opts.throwStorage) { /* acessos lançam */ }
   const sandbox={window:win,document:doc,console,Math,Date,JSON,Object,Array,Set,Number,String,Infinity,isFinite,parseInt,parseFloat,setTimeout,clearTimeout,Promise,RegExp,Error,TypeError};
   if (ls) sandbox.localStorage=ls;
+  if (opts.location) sandbox.location=opts.location;   // v12.14.1: atualização
+  if (opts.history) sandbox.history=opts.history;     // v12.14.1: o voltar do aparelho
   if (opts.navigator) sandbox.navigator=opts.navigator;   // v12.3.2: o aparelho do relatório do teste (userAgent, maxTouchPoints)
   if (opts.throwStorage) Object.defineProperty(sandbox,'localStorage',{get(){throw new Error('SecurityError');}});
   if (opts.claude!==undefined) win.claude=opts.claude;

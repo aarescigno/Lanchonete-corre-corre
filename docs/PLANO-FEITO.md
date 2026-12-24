@@ -2188,3 +2188,6 @@ Retorno do usuário em 03/12: o Anselmo é lento na Avenida e faz perder cliente
 - **Pronto quando:** `run_all.sh` verde 5 vezes seguidas; `smoke3` e `smoke42`, 30 vezes cada; uma função repetida de propósito em `src/` faz o `run_all.sh` sair com 1 (desfaça depois). Registre no `docs/TESTES.md`.
 
 **Modelo:** Sonnet, esforço baixo (tudo definido e localizado)
+
+## Etapa 24b — A campanha que não se perde (v12.14.1)
+- **24b, v12.14.1** (`docs/spec-v12.14.1.md`): versões antigas sem link, toque duplo, atualizar sem internet, tarefas da equipe na mudança de ponto, som lembrado, voltar do Android. **Modelo:** Sonnet, esforço médio.

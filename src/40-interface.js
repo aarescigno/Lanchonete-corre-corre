@@ -32,7 +32,7 @@ function fit(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   // numa tela mais estreita que a do jogo (~2:1), o jogo encolhe; o palco ganha a altura que teria com a tela de antes
   // (960 de largura), para os painéis (menu, lojinha) não ficarem apertados, e o jogo fica no meio dele
-  const sh = Math.max(H*s, Math.min(vh, H * Math.min(vw / W, vh / H)));
+  const sh = vh > vw ? vh : Math.max(H*s, Math.min(vh, H * Math.min(vw / W, vh / H)));   // v12.14.1: em pé, a altura toda, para a lojinha caber
   stage.style.width = Math.floor(TW*s) + 'px';
   stage.style.height = Math.floor(sh) + 'px';
   stage.style.setProperty('--u', s + 'px');
