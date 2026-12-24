@@ -697,19 +697,28 @@ function drawActIcon(ctx,g,a,x,y){
 /* brilho do toque só no desenho do objeto (sem halo em volta): o objeto é desenhado numa camada
    à parte e uma cópia dele é somada por cima ('lighter'), clareando só os pixels dele; some em 0,4 s */
 let glowCv = null;
-function glowSprite(ctx,g,key,fn){
+function glowSprite(ctx,g,key,fn,box){
   const f = g && g.fx.find(e => e.k === 'glow' && e.key === key), cv = ctx.canvas;
   if (!f || !cv || !cv.width || typeof ctx.getTransform !== 'function'){ fn(ctx); return; }
   if (!glowCv) glowCv = document.createElement('canvas');
   if (glowCv.width !== cv.width || glowCv.height !== cv.height){ glowCv.width = cv.width; glowCv.height = cv.height; }
-  const o = glowCv.getContext('2d');
-  o.setTransform(1,0,0,1,0,0); o.clearRect(0,0,cv.width,cv.height);
-  o.setTransform(ctx.getTransform()); o.lineJoin = ctx.lineJoin; o.lineCap = ctx.lineCap; o.globalAlpha = ctx.globalAlpha;
+  const o = glowCv.getContext('2d'), m = ctx.getTransform();
+  // v12.14.5: com a caixa do objeto, só esse pedaço (com 40 px de folga) é limpo e copiado; sem ela, a tela inteira
+  let x0 = 0, y0 = 0, w = cv.width, h = cv.height;
+  if (box){
+    const xs = [box.x - 40, box.x + box.w + 40], ys = [box.y - 40, box.y + box.h + 40], px = [], py = [];
+    xs.forEach(x => ys.forEach(y => { px.push(m.a * x + m.c * y + m.e); py.push(m.b * x + m.d * y + m.f); }));
+    x0 = clamp(Math.floor(Math.min(...px)),0,cv.width); y0 = clamp(Math.floor(Math.min(...py)),0,cv.height);
+    w = clamp(Math.ceil(Math.max(...px)),0,cv.width) - x0; h = clamp(Math.ceil(Math.max(...py)),0,cv.height) - y0;
+    if (w <= 0 || h <= 0){ fn(ctx); return; }
+  }
+  o.setTransform(1,0,0,1,0,0); o.clearRect(x0,y0,w,h);
+  o.setTransform(m); o.lineJoin = ctx.lineJoin; o.lineCap = ctx.lineCap; o.globalAlpha = ctx.globalAlpha;
   fn(o);
   const p = clamp(f.life / f.max, 0, 1), a = 1 - p*p;
   ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha = 1;
-  ctx.drawImage(glowCv,0,0);
-  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.4*a; ctx.drawImage(glowCv,0,0);
+  ctx.drawImage(glowCv,x0,y0,w,h,x0,y0,w,h);
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.4*a; ctx.drawImage(glowCv,x0,y0,w,h,x0,y0,w,h);
   ctx.restore();
 }
 

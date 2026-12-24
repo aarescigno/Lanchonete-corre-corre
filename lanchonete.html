@@ -1745,7 +1745,6 @@ const MOVEIS = [
   { id:'linho',   name:'Toalhas de linho',     cost:600,  nivel:3, lux:2 },
   { id:'marmore', name:'Mesas de mármore',     cost:2000, nivel:4, lux:4 }
 ];
-function movelOf(id){ return MOVEIS.find(m => m.id === id); }
 function normMoveis(m){
   const out = {}; let ant = true;
   MOVEIS.forEach(x => { const v = !!(m && typeof m === 'object' && m[x.id]) && ant; out[x.id] = v ? 1 : 0; ant = v; });
@@ -3030,7 +3029,6 @@ const ARCO = [
             { q:'lia', s:'Na hora.' },
             { q:'dani', e:'alegre', s:'Ai, Bi, eu vou chorar em cima do doce!' },
             { q:'tonhao', e:'alegre', s:'Chora depois. Primeiro a estrela.' } ] } ];
-function arcoOf(id){ return ARCO.find(a => a.id === id) || null; }
 /* v9.1.1: o dia da carreira em que o save chegou ao ponto de agora (save.pontoDia); n = o dia que terminou (padrão: o anterior ao save.dia,
    porque o fim do dia já avançou o save.dia). O 1º dia no ponto é 1 */
 function diaNoPonto(sv, n){ return (n == null ? sv.dia - 1 : n) - sv.pontoDia + 1; }
@@ -8554,7 +8552,7 @@ const FINAL = { cheio:true, final:true, trans:0.5, cenas:[
   { id:'telefone', t:6.5, min:1, leg:'Na manhã seguinte, o telefone do Terraço tocou cedo.',
     falas:[{ q:'bia', s:'Alô?... É do Michelzão?!', de:2.4 }],
     cam:{ de:[950,400,1.9], para:[760,300,1.25] }, sai:'corte', clima:'sonho', fx:[['telefone',0.2],['telefone',1.4]] },
-  { id:'placa', t:8, min:1, leg:['A Lanchonete Corre-Corre ganhou a estrela do Michelzão.', 'A Lanchonete Corre-Corre ganhou duas estrelas do Michelzão.', 'Três estrelas do Michelzão: a nota mais alta do guia.'],
+  { id:'placa', t:8, pRM:0.95, min:1, leg:['A Lanchonete Corre-Corre ganhou a estrela do Michelzão.', 'A Lanchonete Corre-Corre ganhou duas estrelas do Michelzão.', 'Três estrelas do Michelzão: a nota mais alta do guia.'],
     falas:[{ q:'tonhao', s:'Tá torta?', de:2.6 }, { q:'bia', s:'Tá perfeita, tio.', de:4.4 }],
     cam:{ de:[380,330,1.15], para:[340,230,1.9] }, sai:'iris', clima:'festa', fx:[['parafuso',0.5],['brilho',4.8]] },
   { id:'apagou', t:7.5, min:1, leg:'Sem o molho da Rosa, a estrela da Casa Aurora se apagou.', legDe:4.8,
@@ -12018,35 +12016,6 @@ function drawFumacaLixo(ctx,g,t){
   }
   ctx.restore();
 }
-function drawGeladeira(ctx,g,t){
-  const q = g.quebrado('geladeira'), x = 688, y = 102, w = 42, h = 94;
-  shadowEll(ctx,x + w/2,y + h + 4,26,6,0.2);
-  if (q){   // poça no chão
-    ell(ctx,x + w/2 + 2,y + h + 5,31,7); fs(ctx,'#8EC5E8',2);
-    ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x + 4,y + h + 4); ctx.lineTo(x + 16,y + h + 3); ctx.stroke();
-  }
-  rr(ctx,x + 4,y + h - 2,8,6,2); fs(ctx,PAL.cromoEsc,1.6); rr(ctx,x + w - 12,y + h - 2,8,6,2); fs(ctx,PAL.cromoEsc,1.6);
-  rr(ctx,x,y,w,h,6); fs(ctx,'#F3F6F8',2.8);
-  ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(x + 4,y + 6,3,h - 18);
-  const dv = y + 34;
-  if (q){
-    // porta de baixo aberta: vão escuro com prateleira e a porta de lado, em pé
-    ctx.beginPath(); ctx.rect(x + 3,dv + 2,w - 6,y + h - dv - 6); fs(ctx,'#CFE0E8',1.8);
-    ctx.strokeStyle = PAL.cromoEsc; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x + 4,dv + 19); ctx.lineTo(x + w - 4,dv + 19); ctx.moveTo(x + 4,dv + 36); ctx.lineTo(x + w - 4,dv + 36); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x + w - 3,dv + 2); ctx.lineTo(x + w + 9,dv + 8); ctx.lineTo(x + w + 9,y + h - 5); ctx.lineTo(x + w - 3,y + h - 6); ctx.closePath(); fs(ctx,'#E3E8EC',2);
-    ctx.fillStyle = 'rgba(34,32,28,.5)'; ctx.fillRect(x + w + 5,dv + 20,2,14);
-    // gota caindo
-    const ph = RM ? 0.4 : (t*0.9 % 1), gy = y + h - 4 + ph*8;
-    ctx.globalAlpha = 1 - ph*ph; ctx.beginPath(); ctx.moveTo(x + 14,gy - 4); ctx.quadraticCurveTo(x + 18,gy + 1,x + 14,gy + 3); ctx.quadraticCurveTo(x + 10,gy + 1,x + 14,gy - 4); fs(ctx,'#8EC5E8',1.4); ctx.globalAlpha = 1;
-  } else {
-    ctx.strokeStyle = PAL.tinta; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(x + 1,dv); ctx.lineTo(x + w - 1,dv); ctx.stroke();
-    rr(ctx,x + w - 10,y + 8,3.4,17,1.6); fs(ctx,PAL.cromoEsc,1.5); rr(ctx,x + w - 10,dv + 8,3.4,28,1.6); fs(ctx,PAL.cromoEsc,1.5);
-    // ímãs e bilhete
-    rr(ctx,x + 11,dv + 14,14,12,1.5); fs(ctx,'#FFF3C9',1.4); ctx.fillStyle = PAL.formica; ctx.fillRect(x + 13,dv + 18,10,1.6); ctx.fillRect(x + 13,dv + 21,7,1.6);
-    circ(ctx,x + 18,dv + 14,2.2); fs(ctx,PAL.faixa,1.2);
-  }
-  circ(ctx,x + 9,y + 10,2.6); fs(ctx,q ? '#9AA0A6' : '#62D88A',1.4);   // luz de funcionamento
-}
 /* chuva (v8): sobre a calçada, o céu fica mais escuro e há poças; os pingos (diagonais) caem por cima de tudo */
 function drawChuvaFundo(ctx,t){
   const x0 = -CALCADA.w - 60;
@@ -13169,19 +13138,28 @@ function drawActIcon(ctx,g,a,x,y){
 /* brilho do toque só no desenho do objeto (sem halo em volta): o objeto é desenhado numa camada
    à parte e uma cópia dele é somada por cima ('lighter'), clareando só os pixels dele; some em 0,4 s */
 let glowCv = null;
-function glowSprite(ctx,g,key,fn){
+function glowSprite(ctx,g,key,fn,box){
   const f = g && g.fx.find(e => e.k === 'glow' && e.key === key), cv = ctx.canvas;
   if (!f || !cv || !cv.width || typeof ctx.getTransform !== 'function'){ fn(ctx); return; }
   if (!glowCv) glowCv = document.createElement('canvas');
   if (glowCv.width !== cv.width || glowCv.height !== cv.height){ glowCv.width = cv.width; glowCv.height = cv.height; }
-  const o = glowCv.getContext('2d');
-  o.setTransform(1,0,0,1,0,0); o.clearRect(0,0,cv.width,cv.height);
-  o.setTransform(ctx.getTransform()); o.lineJoin = ctx.lineJoin; o.lineCap = ctx.lineCap; o.globalAlpha = ctx.globalAlpha;
+  const o = glowCv.getContext('2d'), m = ctx.getTransform();
+  // v12.14.5: com a caixa do objeto, só esse pedaço (com 40 px de folga) é limpo e copiado; sem ela, a tela inteira
+  let x0 = 0, y0 = 0, w = cv.width, h = cv.height;
+  if (box){
+    const xs = [box.x - 40, box.x + box.w + 40], ys = [box.y - 40, box.y + box.h + 40], px = [], py = [];
+    xs.forEach(x => ys.forEach(y => { px.push(m.a * x + m.c * y + m.e); py.push(m.b * x + m.d * y + m.f); }));
+    x0 = clamp(Math.floor(Math.min(...px)),0,cv.width); y0 = clamp(Math.floor(Math.min(...py)),0,cv.height);
+    w = clamp(Math.ceil(Math.max(...px)),0,cv.width) - x0; h = clamp(Math.ceil(Math.max(...py)),0,cv.height) - y0;
+    if (w <= 0 || h <= 0){ fn(ctx); return; }
+  }
+  o.setTransform(1,0,0,1,0,0); o.clearRect(x0,y0,w,h);
+  o.setTransform(m); o.lineJoin = ctx.lineJoin; o.lineCap = ctx.lineCap; o.globalAlpha = ctx.globalAlpha;
   fn(o);
   const p = clamp(f.life / f.max, 0, 1), a = 1 - p*p;
   ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha = 1;
-  ctx.drawImage(glowCv,0,0);
-  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.4*a; ctx.drawImage(glowCv,0,0);
+  ctx.drawImage(glowCv,x0,y0,w,h,x0,y0,w,h);
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.4*a; ctx.drawImage(glowCv,x0,y0,w,h,x0,y0,w,h);
   ctx.restore();
 }
 
@@ -13277,7 +13255,7 @@ function render(g, ctx){
   // lista de desenháveis ordenados por y
   const items = [];
   if (g.up.luzJantar && !menu){ drawLuzHalo(ctx); LUZ_X.forEach(x => items.push({ y:44, f:() => drawLuzPendente(ctx,x) })); }   // v12.13.2: a Iluminação de jantar (o halo por baixo de tudo)
-  g.tables.forEach(t => items.push({ y:t.cy + 10, f:() => glowSprite(ctx,g,t,ctx => drawTable(ctx,g,t,tm,menu)) }));
+  g.tables.forEach(t => items.push({ y:t.cy + 10, f:() => glowSprite(ctx,g,t,ctx => drawTable(ctx,g,t,tm,menu),tableRect(t)) }));
   g.groups.forEach(grp => {
     if (grp.state === 'queue'){
       const isDrag = g.drag && g.drag.moved && g.drag.g === grp;
@@ -13292,7 +13270,9 @@ function render(g, ctx){
         ctx.translate(grp.x, grp.y); ctx.scale(1/sq, sq); ctx.translate(-grp.x, -grp.y);
         if (QUEUE.max >= 5){ ctx.translate(grp.x, grp.y); ctx.scale(0.85, 0.85); ctx.translate(-grp.x, -grp.y); }   // v9.6.9: a espera da Avenida (6 lugares) em escala menor
         const parado = !grp.path.length;   // no lugar: sentado ou de pé, conforme o ponto (na Garagem, de pé)
-        glowSprite(ctx,g,grp,ctx => drawCluster(ctx,grp,grp.x,grp.y,tm,{ sit:parado && g.sentado, bebe:parado, pernas:parado && g.sentado }));   // v12.13.4: quem espera sentado tem pernas (também nas poltronas)
+        // v12.14.5: a caixa do lugar na espera (queueRect, sem o corte pela turma de cima: aqui é desenho), só com o grupo parado nele
+        const caixa = parado && grp.slot != null && QUEUE.ys[grp.slot] != null ? queueRect({ slot:grp.slot }) : null;
+        glowSprite(ctx,g,grp,ctx => drawCluster(ctx,grp,grp.x,grp.y,tm,{ sit:parado && g.sentado, bebe:parado, pernas:parado && g.sentado }),caixa);   // v12.13.4: quem espera sentado tem pernas (também nas poltronas)
         ctx.restore();
       }});
     } else if (grp.state === 'retirada'){   // v8.6: o entregador no balcão de retirada, de pé
@@ -13323,7 +13303,7 @@ function render(g, ctx){
   if (decorOn(g,'luminaria') && !edDesenho) g.tables.forEach(t => { if (t.open) items.push({ y:t.cy - 100, f:() => drawLuminaria(ctx,t.cx,Math.max(112,t.cy - 112)) }); });   // (v11.16.1: a cúpula em escala 0,8, sem o cone de luz; o brilho vai no tampo)   // v10.7: as luminárias sobre as mesas e o lustre no centro do teto (atrás das pessoas)
   if (decorOn(g,'lustre') && !edDesenho) items.push({ y:LUXO_LUSTRE.y - 40, f:() => drawLustre(ctx,lustreX(g),LUXO_LUSTRE.y,tm) });
   if (terraco(g)) items.push({ y:TERRACO.piano.y1, f:() => drawPiano(ctx,g,mus === 2) });   // v10: o piano de cauda (obstáculo fixo)
-  if (g.maquinaOn) items.push({ y:STATIONS.maquina.rect.y + STATIONS.maquina.rect.h, f:() => glowSprite(ctx,g,'maquina',ctx => drawMaquina(ctx,g,tm,menu)) });
+  if (g.maquinaOn) items.push({ y:STATIONS.maquina.rect.y + STATIONS.maquina.rect.h, f:() => glowSprite(ctx,g,'maquina',ctx => drawMaquina(ctx,g,tm,menu),STATIONS.maquina.rect) });
   if (g.save.equipe.couvert && !menu) items.push({ y:528, f:() => drawMusico(ctx,g,tm) });
   if (mus === 2) items.push({ y:TERRACO.piano.y1 + 2, f:() => drawPianista(ctx,g,tm) });
   if (mus === 1) items.push({ y:398, f:() => drawTrio(ctx,g,tm) });
@@ -13547,7 +13527,7 @@ function drawTreino(ctx,g,tm){
    a pessoa de costas, a equipe da foto, o telefone, a placa do Michelzão, a roseira e o balão de fala. Também as tabelas de altura (AB_ALT, AB_BASE), as cores (AB_COR) e o ritmo
    de piscar e falar (AB_VIVO). v8.6.1 (revisão estética): alturas pela tabela AB_ALT, gestos com objetos, piscar e falar. v11.18: as cenas antigas do final saíram daqui.
    ============================================================ */
-const AB_COR = { rosa:'#C8506A', petala:'#E8457A', noite:'#1E2A4A', noite2:'#3A3F6E', aurora:'#7A2E3A', ouro:'#F2C23D', molho:'#C2362B', segredo:'#F2A53A' };
+const AB_COR = { rosa:'#C8506A', petala:'#E8457A', noite:'#1E2A4A', noite2:'#3A3F6E', aurora:'#7A2E3A', ouro:'#F2C23D', molho:'#C2362B' };
 // altura de cada um na cena, em px do chão ao alto da cabeça (sem a touca), e a mesma altura no desenho em escala 1
 const AB_ALT = { rosa:210, bia:210, biaCrianca:130, tonhao:230, braulio:230, dani:200, joca:215, cami:205, anselmo:220, lia:200 };   // v11: a equipe da foto e a Dani adulta
 const AB_BASE = { rosa:63, bia:73.5, biaCrianca:46, tonhao:114, braulio:115, dani:63, joca:63, cami:63, anselmo:63, lia:63 };
@@ -13634,8 +13614,7 @@ function abTonhao(c,x,y,s,o){
   c.fillStyle = PAL.tinta; [-70,-58,-46].forEach(b => { circ(c,-6,b,1.8); c.fill(); circ(c,6,b,1.8); c.fill(); });
   c.beginPath(); c.moveTo(-10,-82); c.lineTo(0,-73); c.lineTo(10,-82); c.closePath(); fs(c,PAL.formica,2);
   // braço da frente (direito); o aceno e o muque sobem aos poucos (g)
-  if (o.braco === 'aceno') abBraco(c,[[19,-76],abLerp([25,-44],[36,-112 + Math.sin((o.t || 0) * 9) * 5],g)],roupa,pele);
-  else if (o.braco === 'flex'){
+  if (o.braco === 'flex'){
     const e = abLerp([22,-60],[42,-72],g), m = abLerp([25,-44],[44,-104],g);
     if (g < 0.5) abBraco(c,[[19,-76],e,m],roupa,pele);
     else {
@@ -13644,7 +13623,6 @@ function abTonhao(c,x,y,s,o){
       rr(c,e[0] - 5,e[1] - 7,11,14,3); fs(c,'#E9E4D8',1.6);   // a dobra da manga
     }
   }
-  else if (o.braco === 'mexe') abBraco(c,[[19,-76],[36,-70],o.mao || [44,-58]],roupa,pele);
   else abBraco(c,[[19,-76]].concat(o.bracoD || [[25,-44]]),roupa,pele);   // v11.13: bracoD (os pontos do braço da frente)
   // cabeça
   const hy = -98;
@@ -13703,28 +13681,14 @@ function abBraulio(c,x,y,s,o){
   if (fala){ ell(c,0,hy+10.5,3.2,1.2 + fala * 2.2); fs(c,'#7A2E2E',1.5); }
   else { c.lineWidth = 1.8; c.beginPath(); if (o.triste) c.arc(0,hy+13,3.5,Math.PI + 0.3,TAU - 0.3); else c.arc(0,hy+9,3.5,0.3,Math.PI-0.3); c.stroke(); }
   // os braços seguram a plaquinha na frente do peito, erguida (o: ergue de 0 a 1)
-  if (o.semPlaca){ c.restore(); return; }   // v11.13: a abertura nova posa os braços e a placa por fora
-  const up = (o.ergue || 0) * 5;
-  abBraco(c,[[-18,-78],[-22,-56 - up]],'#fff',pele);
-  abBraco(c,[[18,-78],[22,-56 - up]],'#fff',pele);
-  rr(c,-24,-80 - up,48,40,5); fs(c,'#5A3A22',2.4);
-  rr(c,-19,-75 - up,38,30,3); fs(c,'#7A5232',1.6);
-  star(c,0,-60 - up,12,AB_COR.ouro);
   c.restore();
 }
 
 // panela (y: o fundo); o vapor é cinza-azulado com contorno, para aparecer na parede clara; brilho: o molho reluz
-function abPanela(c,x,y,w,T,vapor,cor,brilho){
+function abPanela(c,x,y,w,T,vapor,cor){
   rr(c,x - w/2,y - 50,w,52,8); fs(c,'#8E99A6',3);
   rr(c,x - w/2 - 6,y - 56,w + 12,10,4); fs(c,'#B9C2CC',2.5);
   c.fillStyle = cor || AB_COR.molho; ell(c,x,y - 52,w/2 - 4,5); c.fill();
-  if (brilho){
-    const gl = c.createRadialGradient(x,y - 54,4,x,y - 54,w * 0.7); gl.addColorStop(0,'rgba(255,214,110,' + (0.6 * brilho) + ')'); gl.addColorStop(1,'rgba(255,214,110,0)');
-    c.fillStyle = gl; c.fillRect(x - w * 0.7,y - 54 - w * 0.7,w * 1.4,w * 0.7);
-    c.globalAlpha = brilho * (RM ? 0.8 : 0.6 + Math.sin(T * 5) * 0.3);
-    c.fillStyle = '#FFF4C2'; ell(c,x - w * 0.12,y - 53,w * 0.16,2); c.fill(); ell(c,x + w * 0.16,y - 52,w * 0.08,1.5); c.fill();
-    c.globalAlpha = 1;
-  }
   if (vapor){
     c.lineCap = 'round';
     for (let i=0;i<3;i++){
@@ -13845,17 +13809,6 @@ function abRoseira(c,x,y,s,T){
   [[-40,-48],[-8,-72],[30,-58],[44,-30],[-22,-20],[6,-38],[24,-82]].forEach((f,i) => abFlor(c,f[0],f[1] + (RM ? 0 : Math.sin(T * 1.5 + i) * 1.2),7));
   c.restore();
 }
-// uma pessoa da equipe na foto da parede (de avental), no tamanho da cena vezes k
-function abPessoaFoto(c,q,x,y,k){
-  const s = abEsc(q,k);
-  if (q === 'bia') return abBia(c,x,y,{ s,t:0 });
-  if (q === 'tonhao') return abTonhao(c,x,y,s,{ t:0 });
-  if (q === 'dani') return abDani(c,x,y,{ s,t:0 });
-  const L = { joca:[JOCA_LOOK,'#B9BDC4','#1F4E8C'], cami:[CAMI_LOOK,'#8A1F3D','#1E1D21'], anselmo:[ANSELMO_LOOK,'#FFFFFF','#1E1D21'], lia:[LIA_LOOK,'#FFFFFF','#9FB8A8'] }[q];
-  drawPerson(c,L[0],x,y,{ s,shirt:L[1],t:0 });
-  abAvental(c,x,y,s,L[2]);
-  if (q === 'lia'){ c.save(); c.translate(x,y); c.scale(s,s); circ(c,0,-57,6.4); fs(c,'#1B1512',1.8); c.beginPath(); c.arc(0,-43,12.6,Math.PI * 1.08,Math.PI * 1.92); c.lineTo(12,-46); c.quadraticCurveTo(0,-51,-12,-46); c.closePath(); fs(c,'#D9A21B',1.8); c.restore(); }
-}
 // mistura duas cores #rrggbb (k de 0 a 1)
 function abMistura(a,b,k){
   const h = s => [1,3,5].map(i => parseInt(s.substr(i,2),16)), x = h(a), y = h(b);
@@ -13869,7 +13822,7 @@ function abBalao(c,s,ax,ay,dx){
   const U = AB_UI, lin = treinoLinhas(c,s,U.falaW,U.fala);
   c.font = U.fala + 'px ' + FB;
   const w = Math.max.apply(null,lin.map(l => c.measureText(l).width)) + 34, h = lin.length * U.linha + 22;
-  const x = clamp(ax + (dx || 0) - w/2,16,TW - 16 - w), y = Math.max(10,ay - 22 - h);
+  const y = Math.max(10,ay - 22 - h), lim = 990 + 214 * clamp((y - 84) / 40,0,1), x = clamp(ax + (dx || 0) - w/2,16,lim - w);
   const bx = clamp(ax,x + 22,x + w - 22);
   c.beginPath(); c.moveTo(bx - 12,y + h - 2); c.lineTo(ax,Math.max(ay,y + h + 12)); c.lineTo(bx + 12,y + h - 2); c.closePath(); fs(c,'#fff',3);
   rr(c,x,y,w,h,16); fs(c,'#fff',3);
@@ -14432,7 +14385,7 @@ function ab2Cozinha(c,cam,modo,o){
   const E = tarde ? null : Object.assign({ dia:0, noite:casa ? 0.32 : 1, lar:casa ? 1 : 0, chuva:0, nuvens:0, estrela:1, facho:0, folhas:0, planta:casa ? 1 : 0, pisca:0 },o.estado || {});
   const sol = tarde ? 1 : E.dia * 0.8, lar = tarde ? 0 : E.lar, fogo = tarde || lar > 0.5;
   const facho = () => { c.beginPath(); c.moveTo(846,104); c.lineTo(1060,104); c.lineTo(1060,292); c.lineTo(742,604); c.lineTo(318,604); c.closePath(); c.fill(); };
-  ab2Camada(c,cam,0.85,() => { ab2CozinhaFundo(c,cam,modo,T,E); if (o.foto && tarde) ab2FotoParede(c,1,o.fotoHalo || 0); });   // v11.18: o.foto (e o.fotoHalo): a foto da Rosa na parede também à tarde
+  ab2Camada(c,cam,0.85,() => { ab2CozinhaFundo(c,cam,modo,T,E); if (o.foto && tarde){ c.save(); c.translate(0,-50); ab2FotoParede(c,1,o.fotoHalo || 0); c.restore(); } });   // v11.18: o.foto (e o.fotoHalo): a foto da Rosa na parede também à tarde
   ab2Camada(c,cam,1,() => {
     ab2Piso(c);
     if (sol > 0){ c.fillStyle = 'rgba(255,232,160,' + (0.42 * sol) + ')'; c.beginPath(); c.moveTo(452,486); c.lineTo(742,486); c.lineTo(668,604); c.lineTo(318,604); c.closePath(); c.fill(); }   // o sol no piso
@@ -14770,7 +14723,7 @@ function ab2CozinhaAuroraFundo(c,T){
   rr(c,150 + m,372,54,12,4); fs(c,'#4A4A52',2.5); rr(c,372,360,44,34,5); fs(c,'#B9C2CC',2.5);
   // o Bráulio, de dedo em riste, e a frigideira flambando
   const sb = abEsc('braulio',AB2.k * 0.7), bx = 1010, by = 486, tre = T > 0 ? Math.sin(T * 17) * 1.5 : 0;
-  abBraulio(c,bx + tre,by,sb,{ semPlaca:true });
+  abBraulio(c,bx + tre,by,sb,{});
   ab2BracoDe(c,bx + tre,by,sb,[[-18,-78],[-27,-62],[-19,-50]],'#fff','#F2C9A5');
   ab2BracoDe(c,bx + tre,by,sb,[[18,-78],[34,-86],[40,-108 + (T > 0 ? Math.sin(T * 9) * 3 : 0)]],'#fff','#F2C9A5',cc => { cc.strokeStyle = PAL.tinta; cc.lineWidth = 6.4; cc.lineCap = 'round'; cc.beginPath(); cc.moveTo(40,-110); cc.lineTo(41,-122); cc.stroke(); cc.strokeStyle = '#F2C9A5'; cc.lineWidth = 3.4; cc.stroke(); });
   c.strokeStyle = PAL.tinta; c.lineWidth = 3; c.beginPath(); c.moveTo(bx - 13,by - 106 * sb); c.lineTo(bx - 4,by - 103 * sb); c.moveTo(bx + 13,by - 106 * sb); c.lineTo(bx + 4,by - 103 * sb); c.stroke();   // as sobrancelhas de bravo
@@ -15384,7 +15337,7 @@ const AB2_CENAS = {
   },
   /* 4, o molho: o Tonhão polvilha o cominho, prova e acha que falta algo; a Rosa cobre a panela com o corpo, sobe o brilho rosado (a pétala não aparece), ele prova de novo e arregala os olhos */
   molho(c,p,T,cam){
-    const A = AB2_AUR, Y = AB2.chao, sr = abEsc('rosa',AB2.k), st = abEsc('tonhao',AB2.k), tx = 492, px = A.panela[0], rim = A.panela[1] - 53;
+    const A = AB2_AUR, Y = AB2.chao, sr = abEsc('rosa',AB2.k), st = abEsc('tonhao',AB2.k), tx = 492, rim = A.panela[1] - 53;
     const brilho = abSuave(abSeg(p,0.48,0.56)) * (1 - 0.4 * abSuave(abSeg(p,0.64,0.9)));
     // o Tonhão: a mão da frente polvilha, leva a colher à boca, descansa, prova de novo
     const Hm = ab2Chave([[0.08,[26,-46]],[0.13,[44,-70]],[0.2,[44,-70]],[0.25,[11,-83]],[0.31,[11,-83]],[0.38,[27,-48]],[0.55,[27,-48]],[0.6,[11,-83]],[0.68,[11,-83]],[0.76,[30,-58]],[1,[30,-58]]],p);
@@ -15445,7 +15398,7 @@ const AB2_CENAS = {
         }
         ab2Sombra(cc,bx,by + 4,104,11,0.5);
         cc.save(); cc.translate(bx,by); cc.scale(1 + peito * 0.05,1 + peito * 0.012); cc.translate(-bx,-by);
-        abBraulio(cc,bx,by,sbr,{ semPlaca:true });
+        abBraulio(cc,bx,by,sbr,{});
         ab2BracoDe(cc,bx,by,sbr,[[-18,-78],abLerp([-24,-66],[-31,-62],up),abLerp([-10,-58],[-21,-47],up)],'#fff','#F2C9A5');                 // a outra mão vai para a cintura
         cc.restore();
         abPlacaMichel(cc,plc[0],plc[1],158,100,1,rot,true,T > 0 ? Math.max(0,Math.sin(T * 3)) * up : up * 0.6);
@@ -15503,7 +15456,7 @@ const AB2_CENAS = {
   },
   /* 7, a janela: a cozinha de casa à noite, vazia; a chuva para, as nuvens abrem, uma estrela acende e o facho desce até a foto; a Bia entra, sobe no banquinho e olha a estrela */
   janela(c,p,T,cam){
-    const Z = AB2_COZ, P = Z.porta, sb0 = abEsc('biaCrianca',AB2.k);
+    const Z = AB2_COZ, sb0 = abEsc('biaCrianca',AB2.k);
     const chuva = 1 - abSuave(abSeg(p,0.4,0.5)), nuvens = 1 - abSuave(abSeg(p,0.42,0.55)), estrela = abSuave(abSeg(p,0.55,0.62)), facho = abSuave(abSeg(p,0.58,0.7));
     const anda = abSeg(p,0.65,0.88), vem = abSuave(clamp(anda * 4,0,1)), sobe = abSuave(abSeg(p,0.88,0.96));
     const bx = 152 + (548 - 152) * anda + sobe * (AB2_BANCO[0] - 548), by = Z.rodape + 6 + (AB2.chao - Z.rodape - 6) * vem - sobe * (AB2.chao - AB2_BANCO[1]) - Math.sin(sobe * Math.PI) * 14;
@@ -15518,7 +15471,7 @@ const AB2_CENAS = {
   },
   /* 8, a promessa: o tempo passa (o céu vira dia e noite três vezes, as folhas do calendário caem, a planta cresce, a criança dá lugar à adulta); a Bia abre o caderno, olha a estrela e promete; a estrela pisca */
   promessa(c,p,T,cam){
-    const Z = AB2_COZ, sb = abEsc('biaCrianca',AB2.k), sa = abEsc('bia',AB2.k), bx = AB2_BANCO[0], Y = AB2.chao;
+    const sb = abEsc('biaCrianca',AB2.k), sa = abEsc('bia',AB2.k), bx = AB2_BANCO[0], Y = AB2.chao;
     const tempo = abSeg(p,0,0.35), dia = tempo < 1 ? (1 - Math.cos(tempo * 3 * TAU)) / 2 : 0, lar = abSuave(abSeg(p,0.2,0.33));
     const pisca = T > 0 ? Math.sin(abSeg(p,0.85,0.93) * Math.PI) : 0, sorri = p >= 0.88;
     const some = abSeg(p,0.27,0.31), surge = abSeg(p,0.29,0.33), clarao = Math.sin(abSeg(p,0.23,0.37) * Math.PI);
@@ -15681,10 +15634,7 @@ function ab2Quadro(c,ab,i,t){
 function ab2Trans(c,ab,desenhaProxima){
   const tr = ab.trans; if (!tr) return;
   const k = tr.k;
-  if (tr.tipo === 'flash'){
-    if (k > 0.5) desenhaProxima();
-    c.fillStyle = 'rgba(255,255,255,' + (k < 0.5 ? k * 2 : (1 - k) * 2).toFixed(3) + ')'; c.fillRect(0,0,TW,H);
-  } else if (tr.tipo === 'passa'){
+  if (tr.tipo === 'passa'){
     const x = TW * (1 - abSuave(k));
     c.save(); c.beginPath(); c.rect(x,0,TW - x,H); c.clip(); desenhaProxima(); c.restore();
     const g = c.createLinearGradient(x - 46,0,x,0); g.addColorStop(0,'rgba(16,14,12,0)'); g.addColorStop(1,'rgba(16,14,12,.5)');
@@ -15981,7 +15931,7 @@ function ab2TeBia(c,x,y,o){ abBia(c,x,y,Object.assign({ roupa:4, s:abEsc('bia',A
 Object.assign(AB2_CENAS, {
   /* 1, o telefone: close no telefone tocando; a câmera abre, a Bia entra enxugando as mãos, atende, arregala os olhos e leva a mão à boca; o Tonhão aparece no passa-pratos */
   telefone(c,p,T,cam){
-    const R = AB2_TE, Y = AB2.chao, K = AB2.k, sb = abEsc('bia',K);
+    const Y = AB2.chao, K = AB2.k, sb = abEsc('bia',K);
     const entra = abSuave(abSeg(p,0.2,0.4)), pega = abSuave(abSeg(p,0.34,0.43)), ouve = abSuave(abSeg(p,0.55,0.63)), boca = abSuave(abSeg(p,0.66,0.78));
     const bx = 1330 - 270 * entra, anda = entra > 0.001 && entra < 0.999, sac = T > 0 ? Math.sin(T * 9) * 3 : 0;
     const aD = pega <= 0 ? [4 + sac * 0.3,-20] : (pega < 0.5 ? abLerp([4,-20],[25,-32],pega * 2) : abLerp([25,-32],[11,-44],(pega - 0.5) * 2));
@@ -16020,7 +15970,7 @@ Object.assign(AB2_CENAS, {
   /* 2, a placa: o Tonhão, na escadinha, aperta o último parafuso da placa do Michelzão; desce um degrau e pergunta se está torta; a Bia, de braços cruzados, acha perfeita;
      o brilho passa pelo latão e as estrelas acendem; os dois se abraçam no pé do quadro */
   placa(c,p,T,cam){
-    const R = AB2_TE, Y = AB2.chao, K = AB2.k, st = abEsc('tonhao',K), sbi = abEsc('bia',K), est = AB_VIVO.est || 1, pl = R.placa;
+    const R = AB2_TE, Y = AB2.chao, K = AB2.k, st = abEsc('tonhao',K), est = AB_VIVO.est || 1, pl = R.placa;
     const desce1 = abSuave(abSeg(p,0.3,0.36)), desce2 = abSuave(abSeg(p,0.78,0.86)), apoia = abSuave(abSeg(p,0.7,0.9));
     const fy = 452 + 34 * desce1 + 34 * desce2, tx = 481 + 89 * apoia, bx = 215 + 240 * abSuave(abSeg(p,0.7,0.92));
     const gira = p < 0.3 && T > 0 ? Math.sin(T * 12) * 3 : 0, solta = abSuave(abSeg(p,0.3,0.4)), abraca = abSuave(abSeg(p,0.8,0.92));
@@ -16097,7 +16047,7 @@ function ab2AuSentado(c,x,y,s,drop,arms){
   const base = y + drop, hip = base - 34 * s;
   c.save(); c.beginPath(); c.rect(x - 300,-600,600,hip + 600); c.clip();
   c.translate(x,hip); c.scale(1.05,0.92); c.translate(-x,-hip);   // os ombros caídos
-  abBraulio(c,x,base,s,{ semPlaca:true, triste:true });
+  abBraulio(c,x,base,s,{ triste:true });
   arms(base);
   c.restore();
   [-1,1].forEach(d => {   // as pernas: os joelhos à frente, as canelas penduradas e os sapatos no chão
@@ -16127,14 +16077,14 @@ Object.assign(AB2_CENAS, {
           ab2Sombra(cc,bx,Y + 4,80,10,0.4);
           rr(cc,P.x - 10,474,P.w + 20,26,3); fs(cc,'#D9D0BE',3); cc.fillStyle = 'rgba(60,50,60,.22)'; cc.fillRect(P.x - 8,490,P.w + 16,8);   // o degrau da porta
           ab2AuSentado(cc,bx,by,s,drop,base => {
-            const k = senta, em = L(L([30,-62],[26,-62],0),[22,-48],k);
-            ab2BracoDe(cc,bx,base,s,[[18,-78],[30,-62],L(L([22,-110],[40,-80],0),[24,-46],k)],'#fff',pele);
+            const k = senta;
+            ab2BracoDe(cc,bx,base,s,[[18,-78],[30,-62],L([22,-110],[24,-46],k)],'#fff',pele);
             ab2BracoDe(cc,bx,base,s,[[-18,-78],[-30,-62],L([-22,-110],[-26,-46],k)],'#fff',pele);
             });
           ab2AuPanelinha(cc,bx,by + drop - 29 * s - 8,0.7 * s / 2.4);   // no colo, por cima dos joelhos
         } else {
           ab2Sombra(cc,bx,by + 4,80 * (s / sbr),10,0.4 * (0.4 + 0.6 * sai));
-          abBraulio(cc,bx,by,s,{ semPlaca:true, triste:p >= 0.38 });
+          abBraulio(cc,bx,by,s,{ triste:p >= 0.38 });
           // braço da colher (a direita dele): descansa, vai à boca, e depois sobe com o da panelinha para a cabeça
           const cd = L(L([26,-50],[7,-90],prova),[24,-106],maos), ce = L([-30,-52],[-24,-106],maos);
           ab2BracoDe(cc,bx,by,s,[[18,-78],[30,-66 - prova * 10],cd],'#fff',pele);
@@ -16188,7 +16138,7 @@ Object.assign(AB2_CENAS, {
 /* ---------- a cena 5, equipe: a foto do Terraço ---------- */
 // as posições da foto (x no chão da cena): atrás, a Cami, a Lia e o Anselmo (90% do tamanho, um pouco mais para dentro); na frente, a Dani, a Bia, o lugar do Tonhão e o Joca
 const AB2_EQ = { atras:{ y:472, k:0.9, cami:395, lia:605, anselmo:815 }, frente:{ y:520, dani:290, bia:500, tonhao:710, joca:920 }, tripe:[100,350] };
-// uma pessoa da equipe: a abPessoaFoto com os gestos (o: bracoD, bracoE, fala, olha, t) e o tamanho k
+// uma pessoa da equipe: a pessoa inteira, com os gestos (o: bracoD, bracoE, fala, olha, t) e o tamanho k
 function ab2EqPessoa(c,q,x,y,k,o){
   const s = abEsc(q,k * AB2.k);
   if (q === 'bia') return ab2TeBia(c,x,y,Object.assign({ s },o));
@@ -16227,6 +16177,17 @@ function ab2EqCoqueteleira(c,x,y,rot){
   c.restore();
 }
 // o quadro da cena 5 no andamento p (a foto desenha o mesmo, parado em p 0,6, no tamanho pequeno)
+// a foto (o quadro de p 0,6, parado) é desenhada uma vez numa folha à parte, do tamanho em que aparece
+let ab2EqCv = null;
+function ab2EqFoto(c,cf,sf){
+  const w = Math.max(1,Math.round(canvas.width * sf)), h = Math.max(1,Math.round(canvas.height * sf));
+  if (!ab2EqCv || ab2EqCv.width !== w || ab2EqCv.height !== h){
+    if (!ab2EqCv) ab2EqCv = document.createElement('canvas');
+    ab2EqCv.width = w; ab2EqCv.height = h;
+    const g = ab2EqCv.getContext('2d'); g.setTransform(w / TW,0,0,h / H,0,0); ab2EqQuadro(g,cf,0.6,0);
+  }
+  c.drawImage(ab2EqCv,0,0,TW,H);
+}
 function ab2EqQuadro(c,cam,p,T){
   const Y = AB2.chao, K = AB2.k, A = AB2_EQ, F = A.frente, B = A.atras, TR = A.tripe;
   const ajeita = abSuave(abSeg(p,0.32,0.4)), abre = abSuave(abSeg(p,0.3,0.45)), ri = abSuave(abSeg(p,0.34,0.42)), ergue = abSuave(abSeg(p,0.34,0.44)), segura = abSuave(abSeg(p,0.3,0.4));
@@ -16251,7 +16212,7 @@ function ab2EqQuadro(c,cam,p,T){
       // o Tonhão: atrás da câmera (curvado), corre até o lugar vazio e fica
       ab2Sombra(cc,tx,ty + 4,80,11,0.38);
       cc.save(); cc.translate(tx,ty); cc.rotate(corre > 0 ? 0 : -dobra); cc.translate(-tx,-ty);
-      abTonhao(cc,tx,ty,sc,{ flip:corre > 0 ? 1 : -1,t,andando:corre > 0.001 && corre < 0.999,ph:T * 14,olha:corre > 0 ? 1 : 1,
+      abTonhao(cc,tx,ty,sc,{ flip:corre > 0 ? 1 : -1,t,andando:corre > 0.001 && corre < 0.999,ph:T * 14,olha:1,
         bracoD:corre > 0 ? undefined : [[34,-76],[44,-72]] });
       cc.restore();
     },
@@ -16261,7 +16222,7 @@ function ab2EqQuadro(c,cam,p,T){
 Object.assign(AB2_CENAS, {
   /* 5, a equipe: o Tonhão, curvado atrás da câmera num tripé, aperta o botão e corre para o lugar vazio; a equipe se ajeita; o clique vira a foto, com os nomes embaixo de cada um */
   equipe(c,p,T,cam){
-    const Y = AB2.chao, K = AB2.k, pq = Math.min(p,0.6), Tq = p >= 0.6 ? 0 : T;   // a partir do clique, tudo para (o quadro de p 0,6)
+    const K = AB2.k, pq = Math.min(p,0.6), Tq = p >= 0.6 ? 0 : T;   // a partir do clique, tudo para (o quadro de p 0,6)
     const q = ab2EqQuadro(c,cam,pq,Tq);
     if (p >= 0.6){   // o clique: o clarão, o quadro escurece e a foto aparece no centro, numa moldura de madeira, com os nomes à mão embaixo de cada um
       const k = abSuave(abSeg(p,0.6,0.67)), sf = 0.54, pw = TW * sf, ph = H * sf, mg = 26, mb = 74, fw = 15;
@@ -16272,7 +16233,7 @@ Object.assign(AB2_CENAS, {
       rr(c,-W / 2,-Hh / 2,W,Hh,10); fs(c,'#7A4A22',4); rr(c,-W / 2 + fw - 3,-Hh / 2 + fw - 3,W - 2 * fw + 6,Hh - 2 * fw + 6,6); fs(c,'#5B3A22',2.4);
       rr(c,-W / 2 + fw,-Hh / 2 + fw,W - 2 * fw,Hh - 2 * fw,4); fs(c,'#F6EBD0',2);   // o passe-partout creme
       const px = -pw / 2, py = -Hh / 2 + fw + mg;
-      c.save(); c.translate(px,py); c.scale(sf,sf); c.beginPath(); c.rect(0,0,TW,H); c.clip(); ab2EqQuadro(c,cf,0.6,0); c.restore();
+      c.save(); c.translate(px,py); c.scale(sf,sf); ab2EqFoto(c,cf,sf); c.restore();
       c.strokeStyle = PAL.tinta; c.lineWidth = 2.4; c.strokeRect(px,py,pw,ph);
       const A = AB2_EQ, ny0 = py + ph + 20, ny1 = py + ph + 46;   // os nomes: os de trás numa linha, os da frente na de baixo
       [['Cami',A.atras.cami,ny0],['Lia',A.atras.lia,ny0],['Anselmo',A.atras.anselmo,ny0],['Dani',A.frente.dani,ny1],['Bia',A.frente.bia,ny1],['Tonhão',A.frente.tonhao,ny1],['Joca',A.frente.joca,ny1]].forEach((n,i) => {
@@ -16345,17 +16306,16 @@ Object.assign(AB2_CENAS, {
   /* 6, a escola: duas crianças de mochila chegam correndo (a sineta) e entram pelo portão aberto; a Dani mexe a panela e mostra a colher; a criança do banquinho prova,
      fecha os olhos e sobem corações; a Dani ri e bate palmas, e o vapor sobe da panela */
   escola(c,p,T,cam){
-    const K = AB2_CASA, Y = AB2.chao, Yc = AB2_ES.chao, sk = abEsc('biaCrianca',1.38 * 0.7), sf = abEsc('biaCrianca',1.38 * 0.85), sd = abEsc('dani',1.38 * 0.7), Pn = AB2_ES.panela;
+    const Y = AB2.chao, Yc = AB2_ES.chao, sk = abEsc('biaCrianca',1.38 * 0.7), sf = abEsc('biaCrianca',1.38 * 0.85), sd = abEsc('dani',1.38 * 0.7), Pn = AB2_ES.panela;
     const ent = abSuave(abSeg(p,0.285,0.305)), entrou = [ent,ent], prova = abSuave(abSeg(p,0.55,0.62)) * (1 - abSuave(abSeg(p,0.76,0.82))), provou = abSuave(abSeg(p,0.58,0.66));
     // a mão da Dani: repouso, a panela (mexendo), a colher no alto, a criança, de volta à panela, e as palmas
     const mex = abSuave(abSeg(p,0.3,0.34)) * (1 - abSuave(abSeg(p,0.4,0.43))), mostra = abSuave(abSeg(p,0.4,0.46)) * (1 - abSuave(abSeg(p,0.5,0.56))), dar = abSuave(abSeg(p,0.5,0.58)) * (1 - abSuave(abSeg(p,0.76,0.82)));
     const palmas = abSuave(abSeg(p,0.82,0.88)), ri = p >= 0.8 ? 1 : 0, sx = T > 0 ? Math.sin(T * 5) * 7 * mex : 0;
     let hand = [AB2_ES.dani - 15.5 * sd,Yc - 17 * sd];
     const alvoPanela = [652 + sx,Yc - 92 + sx * 0.1], alvoAlto = [636,352], alvoCrianca = [626,388];
-    hand = abLerp(hand,alvoPanela,Math.max(mex,palmas > 0 ? 0 : 0));
+    hand = abLerp(hand,alvoPanela,mex);
     if (mostra > 0) hand = abLerp(hand,alvoAlto,mostra);
     if (dar > 0) hand = abLerp(hand,alvoCrianca,dar);
-    const guarda = p > 0.56 && p < 0.58 ? 0 : 0;
     let colher = null;   // na mão da Dani entre 0,3 e 0,82, fora da panela
     const seg = mex > 0 || mostra > 0 || dar > 0 || (p > 0.3 && p < 0.82);
     if (seg && p < 0.82){
@@ -16378,7 +16338,7 @@ Object.assign(AB2_CENAS, {
         }
         if (prova > 0 || provou > 0) ab2Mimos(cc,AB2_ES.crianca[2] + 4,Yc - 20 - 127 - 4,T,provou * (1 - abSeg(p,0.9,1) * 0.6));
       } });
-    return { dani:[AB2_ES.dani,Yc - AB_ALT.dani * 0.7 - 6,0] };
+    return { dani:[AB2_ES.dani,Yc - AB_ALT.dani * AB2.k * 0.7 + 4,110] };
   }
 });
 
@@ -16454,7 +16414,7 @@ function ab2VaFrente(c,T){
 /* a varanda do Terraço, à noite. o: { T, pisca (0 a 1: a estrela do meio brilha forte), gente(c): as pessoas (no meio, na frente do parapeito) } */
 function ab2Varanda(c,cam,o){
   o = o || {};
-  const T = o.T || 0, V = AB2_VA;
+  const T = o.T || 0;
   ab2Camada(c,cam,0.5,() => ab2VaCeu(c,T,o.pisca || 0));
   ab2Camada(c,cam,0.7,() => ab2VaCidade(c,T,false));
   ab2Camada(c,cam,0.85,() => ab2VaCidade(c,T,true));
@@ -16541,7 +16501,7 @@ Object.assign(AB2_CENAS, {
           cc.strokeStyle = 'rgba(34,32,28,.5)'; cc.lineWidth = 1.5; cc.beginPath(); cc.moveTo(P.x - 7,hy - 2); cc.lineTo(P.x + 3,hy - 2); cc.moveTo(P.x - 7,hy + 4); cc.lineTo(P.x + 3,hy + 4); cc.stroke();
         }
         ab2Sombra(cc,bx - 14,Y + 3,82,13,0.42);
-        ab2Vivo(cc,bx,Y,T,0,() => abBia(cc,bx,Y,{ roupa:1,t:T,olha:-1.8 * virou,moving:anda,ph:T * 10,maos:[[-15,-18],[ml[0],ml[1],(10 + ml[0]) / 2,(-30 + ml[1]) / 2 + 6]] }));
+        ab2Vivo(cc,bx,Y,T,0,() => abBia(cc,bx,Y,{ s:sb,roupa:1,t:T,olha:-1.8 * virou,moving:anda,ph:T * 10,maos:[[-15,-18],[ml[0],ml[1],(10 + ml[0]) / 2,(-30 + ml[1]) / 2 + 6]] }));
         ab2Notinhas(cc,bx + 46,Y - 236,T,1 - abSeg(p,0.36,0.44));
         if (entra > 0.02){
           ab2Sombra(cc,kx - 8,ky + 3,50,9,0.4 * vem); cc.save(); cc.beginPath(); cc.rect(corte,-200,TW + 400,H + 400); cc.clip(); kid(cc); cc.restore();   // entrando: na frente de tudo
@@ -16551,7 +16511,7 @@ Object.assign(AB2_CENAS, {
         abColher(cc,cabo,ponta,mao.concat('#6B3F25'),3.8 * sb,volta < 0.5 && tira < 0.5 ? AB_COR.molho : (estende > 0.6 && volta < 0.5 ? AB_COR.molho : PAL.madeira));   // a colher por cima de tudo, com o molho até a criança provar
       } });
     if (ti > 0){ c.globalAlpha = ti; txt(c,'Fim',TW / 2,56,80,PAL.mostarda,'center',FD,10); c.globalAlpha = 1; }
-    return { bia:[bx,Y - AB_ALT.bia * K - 8,-180] };
+    return { bia:[bx,Y - AB_ALT.bia * K - 8,-230] };
   }
 });
 
@@ -19515,15 +19475,16 @@ function contTexto(){
 const CONV_MAX = 2;
 function fluxoHistoria(fim, n){
   const sv = game.save, gs = sv.guia; n = n || 0;
+  const cont = () => { contFim = () => fluxoHistoria(fim, n); contTexto(); showOnly(['ov-continua']); };
+  const fimFinal = () => { gs.visto = gs.est; writeSave(sv); gs.ver === 1 ? abreBoletim(() => { gs.ver = 0; writeSave(sv); cont(); }) : cont(); };   // v12.14.5: quem fechou o jogo no meio do final também vê o cartão do fim
   // v11: save da v10.10 já com estrela e sem a cena final vista: toca antes de qualquer conversa, com os créditos
   if (gs && gs.est >= 1 && !gs.visto && sv.cap > HISTORIA.length && sv.conversa !== 'depois' && histLiga())
-    return tocaFinal(gs.est, 0, true, () => { gs.visto = gs.est; writeSave(sv); fluxoHistoria(fim, n); });
+    return tocaFinal(gs.est, 0, true, gs.ver === 1 ? fimFinal : () => { gs.visto = gs.est; writeSave(sv); fluxoHistoria(fim, n); });
   if (sv.conversa === 'depois') return falar('depois', () => {
     const ultimo = sv.cap === HISTORIA.length;   // o capítulo 14 acaba: a cena final, os créditos e o boletim vêm antes do cartão do fim
     if (game.avancaCap()){
-      const cont = () => { contFim = () => fluxoHistoria(fim, n); contTexto(); showOnly(['ov-continua']); };
       if (!ultimo || !gs || gs.est < 1) return cont();
-      return tocaFinal(gs.est, 0, true, () => { gs.visto = gs.est; writeSave(sv); gs.ver === 1 ? abreBoletim(() => { gs.ver = 0; writeSave(sv); cont(); }) : cont(); });
+      return tocaFinal(gs.est, 0, true, fimFinal);
     } else fluxoHistoria(fim, n);
   });
   if (sv.conversa === 'antes') return falar('antes', () => { game.save.conversa = null; writeSave(game.save); fluxoHistoria(fim, n); });
@@ -19813,13 +19774,13 @@ window.addEventListener('keydown', e => {
   if (abertura){
     if (k === 'Escape'){ abertura.pular(); e.preventDefault(); }
     else if (k === 'ArrowLeft'){ abertura.voltar(); e.preventDefault(); }
-    else if ((k === 'Enter' || k === ' ' || k === 'Spacebar' || k === 'ArrowRight') && !(e.target && e.target.tagName === 'BUTTON')){ abertura.seguir(); e.preventDefault(); }
+    else if (k === 'ArrowRight' || ((k === 'Enter' || k === ' ' || k === 'Spacebar') && !(e.target && e.target.tagName === 'BUTTON'))){ abertura.seguir(); e.preventDefault(); }
     return;
   }
   // conversa (v8.7): Esc pula; Enter, espaço e a seta para a direita seguem
   if (game.conversa){
     if (k === 'Escape'){ game.conversa.pular(); e.preventDefault(); }
-    else if ((k === 'Enter' || k === ' ' || k === 'Spacebar' || k === 'ArrowRight') && !(e.target && e.target.tagName === 'BUTTON')){ game.conversa.seguir(); e.preventDefault(); }
+    else if (k === 'ArrowRight' || ((k === 'Enter' || k === ' ' || k === 'Spacebar') && !(e.target && e.target.tagName === 'BUTTON'))){ game.conversa.seguir(); e.preventDefault(); }
     return;
   }
   // Missão zero: Enter segue o pop-up de explicação
@@ -19876,7 +19837,7 @@ try { Rank.init(); } catch(e) {}
 game.setState('menu');
 if (!aberturaVista() && !DEV.on) abrirAbertura('auto');   // v8.5: a abertura toca sozinha uma vez
 window.__game = game;
-window.__lcc = { manualTracosItem, chuvaNaRua, CHEGADA, drawVipBadge, maisAjuda, buildRosa, buildBarraca, manualFicha, relampago, RELS_LS, RELS_MAX, relsLe, relsGuarda, relsApaga, relsTexto, relsCaixa, CADERNO, cadernoPaginas, cadernoTexto, upgradeIcon, cursoCabeca, DESENHO_BASE, tipoAparelho, TESTES, TESTE_LS, TESTE_EQ_PADRAO, TESTE_PESSOAS, testeEqNorm, testeEqPadrao, testeTarefas, testeVagas, testeNivelMax, testeNivel, testeDono, testeEfetivas, testeEqLe, testeEqGrava, buildTesteFase, testeRelatorio, buildTesteFim, DESAFIOS, MEDALHAS, normDesafios, MANUAL_ABAS, buildDesafios, DESAFIO_EST, ATU_TXT, atuEstado, atuVerifica, atuAplica, ENFEITE_MESA, enfeiteMesa, enfeiteDe, ENTREGA_CHEGA, drawEfoodFlash, drawMesinha, drawKitchen, TE_OURO, MARMJ_SLOTS, efoodFlashA, ab2Cam, ab2Cabe, ab2Tela, ab2Notas, AB_FX, AB2, AB2_CENAS, AB2_TE, ab2Terraco, ab2RuaAurora, ab2CozinhaAurora, ab2Gala, ab2Quarto, ab2Cozinha, ab2Banco, ab2RuaCasa, TRIO, drawTrio, rankAuto, rankNome, RANK_VOCE, drawBia, roupaBia, BIA_REACAO, BIA_ROUPA_COR, abBia, BRAULIO_LOOK, convCabeca, drawRetrato, drawRetratosTela, RETRATO, RETRATO_QUEM, RETRATO_POSE, EXPRESSOES, exprDe, exprAtual: () => EXPR, devRetratos, CONV_UI, socorroFalas, NOITE, HIST_RECOMENDA, HIST_NOTA, guiaPontos, guiaEstrelas, abreBoletim, drawVela, drawFala, CRITICO, HIST_CRITICO, normGuia, plantaBoato, drawCaderno, drawGarfo, ROSA, GERENTE, drawPetala, musicaPay, musicaDe, musicaOk, camiModoTudo, CAMI_TUDO, cafesLista, cafeIdx, cafeIngred, ANSELMO_CURSOS, LIA_CURSOS, liaCfg, normLiaCursos, normAnselmoCursos, anselmoCursoPreco, anselmoCursoVis, drinksLista, drinksTodos, drinkPreco, drinkIngred, drinkVagas, drinkPrep, MAQUINA_LUGAR, drawCafesEsp, drawCarrinhoBoasVindas, espressoTrabalho, bebExtra, devCenas, devAssistir, devFinal, tocaFinal, drawPlacaGuia, FINAL, finalCenas, histLiga, DEV_CAPS, drawIcon, liaOn, drawLia, LIA_HOME, LIA_LOOK, doceIcone, drawFino, TEMPOS, tempoMarcas, pedePrincipal, drawTempoTrilha, HIST_SOCORRO, HIST_EXIGENTE, EXIGENTE, LOUCA, vipDish, vipCook, casaBoa, exigRep, HIST_PLANTA, HIST_QUITOU, HIST_TETO, VONTADE, vontadeChance, vontadeDia, vontadeFalas, HIST_VONTADE_DOCE, HIST_VONTADE_CAFE, filaPos, queueRect, STATIONS, MANUAL, manualTracos, manualAberta, abrirManual, buildManual, fecharManual, semente, manualSemente, FECHA, efoodAberto, drawTable, camiMesasN, camiModoMesas, CAMI_MESAS_MAX, drawAventalCami, FISCAL, Fiscal, FISCAL_PONTOS, abrirDev, fecharDev, buildDev, passoJogo, devLivre, diaNoPonto, manutEmerg, manutFator, daniTaskDe, plateSlotsFor, queueYsFor, assentoSlow, AVENIDA, SABORES, cursoOk, INDUSTRIAL, PLATE_SLOTS, cozinhaSlots, upgradeDe, DECOR, DECOR_GRUPOS, TOALHA, LUXO, MOVEIS, movelOf, movelNivel, normMoveis, luxoPts, luxoTot, luxoNivel, luxoForca, decorOf, normDecor, decorOn, decorCombina, decorPreco, decorSimplesVenda, DECOR_PRECO, FILA_ACOES, filaMax, MARMITA, RETIRADA, marmitaMao, drawMarmita, prateleiraPos, EFOOD_COR, AVAL_BRAVO, QUEUE, setShopTab: v => shopAbrir(v), setShopGrupo: g => shopGrupoAbrir(g), shopSecoes: () => SHOP_GRUPOS.map(g => shopSecoesVis(g)), TREINO, TREINO_PASSOS, TREINO_COR, Treino, treinoLugar, DICAS, dicaDe, dicaLigada, drawDica, HUD_LUCRO, hudEstrelas, drawHud, daniNaLoja, treinoPrimeiro, playCareer, buildMenu, introBanco, buildFalencia, BANCO, normEmprestimo, parcelaDe, devidoDe, jurosDe, tabelaDe, simulaEmprestimo, SEMANA, semanaOf, diaOf, FILA_JUSTA, PORTA, CHAIRS, PAT, CONTAS, INGRED, CARDAPIO, precoPrato, pratosDoPonto, precoCarta, vendeNoPonto, pratoBase, fritoBase, tecnicaDe, pratosCurso, PRATO_BASE, PRECO_BEB, cafePreco, sucoPreco, sucoIngred, cafePrecoDe, ROTULO_BASE, CURSOS, CURSO_AV, CURSO_DIA, CURSOS_ANTIGOS, degrauDe, degrausDe, tecFeita, tonhaoNivelAlc, tonhaoProgresso, tonhaoDegrausPonto, cursosAte, pontoIdx, daniXp, daniNivelXp, DANI_XP, DANI_CURSOS, CURSOS_SEMFIM, cursoOf, cursoNivel, normCursos, pratoAv, CARNES, drawDish, pratoSabido, pratoEstranho, ESTRANHO, EMPRATA, pratosSabidos, GOSTOS, GOSTOS_CAT, pedePrato, VEG, vegMov, drawDish, MAIS, PONTOS_ACAO, GORJETA, DRINK_PRICE, MOVIMENTO, movimentoSalao, DIVULGA, DIVULGA_DIA, divulgaOf, contasDia, bomGoal, SALAO, PONTOS, pontoOf, MESA, mesaBox, mesaPreco, salaoLugares, mesaProblema, salaoCaminho, salaoProblema, salaoOrdena, salaoAuto, salaoVaga, salaoPerto, salaoTroca, EST, naEst, estSlots, salaoKit, salaoDevolucao, SALAO_SEMFIM, normSalao, setObst, OBST, pathOk, MAQUINA, BEBIDA_ESPERA, bebidaOf, MANUT, manutOf, manutChance, manutPreco, normManut, CLIMA, CLIMA_DIA, EVENTOS, eventoSemana, introManut, normPend, CALCADA, TW, HUDX, esperaAp, tableApproach, CRIT, STAFF, diariaDani, diariaJoca, cursosPay, DANI_TASKS, DANI_HANDS, daniTaskOk, TRASH, WASH, payroll, FOLHA_CORTE, folhaCorta, folhaCortes, folhaItens, listaE, pratosDe, couvertEffect, couvertOk, ambienteEffect, dishStock, normSave, Helper, JUICE, KITCHEN_SLOTS, handLayout, trayOk, upPreco, upSai, LUVAS, GALA, BIA_IDS, Game, Group, Table, Kitchen, Waitress, BIA_SPEED, DAYS, UPGRADES, CUSTOMER_TYPES, LAYOUT, PAL, Sfx, findPath, render, Rank, sortRows, cleanName, normName, CMD, ENDLESS, VIP, MULTA, rk, renderRank, openRank, closeRank, LS, lsGet, lsSet, loadSave, DEV, saveKey, devSync, divulgaAberta, CAIXA_MAX, VERSAO, normCaixa, caixaResumo, caixaTotais, copyText, PRATO, pratoPerde, pratoVapor, CARD_MESA, COMPACTA, CAMPAINHA, AR, trashCap, AVAL, AVAL_CRIT, AVAL_BRAVO, avalMenu, cursosItem, DOCES, CAFES, cafeDe, DRINKS, drinkDe, drinkIdx, anselmoOn, ANSELMO_HOME, ANSELMO_LOOK, drawAnselmo, docesLista, docePreco, doceIngred, doceIdx, CAMI_CURSOS, CAMI_HOME, CAMI_LOOK, camiNivelCursos, normCamiCursos, drawCami, drawEspresso, JOCA_XP, JOCA_CURSOS, JOCA_HOME, jocaXp, jocaNivelXp, BASICAS, donoBasico, cursoDaniVis, JOCA_LOOK, drawJoca, avalTeto, avalEscala, TERRACO, fixosDe, vipTipos, doorFor, DOOR, terraco, drawPiano, drawPoltrona, drawFoyerTe, drawParedeTe, drawElevadorTe, drawLugarTe, drawPerson, makePeople, drawChair, iconeMudanca, avalFrac, AVAL_SIMPLES, AVAL_DECOR, normAval, avalNota, avalMedias, avalGeral, avalMovimento, avalMinimo, avalComentario, fmtNota, notaFaixa, gurugolCaixa, AVAL_COM, normAvalCom, buildGurugol, ABERTURA, Abertura, AB_ALT, AB_BASE, abEsc, AB_VIVO, aberturaVista, aberturaSom, drawAbertura, abrirAbertura, HISTORIA, HIST_CARDAPIO, HIST_DIVULGA, HIST_ENTREGA, LIBERA, liberaOf, ARCO, HIST_NOMES, normEquipe, upgradeCartao, cursoFeito, AVAL_POUCO, REFORMA, HIST, carencia, Conversa, drawConversa, falar, fluxoHistoria, falar, aberturaAtual: () => abertura };
+window.__lcc = { manualTracosItem, chuvaNaRua, CHEGADA, drawVipBadge, maisAjuda, buildRosa, buildBarraca, manualFicha, relampago, RELS_LS, RELS_MAX, relsLe, relsGuarda, relsApaga, relsTexto, relsCaixa, CADERNO, cadernoPaginas, cadernoTexto, upgradeIcon, cursoCabeca, DESENHO_BASE, tipoAparelho, TESTES, TESTE_LS, TESTE_EQ_PADRAO, TESTE_PESSOAS, testeEqNorm, testeEqPadrao, testeTarefas, testeVagas, testeNivelMax, testeNivel, testeDono, testeEfetivas, testeEqLe, testeEqGrava, buildTesteFase, testeRelatorio, buildTesteFim, DESAFIOS, MEDALHAS, normDesafios, MANUAL_ABAS, buildDesafios, DESAFIO_EST, ATU_TXT, atuEstado, atuVerifica, atuAplica, ENFEITE_MESA, enfeiteMesa, enfeiteDe, ENTREGA_CHEGA, drawEfoodFlash, drawMesinha, drawKitchen, TE_OURO, MARMJ_SLOTS, efoodFlashA, ab2Cam, ab2Cabe, ab2Tela, ab2Notas, AB_FX, AB2, AB2_CENAS, AB2_TE, ab2Terraco, ab2RuaAurora, ab2CozinhaAurora, ab2Gala, ab2Quarto, ab2Cozinha, ab2Banco, ab2RuaCasa, TRIO, drawTrio, rankAuto, rankNome, RANK_VOCE, drawBia, roupaBia, BIA_REACAO, BIA_ROUPA_COR, abBia, BRAULIO_LOOK, convCabeca, drawRetrato, drawRetratosTela, RETRATO, RETRATO_QUEM, RETRATO_POSE, EXPRESSOES, exprDe, exprAtual: () => EXPR, devRetratos, CONV_UI, socorroFalas, NOITE, HIST_RECOMENDA, HIST_NOTA, guiaPontos, guiaEstrelas, abreBoletim, drawVela, drawFala, CRITICO, HIST_CRITICO, normGuia, plantaBoato, drawCaderno, drawGarfo, ROSA, GERENTE, drawPetala, musicaPay, musicaDe, musicaOk, camiModoTudo, CAMI_TUDO, cafesLista, cafeIdx, cafeIngred, ANSELMO_CURSOS, LIA_CURSOS, liaCfg, normLiaCursos, normAnselmoCursos, anselmoCursoPreco, anselmoCursoVis, drinksLista, drinksTodos, drinkPreco, drinkIngred, drinkVagas, drinkPrep, MAQUINA_LUGAR, drawCafesEsp, drawCarrinhoBoasVindas, espressoTrabalho, bebExtra, devCenas, devAssistir, devFinal, tocaFinal, drawPlacaGuia, FINAL, finalCenas, histLiga, DEV_CAPS, drawIcon, liaOn, drawLia, LIA_HOME, LIA_LOOK, doceIcone, drawFino, TEMPOS, tempoMarcas, pedePrincipal, drawTempoTrilha, HIST_SOCORRO, HIST_EXIGENTE, EXIGENTE, LOUCA, vipDish, vipCook, casaBoa, exigRep, HIST_PLANTA, HIST_QUITOU, HIST_TETO, VONTADE, vontadeChance, vontadeDia, vontadeFalas, HIST_VONTADE_DOCE, HIST_VONTADE_CAFE, filaPos, queueRect, STATIONS, MANUAL, manualTracos, manualAberta, abrirManual, buildManual, fecharManual, semente, manualSemente, FECHA, efoodAberto, drawTable, camiMesasN, camiModoMesas, CAMI_MESAS_MAX, drawAventalCami, FISCAL, Fiscal, FISCAL_PONTOS, abrirDev, fecharDev, buildDev, passoJogo, devLivre, diaNoPonto, manutEmerg, manutFator, daniTaskDe, plateSlotsFor, queueYsFor, assentoSlow, AVENIDA, SABORES, cursoOk, INDUSTRIAL, PLATE_SLOTS, cozinhaSlots, upgradeDe, DECOR, DECOR_GRUPOS, TOALHA, LUXO, MOVEIS, movelNivel, normMoveis, luxoPts, luxoTot, luxoNivel, luxoForca, decorOf, normDecor, decorOn, decorCombina, decorPreco, decorSimplesVenda, DECOR_PRECO, FILA_ACOES, filaMax, MARMITA, RETIRADA, marmitaMao, drawMarmita, prateleiraPos, EFOOD_COR, AVAL_BRAVO, QUEUE, setShopTab: v => shopAbrir(v), setShopGrupo: g => shopGrupoAbrir(g), shopSecoes: () => SHOP_GRUPOS.map(g => shopSecoesVis(g)), TREINO, TREINO_PASSOS, TREINO_COR, Treino, treinoLugar, DICAS, dicaDe, dicaLigada, drawDica, HUD_LUCRO, hudEstrelas, drawHud, daniNaLoja, treinoPrimeiro, playCareer, buildMenu, introBanco, buildFalencia, BANCO, normEmprestimo, parcelaDe, devidoDe, jurosDe, tabelaDe, simulaEmprestimo, SEMANA, semanaOf, diaOf, FILA_JUSTA, PORTA, CHAIRS, PAT, CONTAS, INGRED, CARDAPIO, precoPrato, pratosDoPonto, precoCarta, vendeNoPonto, pratoBase, fritoBase, tecnicaDe, pratosCurso, PRATO_BASE, PRECO_BEB, cafePreco, sucoPreco, sucoIngred, cafePrecoDe, ROTULO_BASE, CURSOS, CURSO_AV, CURSO_DIA, CURSOS_ANTIGOS, degrauDe, degrausDe, tecFeita, tonhaoNivelAlc, tonhaoProgresso, tonhaoDegrausPonto, cursosAte, pontoIdx, daniXp, daniNivelXp, DANI_XP, DANI_CURSOS, CURSOS_SEMFIM, cursoOf, cursoNivel, normCursos, pratoAv, CARNES, drawDish, pratoSabido, pratoEstranho, ESTRANHO, EMPRATA, pratosSabidos, GOSTOS, GOSTOS_CAT, pedePrato, VEG, vegMov, MAIS, PONTOS_ACAO, GORJETA, DRINK_PRICE, MOVIMENTO, movimentoSalao, DIVULGA, DIVULGA_DIA, divulgaOf, contasDia, bomGoal, SALAO, PONTOS, pontoOf, MESA, mesaBox, mesaPreco, salaoLugares, mesaProblema, salaoCaminho, salaoProblema, salaoOrdena, salaoAuto, salaoVaga, salaoPerto, salaoTroca, EST, naEst, estSlots, salaoKit, salaoDevolucao, SALAO_SEMFIM, normSalao, setObst, OBST, pathOk, MAQUINA, BEBIDA_ESPERA, bebidaOf, MANUT, manutOf, manutChance, manutPreco, normManut, CLIMA, CLIMA_DIA, EVENTOS, eventoSemana, introManut, normPend, CALCADA, TW, HUDX, esperaAp, tableApproach, CRIT, STAFF, diariaDani, diariaJoca, cursosPay, DANI_TASKS, DANI_HANDS, daniTaskOk, TRASH, WASH, payroll, FOLHA_CORTE, folhaCorta, folhaCortes, folhaItens, listaE, pratosDe, couvertEffect, couvertOk, ambienteEffect, dishStock, normSave, Helper, JUICE, KITCHEN_SLOTS, handLayout, trayOk, upPreco, upSai, LUVAS, GALA, BIA_IDS, Game, Group, Table, Kitchen, Waitress, BIA_SPEED, DAYS, UPGRADES, CUSTOMER_TYPES, LAYOUT, PAL, Sfx, findPath, render, Rank, sortRows, cleanName, normName, CMD, ENDLESS, VIP, MULTA, rk, renderRank, openRank, closeRank, LS, lsGet, lsSet, loadSave, DEV, saveKey, devSync, divulgaAberta, CAIXA_MAX, VERSAO, normCaixa, caixaResumo, caixaTotais, copyText, PRATO, pratoPerde, pratoVapor, CARD_MESA, COMPACTA, CAMPAINHA, AR, trashCap, AVAL, AVAL_CRIT, avalMenu, cursosItem, DOCES, CAFES, cafeDe, DRINKS, drinkDe, drinkIdx, anselmoOn, ANSELMO_HOME, ANSELMO_LOOK, drawAnselmo, docesLista, docePreco, doceIngred, doceIdx, CAMI_CURSOS, CAMI_HOME, CAMI_LOOK, camiNivelCursos, normCamiCursos, drawCami, drawEspresso, JOCA_XP, JOCA_CURSOS, JOCA_HOME, jocaXp, jocaNivelXp, BASICAS, donoBasico, cursoDaniVis, JOCA_LOOK, drawJoca, avalTeto, avalEscala, TERRACO, fixosDe, vipTipos, doorFor, DOOR, terraco, drawPiano, drawPoltrona, drawFoyerTe, drawParedeTe, drawElevadorTe, drawLugarTe, drawPerson, makePeople, drawChair, iconeMudanca, avalFrac, AVAL_SIMPLES, AVAL_DECOR, normAval, avalNota, avalMedias, avalGeral, avalMovimento, avalMinimo, avalComentario, fmtNota, notaFaixa, gurugolCaixa, AVAL_COM, normAvalCom, buildGurugol, ABERTURA, Abertura, AB_ALT, AB_BASE, abEsc, AB_VIVO, aberturaVista, aberturaSom, drawAbertura, abrirAbertura, HISTORIA, HIST_CARDAPIO, HIST_DIVULGA, HIST_ENTREGA, LIBERA, liberaOf, ARCO, HIST_NOMES, normEquipe, upgradeCartao, cursoFeito, AVAL_POUCO, REFORMA, HIST, carencia, Conversa, drawConversa, falar, fluxoHistoria, aberturaAtual: () => abertura };
 window.requestAnimationFrame(frame);
 
 })();

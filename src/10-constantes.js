@@ -820,7 +820,6 @@ const MOVEIS = [
   { id:'linho',   name:'Toalhas de linho',     cost:600,  nivel:3, lux:2 },
   { id:'marmore', name:'Mesas de mármore',     cost:2000, nivel:4, lux:4 }
 ];
-function movelOf(id){ return MOVEIS.find(m => m.id === id); }
 function normMoveis(m){
   const out = {}; let ant = true;
   MOVEIS.forEach(x => { const v = !!(m && typeof m === 'object' && m[x.id]) && ant; out[x.id] = v ? 1 : 0; ant = v; });
@@ -2105,7 +2104,6 @@ const ARCO = [
             { q:'lia', s:'Na hora.' },
             { q:'dani', e:'alegre', s:'Ai, Bi, eu vou chorar em cima do doce!' },
             { q:'tonhao', e:'alegre', s:'Chora depois. Primeiro a estrela.' } ] } ];
-function arcoOf(id){ return ARCO.find(a => a.id === id) || null; }
 /* v9.1.1: o dia da carreira em que o save chegou ao ponto de agora (save.pontoDia); n = o dia que terminou (padrão: o anterior ao save.dia,
    porque o fim do dia já avançou o save.dia). O 1º dia no ponto é 1 */
 function diaNoPonto(sv, n){ return (n == null ? sv.dia - 1 : n) - sv.pontoDia + 1; }

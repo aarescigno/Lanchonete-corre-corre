@@ -240,7 +240,7 @@ function ab2TeBia(c,x,y,o){ abBia(c,x,y,Object.assign({ roupa:4, s:abEsc('bia',A
 Object.assign(AB2_CENAS, {
   /* 1, o telefone: close no telefone tocando; a câmera abre, a Bia entra enxugando as mãos, atende, arregala os olhos e leva a mão à boca; o Tonhão aparece no passa-pratos */
   telefone(c,p,T,cam){
-    const R = AB2_TE, Y = AB2.chao, K = AB2.k, sb = abEsc('bia',K);
+    const Y = AB2.chao, K = AB2.k, sb = abEsc('bia',K);
     const entra = abSuave(abSeg(p,0.2,0.4)), pega = abSuave(abSeg(p,0.34,0.43)), ouve = abSuave(abSeg(p,0.55,0.63)), boca = abSuave(abSeg(p,0.66,0.78));
     const bx = 1330 - 270 * entra, anda = entra > 0.001 && entra < 0.999, sac = T > 0 ? Math.sin(T * 9) * 3 : 0;
     const aD = pega <= 0 ? [4 + sac * 0.3,-20] : (pega < 0.5 ? abLerp([4,-20],[25,-32],pega * 2) : abLerp([25,-32],[11,-44],(pega - 0.5) * 2));
@@ -279,7 +279,7 @@ Object.assign(AB2_CENAS, {
   /* 2, a placa: o Tonhão, na escadinha, aperta o último parafuso da placa do Michelzão; desce um degrau e pergunta se está torta; a Bia, de braços cruzados, acha perfeita;
      o brilho passa pelo latão e as estrelas acendem; os dois se abraçam no pé do quadro */
   placa(c,p,T,cam){
-    const R = AB2_TE, Y = AB2.chao, K = AB2.k, st = abEsc('tonhao',K), sbi = abEsc('bia',K), est = AB_VIVO.est || 1, pl = R.placa;
+    const R = AB2_TE, Y = AB2.chao, K = AB2.k, st = abEsc('tonhao',K), est = AB_VIVO.est || 1, pl = R.placa;
     const desce1 = abSuave(abSeg(p,0.3,0.36)), desce2 = abSuave(abSeg(p,0.78,0.86)), apoia = abSuave(abSeg(p,0.7,0.9));
     const fy = 452 + 34 * desce1 + 34 * desce2, tx = 481 + 89 * apoia, bx = 215 + 240 * abSuave(abSeg(p,0.7,0.92));
     const gira = p < 0.3 && T > 0 ? Math.sin(T * 12) * 3 : 0, solta = abSuave(abSeg(p,0.3,0.4)), abraca = abSuave(abSeg(p,0.8,0.92));
@@ -356,7 +356,7 @@ function ab2AuSentado(c,x,y,s,drop,arms){
   const base = y + drop, hip = base - 34 * s;
   c.save(); c.beginPath(); c.rect(x - 300,-600,600,hip + 600); c.clip();
   c.translate(x,hip); c.scale(1.05,0.92); c.translate(-x,-hip);   // os ombros caídos
-  abBraulio(c,x,base,s,{ semPlaca:true, triste:true });
+  abBraulio(c,x,base,s,{ triste:true });
   arms(base);
   c.restore();
   [-1,1].forEach(d => {   // as pernas: os joelhos à frente, as canelas penduradas e os sapatos no chão
@@ -386,14 +386,14 @@ Object.assign(AB2_CENAS, {
           ab2Sombra(cc,bx,Y + 4,80,10,0.4);
           rr(cc,P.x - 10,474,P.w + 20,26,3); fs(cc,'#D9D0BE',3); cc.fillStyle = 'rgba(60,50,60,.22)'; cc.fillRect(P.x - 8,490,P.w + 16,8);   // o degrau da porta
           ab2AuSentado(cc,bx,by,s,drop,base => {
-            const k = senta, em = L(L([30,-62],[26,-62],0),[22,-48],k);
-            ab2BracoDe(cc,bx,base,s,[[18,-78],[30,-62],L(L([22,-110],[40,-80],0),[24,-46],k)],'#fff',pele);
+            const k = senta;
+            ab2BracoDe(cc,bx,base,s,[[18,-78],[30,-62],L([22,-110],[24,-46],k)],'#fff',pele);
             ab2BracoDe(cc,bx,base,s,[[-18,-78],[-30,-62],L([-22,-110],[-26,-46],k)],'#fff',pele);
             });
           ab2AuPanelinha(cc,bx,by + drop - 29 * s - 8,0.7 * s / 2.4);   // no colo, por cima dos joelhos
         } else {
           ab2Sombra(cc,bx,by + 4,80 * (s / sbr),10,0.4 * (0.4 + 0.6 * sai));
-          abBraulio(cc,bx,by,s,{ semPlaca:true, triste:p >= 0.38 });
+          abBraulio(cc,bx,by,s,{ triste:p >= 0.38 });
           // braço da colher (a direita dele): descansa, vai à boca, e depois sobe com o da panelinha para a cabeça
           const cd = L(L([26,-50],[7,-90],prova),[24,-106],maos), ce = L([-30,-52],[-24,-106],maos);
           ab2BracoDe(cc,bx,by,s,[[18,-78],[30,-66 - prova * 10],cd],'#fff',pele);
@@ -447,7 +447,7 @@ Object.assign(AB2_CENAS, {
 /* ---------- a cena 5, equipe: a foto do Terraço ---------- */
 // as posições da foto (x no chão da cena): atrás, a Cami, a Lia e o Anselmo (90% do tamanho, um pouco mais para dentro); na frente, a Dani, a Bia, o lugar do Tonhão e o Joca
 const AB2_EQ = { atras:{ y:472, k:0.9, cami:395, lia:605, anselmo:815 }, frente:{ y:520, dani:290, bia:500, tonhao:710, joca:920 }, tripe:[100,350] };
-// uma pessoa da equipe: a abPessoaFoto com os gestos (o: bracoD, bracoE, fala, olha, t) e o tamanho k
+// uma pessoa da equipe: a pessoa inteira, com os gestos (o: bracoD, bracoE, fala, olha, t) e o tamanho k
 function ab2EqPessoa(c,q,x,y,k,o){
   const s = abEsc(q,k * AB2.k);
   if (q === 'bia') return ab2TeBia(c,x,y,Object.assign({ s },o));
@@ -486,6 +486,17 @@ function ab2EqCoqueteleira(c,x,y,rot){
   c.restore();
 }
 // o quadro da cena 5 no andamento p (a foto desenha o mesmo, parado em p 0,6, no tamanho pequeno)
+// a foto (o quadro de p 0,6, parado) é desenhada uma vez numa folha à parte, do tamanho em que aparece
+let ab2EqCv = null;
+function ab2EqFoto(c,cf,sf){
+  const w = Math.max(1,Math.round(canvas.width * sf)), h = Math.max(1,Math.round(canvas.height * sf));
+  if (!ab2EqCv || ab2EqCv.width !== w || ab2EqCv.height !== h){
+    if (!ab2EqCv) ab2EqCv = document.createElement('canvas');
+    ab2EqCv.width = w; ab2EqCv.height = h;
+    const g = ab2EqCv.getContext('2d'); g.setTransform(w / TW,0,0,h / H,0,0); ab2EqQuadro(g,cf,0.6,0);
+  }
+  c.drawImage(ab2EqCv,0,0,TW,H);
+}
 function ab2EqQuadro(c,cam,p,T){
   const Y = AB2.chao, K = AB2.k, A = AB2_EQ, F = A.frente, B = A.atras, TR = A.tripe;
   const ajeita = abSuave(abSeg(p,0.32,0.4)), abre = abSuave(abSeg(p,0.3,0.45)), ri = abSuave(abSeg(p,0.34,0.42)), ergue = abSuave(abSeg(p,0.34,0.44)), segura = abSuave(abSeg(p,0.3,0.4));
@@ -510,7 +521,7 @@ function ab2EqQuadro(c,cam,p,T){
       // o Tonhão: atrás da câmera (curvado), corre até o lugar vazio e fica
       ab2Sombra(cc,tx,ty + 4,80,11,0.38);
       cc.save(); cc.translate(tx,ty); cc.rotate(corre > 0 ? 0 : -dobra); cc.translate(-tx,-ty);
-      abTonhao(cc,tx,ty,sc,{ flip:corre > 0 ? 1 : -1,t,andando:corre > 0.001 && corre < 0.999,ph:T * 14,olha:corre > 0 ? 1 : 1,
+      abTonhao(cc,tx,ty,sc,{ flip:corre > 0 ? 1 : -1,t,andando:corre > 0.001 && corre < 0.999,ph:T * 14,olha:1,
         bracoD:corre > 0 ? undefined : [[34,-76],[44,-72]] });
       cc.restore();
     },
@@ -520,7 +531,7 @@ function ab2EqQuadro(c,cam,p,T){
 Object.assign(AB2_CENAS, {
   /* 5, a equipe: o Tonhão, curvado atrás da câmera num tripé, aperta o botão e corre para o lugar vazio; a equipe se ajeita; o clique vira a foto, com os nomes embaixo de cada um */
   equipe(c,p,T,cam){
-    const Y = AB2.chao, K = AB2.k, pq = Math.min(p,0.6), Tq = p >= 0.6 ? 0 : T;   // a partir do clique, tudo para (o quadro de p 0,6)
+    const K = AB2.k, pq = Math.min(p,0.6), Tq = p >= 0.6 ? 0 : T;   // a partir do clique, tudo para (o quadro de p 0,6)
     const q = ab2EqQuadro(c,cam,pq,Tq);
     if (p >= 0.6){   // o clique: o clarão, o quadro escurece e a foto aparece no centro, numa moldura de madeira, com os nomes à mão embaixo de cada um
       const k = abSuave(abSeg(p,0.6,0.67)), sf = 0.54, pw = TW * sf, ph = H * sf, mg = 26, mb = 74, fw = 15;
@@ -531,7 +542,7 @@ Object.assign(AB2_CENAS, {
       rr(c,-W / 2,-Hh / 2,W,Hh,10); fs(c,'#7A4A22',4); rr(c,-W / 2 + fw - 3,-Hh / 2 + fw - 3,W - 2 * fw + 6,Hh - 2 * fw + 6,6); fs(c,'#5B3A22',2.4);
       rr(c,-W / 2 + fw,-Hh / 2 + fw,W - 2 * fw,Hh - 2 * fw,4); fs(c,'#F6EBD0',2);   // o passe-partout creme
       const px = -pw / 2, py = -Hh / 2 + fw + mg;
-      c.save(); c.translate(px,py); c.scale(sf,sf); c.beginPath(); c.rect(0,0,TW,H); c.clip(); ab2EqQuadro(c,cf,0.6,0); c.restore();
+      c.save(); c.translate(px,py); c.scale(sf,sf); ab2EqFoto(c,cf,sf); c.restore();
       c.strokeStyle = PAL.tinta; c.lineWidth = 2.4; c.strokeRect(px,py,pw,ph);
       const A = AB2_EQ, ny0 = py + ph + 20, ny1 = py + ph + 46;   // os nomes: os de trás numa linha, os da frente na de baixo
       [['Cami',A.atras.cami,ny0],['Lia',A.atras.lia,ny0],['Anselmo',A.atras.anselmo,ny0],['Dani',A.frente.dani,ny1],['Bia',A.frente.bia,ny1],['Tonhão',A.frente.tonhao,ny1],['Joca',A.frente.joca,ny1]].forEach((n,i) => {
@@ -604,17 +615,16 @@ Object.assign(AB2_CENAS, {
   /* 6, a escola: duas crianças de mochila chegam correndo (a sineta) e entram pelo portão aberto; a Dani mexe a panela e mostra a colher; a criança do banquinho prova,
      fecha os olhos e sobem corações; a Dani ri e bate palmas, e o vapor sobe da panela */
   escola(c,p,T,cam){
-    const K = AB2_CASA, Y = AB2.chao, Yc = AB2_ES.chao, sk = abEsc('biaCrianca',1.38 * 0.7), sf = abEsc('biaCrianca',1.38 * 0.85), sd = abEsc('dani',1.38 * 0.7), Pn = AB2_ES.panela;
+    const Y = AB2.chao, Yc = AB2_ES.chao, sk = abEsc('biaCrianca',1.38 * 0.7), sf = abEsc('biaCrianca',1.38 * 0.85), sd = abEsc('dani',1.38 * 0.7), Pn = AB2_ES.panela;
     const ent = abSuave(abSeg(p,0.285,0.305)), entrou = [ent,ent], prova = abSuave(abSeg(p,0.55,0.62)) * (1 - abSuave(abSeg(p,0.76,0.82))), provou = abSuave(abSeg(p,0.58,0.66));
     // a mão da Dani: repouso, a panela (mexendo), a colher no alto, a criança, de volta à panela, e as palmas
     const mex = abSuave(abSeg(p,0.3,0.34)) * (1 - abSuave(abSeg(p,0.4,0.43))), mostra = abSuave(abSeg(p,0.4,0.46)) * (1 - abSuave(abSeg(p,0.5,0.56))), dar = abSuave(abSeg(p,0.5,0.58)) * (1 - abSuave(abSeg(p,0.76,0.82)));
     const palmas = abSuave(abSeg(p,0.82,0.88)), ri = p >= 0.8 ? 1 : 0, sx = T > 0 ? Math.sin(T * 5) * 7 * mex : 0;
     let hand = [AB2_ES.dani - 15.5 * sd,Yc - 17 * sd];
     const alvoPanela = [652 + sx,Yc - 92 + sx * 0.1], alvoAlto = [636,352], alvoCrianca = [626,388];
-    hand = abLerp(hand,alvoPanela,Math.max(mex,palmas > 0 ? 0 : 0));
+    hand = abLerp(hand,alvoPanela,mex);
     if (mostra > 0) hand = abLerp(hand,alvoAlto,mostra);
     if (dar > 0) hand = abLerp(hand,alvoCrianca,dar);
-    const guarda = p > 0.56 && p < 0.58 ? 0 : 0;
     let colher = null;   // na mão da Dani entre 0,3 e 0,82, fora da panela
     const seg = mex > 0 || mostra > 0 || dar > 0 || (p > 0.3 && p < 0.82);
     if (seg && p < 0.82){
@@ -637,7 +647,7 @@ Object.assign(AB2_CENAS, {
         }
         if (prova > 0 || provou > 0) ab2Mimos(cc,AB2_ES.crianca[2] + 4,Yc - 20 - 127 - 4,T,provou * (1 - abSeg(p,0.9,1) * 0.6));
       } });
-    return { dani:[AB2_ES.dani,Yc - AB_ALT.dani * 0.7 - 6,0] };
+    return { dani:[AB2_ES.dani,Yc - AB_ALT.dani * AB2.k * 0.7 + 4,110] };
   }
 });
 
@@ -713,7 +723,7 @@ function ab2VaFrente(c,T){
 /* a varanda do Terraço, à noite. o: { T, pisca (0 a 1: a estrela do meio brilha forte), gente(c): as pessoas (no meio, na frente do parapeito) } */
 function ab2Varanda(c,cam,o){
   o = o || {};
-  const T = o.T || 0, V = AB2_VA;
+  const T = o.T || 0;
   ab2Camada(c,cam,0.5,() => ab2VaCeu(c,T,o.pisca || 0));
   ab2Camada(c,cam,0.7,() => ab2VaCidade(c,T,false));
   ab2Camada(c,cam,0.85,() => ab2VaCidade(c,T,true));
@@ -800,7 +810,7 @@ Object.assign(AB2_CENAS, {
           cc.strokeStyle = 'rgba(34,32,28,.5)'; cc.lineWidth = 1.5; cc.beginPath(); cc.moveTo(P.x - 7,hy - 2); cc.lineTo(P.x + 3,hy - 2); cc.moveTo(P.x - 7,hy + 4); cc.lineTo(P.x + 3,hy + 4); cc.stroke();
         }
         ab2Sombra(cc,bx - 14,Y + 3,82,13,0.42);
-        ab2Vivo(cc,bx,Y,T,0,() => abBia(cc,bx,Y,{ roupa:1,t:T,olha:-1.8 * virou,moving:anda,ph:T * 10,maos:[[-15,-18],[ml[0],ml[1],(10 + ml[0]) / 2,(-30 + ml[1]) / 2 + 6]] }));
+        ab2Vivo(cc,bx,Y,T,0,() => abBia(cc,bx,Y,{ s:sb,roupa:1,t:T,olha:-1.8 * virou,moving:anda,ph:T * 10,maos:[[-15,-18],[ml[0],ml[1],(10 + ml[0]) / 2,(-30 + ml[1]) / 2 + 6]] }));
         ab2Notinhas(cc,bx + 46,Y - 236,T,1 - abSeg(p,0.36,0.44));
         if (entra > 0.02){
           ab2Sombra(cc,kx - 8,ky + 3,50,9,0.4 * vem); cc.save(); cc.beginPath(); cc.rect(corte,-200,TW + 400,H + 400); cc.clip(); kid(cc); cc.restore();   // entrando: na frente de tudo
@@ -810,7 +820,7 @@ Object.assign(AB2_CENAS, {
         abColher(cc,cabo,ponta,mao.concat('#6B3F25'),3.8 * sb,volta < 0.5 && tira < 0.5 ? AB_COR.molho : (estende > 0.6 && volta < 0.5 ? AB_COR.molho : PAL.madeira));   // a colher por cima de tudo, com o molho até a criança provar
       } });
     if (ti > 0){ c.globalAlpha = ti; txt(c,'Fim',TW / 2,56,80,PAL.mostarda,'center',FD,10); c.globalAlpha = 1; }
-    return { bia:[bx,Y - AB_ALT.bia * K - 8,-180] };
+    return { bia:[bx,Y - AB_ALT.bia * K - 8,-230] };
   }
 });
 

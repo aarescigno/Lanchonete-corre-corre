@@ -45,7 +45,7 @@ Não usar na abertura: a pétala à mostra; a rosa no cabelo da Bia (é só da r
 - **Legenda:** uma linha, até 60 letras, em y = 548, 24 px, creme com contorno escuro, sobre um degradê escuro só nos 130 px de baixo (0 a 0,6 de opacidade). Entra em `legDe` segundos (padrão 0,6) com 0,4 s de transparência. Cena com `leg:''` não tem degradê.
 - **Bolinhas das cenas:** 11, em y = 584, pequenas (raio 3; a atual, 4,5). "toque para seguir" à direita, 13 px, só na cena 1.
 - **Balões:** os de hoje (`abBalao`), desenhados no espaço da tela (a cabeça de quem fala passa pela câmera), para a letra não mudar de tamanho. Nunca cobrem o rosto de ninguém.
-- **Transições** (`sai`, nos últimos 0,5 s da cena; nada disso com movimento reduzido): `corte` (seco), `escuro` (como hoje), `flash` (branco), `passa` (a próxima cena entra por uma cortina lateral, por `clip`), `iris` (um círculo fecha num ponto e a próxima cena abre dele), `segue` (a próxima cena começa no mesmo quadro: nenhuma transição).
+- **Transições** (`sai`, nos últimos 0,5 s da cena; nada disso com movimento reduzido): `corte` (seco), `escuro` (como hoje), `passa` (a próxima cena entra por uma cortina lateral, por `clip`), `iris` (um círculo fecha num ponto e a próxima cena abre dele), `segue` (a próxima cena começa no mesmo quadro: nenhuma transição).
 - **Paleta por momento:** infância, dourado e creme (`#F6E7C1`, `#F2C23D`, `#E88A4A`); Casa Aurora, vinho e cobre (`#7A2E3A`, `#C97B4A`, `#F4EFE6`); a perda, azul da noite (`#1E2A4A`, `#3A3F6E`, `#9FB4D8`); a virada, âmbar sobre azul (`#F2A53A` sobre `#2A315A`). As cores das pessoas não mudam.
 
 ## 4. O roteiro (textos exatos)

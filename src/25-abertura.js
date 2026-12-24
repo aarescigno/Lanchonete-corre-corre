@@ -4,7 +4,7 @@
    a pessoa de costas, a equipe da foto, o telefone, a placa do Michelzão, a roseira e o balão de fala. Também as tabelas de altura (AB_ALT, AB_BASE), as cores (AB_COR) e o ritmo
    de piscar e falar (AB_VIVO). v8.6.1 (revisão estética): alturas pela tabela AB_ALT, gestos com objetos, piscar e falar. v11.18: as cenas antigas do final saíram daqui.
    ============================================================ */
-const AB_COR = { rosa:'#C8506A', petala:'#E8457A', noite:'#1E2A4A', noite2:'#3A3F6E', aurora:'#7A2E3A', ouro:'#F2C23D', molho:'#C2362B', segredo:'#F2A53A' };
+const AB_COR = { rosa:'#C8506A', petala:'#E8457A', noite:'#1E2A4A', noite2:'#3A3F6E', aurora:'#7A2E3A', ouro:'#F2C23D', molho:'#C2362B' };
 // altura de cada um na cena, em px do chão ao alto da cabeça (sem a touca), e a mesma altura no desenho em escala 1
 const AB_ALT = { rosa:210, bia:210, biaCrianca:130, tonhao:230, braulio:230, dani:200, joca:215, cami:205, anselmo:220, lia:200 };   // v11: a equipe da foto e a Dani adulta
 const AB_BASE = { rosa:63, bia:73.5, biaCrianca:46, tonhao:114, braulio:115, dani:63, joca:63, cami:63, anselmo:63, lia:63 };
@@ -91,8 +91,7 @@ function abTonhao(c,x,y,s,o){
   c.fillStyle = PAL.tinta; [-70,-58,-46].forEach(b => { circ(c,-6,b,1.8); c.fill(); circ(c,6,b,1.8); c.fill(); });
   c.beginPath(); c.moveTo(-10,-82); c.lineTo(0,-73); c.lineTo(10,-82); c.closePath(); fs(c,PAL.formica,2);
   // braço da frente (direito); o aceno e o muque sobem aos poucos (g)
-  if (o.braco === 'aceno') abBraco(c,[[19,-76],abLerp([25,-44],[36,-112 + Math.sin((o.t || 0) * 9) * 5],g)],roupa,pele);
-  else if (o.braco === 'flex'){
+  if (o.braco === 'flex'){
     const e = abLerp([22,-60],[42,-72],g), m = abLerp([25,-44],[44,-104],g);
     if (g < 0.5) abBraco(c,[[19,-76],e,m],roupa,pele);
     else {
@@ -101,7 +100,6 @@ function abTonhao(c,x,y,s,o){
       rr(c,e[0] - 5,e[1] - 7,11,14,3); fs(c,'#E9E4D8',1.6);   // a dobra da manga
     }
   }
-  else if (o.braco === 'mexe') abBraco(c,[[19,-76],[36,-70],o.mao || [44,-58]],roupa,pele);
   else abBraco(c,[[19,-76]].concat(o.bracoD || [[25,-44]]),roupa,pele);   // v11.13: bracoD (os pontos do braço da frente)
   // cabeça
   const hy = -98;
@@ -160,28 +158,14 @@ function abBraulio(c,x,y,s,o){
   if (fala){ ell(c,0,hy+10.5,3.2,1.2 + fala * 2.2); fs(c,'#7A2E2E',1.5); }
   else { c.lineWidth = 1.8; c.beginPath(); if (o.triste) c.arc(0,hy+13,3.5,Math.PI + 0.3,TAU - 0.3); else c.arc(0,hy+9,3.5,0.3,Math.PI-0.3); c.stroke(); }
   // os braços seguram a plaquinha na frente do peito, erguida (o: ergue de 0 a 1)
-  if (o.semPlaca){ c.restore(); return; }   // v11.13: a abertura nova posa os braços e a placa por fora
-  const up = (o.ergue || 0) * 5;
-  abBraco(c,[[-18,-78],[-22,-56 - up]],'#fff',pele);
-  abBraco(c,[[18,-78],[22,-56 - up]],'#fff',pele);
-  rr(c,-24,-80 - up,48,40,5); fs(c,'#5A3A22',2.4);
-  rr(c,-19,-75 - up,38,30,3); fs(c,'#7A5232',1.6);
-  star(c,0,-60 - up,12,AB_COR.ouro);
   c.restore();
 }
 
 // panela (y: o fundo); o vapor é cinza-azulado com contorno, para aparecer na parede clara; brilho: o molho reluz
-function abPanela(c,x,y,w,T,vapor,cor,brilho){
+function abPanela(c,x,y,w,T,vapor,cor){
   rr(c,x - w/2,y - 50,w,52,8); fs(c,'#8E99A6',3);
   rr(c,x - w/2 - 6,y - 56,w + 12,10,4); fs(c,'#B9C2CC',2.5);
   c.fillStyle = cor || AB_COR.molho; ell(c,x,y - 52,w/2 - 4,5); c.fill();
-  if (brilho){
-    const gl = c.createRadialGradient(x,y - 54,4,x,y - 54,w * 0.7); gl.addColorStop(0,'rgba(255,214,110,' + (0.6 * brilho) + ')'); gl.addColorStop(1,'rgba(255,214,110,0)');
-    c.fillStyle = gl; c.fillRect(x - w * 0.7,y - 54 - w * 0.7,w * 1.4,w * 0.7);
-    c.globalAlpha = brilho * (RM ? 0.8 : 0.6 + Math.sin(T * 5) * 0.3);
-    c.fillStyle = '#FFF4C2'; ell(c,x - w * 0.12,y - 53,w * 0.16,2); c.fill(); ell(c,x + w * 0.16,y - 52,w * 0.08,1.5); c.fill();
-    c.globalAlpha = 1;
-  }
   if (vapor){
     c.lineCap = 'round';
     for (let i=0;i<3;i++){
@@ -302,17 +286,6 @@ function abRoseira(c,x,y,s,T){
   [[-40,-48],[-8,-72],[30,-58],[44,-30],[-22,-20],[6,-38],[24,-82]].forEach((f,i) => abFlor(c,f[0],f[1] + (RM ? 0 : Math.sin(T * 1.5 + i) * 1.2),7));
   c.restore();
 }
-// uma pessoa da equipe na foto da parede (de avental), no tamanho da cena vezes k
-function abPessoaFoto(c,q,x,y,k){
-  const s = abEsc(q,k);
-  if (q === 'bia') return abBia(c,x,y,{ s,t:0 });
-  if (q === 'tonhao') return abTonhao(c,x,y,s,{ t:0 });
-  if (q === 'dani') return abDani(c,x,y,{ s,t:0 });
-  const L = { joca:[JOCA_LOOK,'#B9BDC4','#1F4E8C'], cami:[CAMI_LOOK,'#8A1F3D','#1E1D21'], anselmo:[ANSELMO_LOOK,'#FFFFFF','#1E1D21'], lia:[LIA_LOOK,'#FFFFFF','#9FB8A8'] }[q];
-  drawPerson(c,L[0],x,y,{ s,shirt:L[1],t:0 });
-  abAvental(c,x,y,s,L[2]);
-  if (q === 'lia'){ c.save(); c.translate(x,y); c.scale(s,s); circ(c,0,-57,6.4); fs(c,'#1B1512',1.8); c.beginPath(); c.arc(0,-43,12.6,Math.PI * 1.08,Math.PI * 1.92); c.lineTo(12,-46); c.quadraticCurveTo(0,-51,-12,-46); c.closePath(); fs(c,'#D9A21B',1.8); c.restore(); }
-}
 // mistura duas cores #rrggbb (k de 0 a 1)
 function abMistura(a,b,k){
   const h = s => [1,3,5].map(i => parseInt(s.substr(i,2),16)), x = h(a), y = h(b);
@@ -326,7 +299,7 @@ function abBalao(c,s,ax,ay,dx){
   const U = AB_UI, lin = treinoLinhas(c,s,U.falaW,U.fala);
   c.font = U.fala + 'px ' + FB;
   const w = Math.max.apply(null,lin.map(l => c.measureText(l).width)) + 34, h = lin.length * U.linha + 22;
-  const x = clamp(ax + (dx || 0) - w/2,16,TW - 16 - w), y = Math.max(10,ay - 22 - h);
+  const y = Math.max(10,ay - 22 - h), lim = 990 + 214 * clamp((y - 84) / 40,0,1), x = clamp(ax + (dx || 0) - w/2,16,lim - w);
   const bx = clamp(ax,x + 22,x + w - 22);
   c.beginPath(); c.moveTo(bx - 12,y + h - 2); c.lineTo(ax,Math.max(ay,y + h + 12)); c.lineTo(bx + 12,y + h - 2); c.closePath(); fs(c,'#fff',3);
   rr(c,x,y,w,h,16); fs(c,'#fff',3);
