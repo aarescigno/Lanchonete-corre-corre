@@ -72,3 +72,8 @@ troca(C,"[['#E8B43A',-1],['#D9644A',1],['#F4E8D0',-1]].forEach((c,i) => {   // a
 troca(HU,"  if (grp.juiceOpen && grp.juicePending > 0){\n    const jx = bx + 4, jy = t.cy + 2;","  const alt = (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0) + (grp.cafeBalao ? 34 : 0) + (grp.doceBalao ? 52 : 0) + (grp.cafeEspBalao ? 34 : 0) + (grp.drinkOpen ? 34 : 0);\n  const y0 = Math.min(t.cy + 2,554 - alt);\n  if (grp.juiceOpen && grp.juicePending > 0){\n    const jx = bx + 4, jy = y0;")
 troca(HU,"cy = t.cy + 2 + (grp.juiceOpen","cy = y0 + (grp.juiceOpen",5)
 troca(HU,"ctx.save(); ctx.translate(bx + 4,cy + 6); ctx.scale(dp * 1.4,dp * 1.4);","ctx.save(); ctx.translate(Math.min(bx + 4,752 - (w - 8) * 1.4),cy + 6); ctx.scale(dp * 1.4,dp * 1.4);")
+# contador da bebida self-service: com 5 ou 6 lugares, a esquerda da mesinha (os coracoes do lugar 1 passam onde ele estava)
+troca(C,"ctx.save(); ctx.translate(x+28,y-50); ctx.scale(p,p);","ctx.save(); ctx.translate(x-40,y-12); ctx.scale(p,p);")
+troca(C,"ctx.save(); ctx.translate(x+30,y-50); ctx.scale(p,p);","ctx.save(); ctx.translate(x-34,y-12); ctx.scale(p,p);")
+troca(HU,"[g.bia, g.dani, g.joca].some(q => q.hands","[g.bia, g.dani, g.joca, g.cami].some(q => q.hands")
+troca(HU,"[g.bia, g.dani, g.joca].some(p => p.hands","[g.bia, g.dani, g.joca, g.cami].some(p => p.hands")

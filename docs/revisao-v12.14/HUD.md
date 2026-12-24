@@ -168,3 +168,17 @@ Dois cuidados ao aplicar: os consertos do trio e do cantor mudam também onde se
 - A tela em pé e o celular deitado: as capturas são todas em 1220×600 (a tela é a mesma, só menor).
 - O conserto da jiboia da industrial (A1) e a S8 não têm conserto testado.
 - Na HUD-8 (movimento reduzido), só as linhas foram lidas; não houve captura com a preferência ligada.
+
+## Acrescentado pelo coordenador (24/12)
+
+### HUD-11 · O balão da mesa e o da espera somem quando quem leva é a Cami
+- **Tipo:** bug
+- **Gravidade:** baixa
+- **Onde:** src/22-salao-hud.js:376 (`dish`, "Minhas mesas") e :618 (`suco`, o coquetel do Terraço)
+- **O que acontece:** o balão branco "a caminho" procura o item na mão da Bia, da Dani e do Joca, e esquece a Cami. Quando ela pega o prato ou o coquetel, o balão desaparece até ela servir.
+- **Prova:** CONFIRMADO por leitura das duas linhas (`[g.bia, g.dani, g.joca]`); a Cami leva os dois (15-dani.js:275 e `thinkMesas`).
+- **Conserto:** `[g.bia, g.dani, g.joca, g.cami]` nas duas.
+- **Teste:** com um `dish` do grupo só na mão da Cami, `drawTableOverlay` chama `drawDish`; idem o `suco` na espera.
+
+### Complemento do HUD-2 · o contador da bebida self-service
+Com as marcas na linha do grupo, os corações do lugar 1 cobrem a bolinha verde do contador. Testado e conferido na industrial e na Avenida: em `drawAguasEspera` (21-cenario.js:475), `translate(x-40,y-12)` no lugar de `x+28,y-50`; na jarra (:1364), `translate(x-34,y-12)` no lugar de `x+30,y-50`. A torneira da Garagem não muda.
