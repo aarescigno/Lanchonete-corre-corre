@@ -72,8 +72,9 @@ function render(g, ctx){
   drawKitchen(ctx,g,tm);
   if (g.noite && !menu){ ctx.fillStyle = 'rgba(14,20,52,.08)'; ctx.fillRect(0,0,TW,H); }   // v10.10: a noite da estrela: o véu escuro por baixo das pessoas
   if (g.clima === 'chuva' && !menu && chuvaNaRua(g.ponto)) drawChuvaFundo(ctx,tm);
-  if (g.clima === 'feriado' && !menu) drawBandeirinhas(ctx);
-  if (g.evento === 'junina' && !menu) drawBandeirinhas(ctx,BAND_JUNINA,tm); else if (g.evento === 'jogo' && !menu) drawBandeirinhas(ctx,BAND_JOGO,tm);   // v10.6
+  const rua = !terraco(g) && !menu;
+  if (g.clima === 'feriado' && rua) drawBandeirinhas(ctx);
+  if (g.evento === 'junina' && rua) drawBandeirinhas(ctx,BAND_JUNINA,tm); else if (g.evento === 'jogo' && rua) drawBandeirinhas(ctx,BAND_JOGO,tm);   // v10.6
 
   // destaque de mesa durante arrasto/seleção
   if (g.hover && (g.drag || g.sel)){
@@ -83,7 +84,7 @@ function render(g, ctx){
     ctx.fillStyle = g.hoverOk ? 'rgba(62,155,90,.14)' : 'rgba(194,54,43,.12)'; ctx.fill(); ctx.restore();
   }
   if (g.sel && !g.drag){
-    g.tables.forEach(t => { if (t.free && t.seats >= g.sel.size){ ctx.save(); ctx.strokeStyle = 'rgba(62,155,90,' + (0.35+0.25*Math.sin(tm*6)) + ')'; ctx.lineWidth = 3; ctx.setLineDash([6,5]); rr(ctx,t.cx-t.hx-10,t.cy-60,t.hx*2+20,128,14); ctx.stroke(); ctx.restore(); } });
+    g.tables.forEach(t => { if (t.free && t.seats >= g.sel.size){ ctx.save(); ctx.strokeStyle = 'rgba(62,155,90,' + (RM ? 0.6 : 0.35+0.25*Math.sin(tm*6)) + ')'; ctx.lineWidth = 3; ctx.setLineDash([6,5]); rr(ctx,t.cx-t.hx-10,t.cy-60,t.hx*2+20,128,14); ctx.stroke(); ctx.restore(); } });
   }
 
   // lista de desenháveis ordenados por y
@@ -133,20 +134,21 @@ function render(g, ctx){
   if (g.marmitaOk && !menu) items.push({ y:RETIRADA.balcao.y + 50, f:() => glowSprite(ctx,g,'retirada',ctx => drawRetirada(ctx,g,tm)) });
   const mus = !menu && terraco(g) ? g.save.equipe.musica : 0;   // v10.4: a música ao vivo (só nos dias de jogo)
   if (decorOn(g,'luminaria') && !edDesenho) g.tables.forEach(t => { if (t.open) items.push({ y:t.cy - 100, f:() => drawLuminaria(ctx,t.cx,Math.max(112,t.cy - 112)) }); });   // (v11.16.1: a cúpula em escala 0,8, sem o cone de luz; o brilho vai no tampo)   // v10.7: as luminárias sobre as mesas e o lustre no centro do teto (atrás das pessoas)
-  if (decorOn(g,'lustre') && !edDesenho) items.push({ y:LUXO_LUSTRE.y - 40, f:() => drawLustre(ctx,LUXO_LUSTRE.x,LUXO_LUSTRE.y,tm) });
+  if (decorOn(g,'lustre') && !edDesenho) items.push({ y:LUXO_LUSTRE.y - 40, f:() => drawLustre(ctx,lustreX(g),LUXO_LUSTRE.y,tm) });
   if (terraco(g)) items.push({ y:TERRACO.piano.y1, f:() => drawPiano(ctx,g,mus === 2) });   // v10: o piano de cauda (obstáculo fixo)
   if (g.maquinaOn) items.push({ y:STATIONS.maquina.rect.y + STATIONS.maquina.rect.h, f:() => glowSprite(ctx,g,'maquina',ctx => drawMaquina(ctx,g,tm,menu)) });
   if (g.save.equipe.couvert && !menu) items.push({ y:528, f:() => drawMusico(ctx,g,tm) });
   if (mus === 2) items.push({ y:TERRACO.piano.y1 + 2, f:() => drawPianista(ctx,g,tm) });
-  if (mus === 1) items.push({ y:528, f:() => drawTrio(ctx,g,tm) });
+  if (mus === 1) items.push({ y:398, f:() => drawTrio(ctx,g,tm) });
   if ((g.save.equipe.tv || g.save.equipe.som) && !menu) items.push({ y:532, f:() => drawAmbiente(ctx,g,tm) });
   const comEgg = (d,q) => { const p = g.eggP(q); return p ? Object.assign(Object.create(d),{ egg:p }) : d; };   // v12.12: a dancinha dos 5 toques vai no objeto que chega ao desenho (a lógica não muda)
   if (g.fiscal && g.fiscal.ativo && !menu) items.push({ y:g.fiscal.y, f:() => drawFiscal(ctx,comEgg(g.fiscal,'fiscal'),tm) });   // v9.4 (v12.12.1: a dancinha dele)
   if (g.dani.active && !menu) items.push({ y:g.dani.y, f:() => drawDani(ctx,comEgg(g.dani,'dani'),tm) });
   if (g.joca.active && !menu) items.push({ y:g.joca.y, f:() => drawJoca(ctx,comEgg(g.joca,'joca'),tm) });   // v9.2
   if (g.cami.active && !menu) items.push({ y:g.cami.y, f:() => drawCami(ctx,comEgg(g.cami,'cami'),tm) });   // v9.3
+  const festa = menu ? null : g.evento === 'junina' ? BAND_JUNINA : !terraco(g) ? null : g.evento === 'jogo' ? BAND_JOGO : g.clima === 'feriado' ? BAND_FERIADO : null;
+  if (festa) items.push({ y:BAND_POSTES.y, f:() => drawPostesFesta(ctx,g,g.evento ? tm : 0,festa) });
   items.sort((a,c) => a.y - c.y).forEach(it => it.f());
-  if (g.evento === 'junina' && !menu) drawBandeirinhasSalao(ctx,g,tm);   // v10.6
   if (g.clima === 'chuva' && !menu){
     if (chuvaNaRua(g.ponto)) drawChuvaPingos(ctx,tm);
     else { const cl = relampago(tm); if (cl > 0){ ctx.fillStyle = 'rgba(255,255,255,' + (0.10*cl) + ')'; ctx.fillRect(-1000,0,3000,540); } }   // v12.11.1: o clarão leve na tela toda
@@ -162,11 +164,11 @@ function render(g, ctx){
     if (grp.state !== 'queue') return;
     if (g.drag && g.drag.moved && g.drag.g === grp) return;
     if (QUEUE.max >= 5){   // v9.6.9: corações menores, à direita do grupo, na altura do balão do pedido
-      drawHearts(ctx,grp,grp.x + 52,grp.y-64,tm,0.75);
-      if (grp.vipAberto) drawVipBadge(ctx,grp.x-45,grp.y-63,tm,vipPlaca(grp));
+      drawHearts(ctx,grp,grp.x + (grp.slot ? 78 : 0),grp.y + (grp.slot ? -6 : 15),tm,0.75);   // o lugar 1 leva embaixo: à direita dele fica a mesinha da bebida
+      if (grp.vipAberto) drawVipBadge(ctx,grp.x-50,grp.y-4,tm,vipPlaca(grp));
     } else if (grp.vipAberto){ drawHearts(ctx,grp,grp.x+14,grp.y-64,tm); drawVipBadge(ctx,grp.x-45,grp.y-63,tm,vipPlaca(grp)); }
     else drawHearts(ctx,grp,grp.x,grp.y-64,tm);
-    if (grp.aguarda && !grp.path.length) drawWaitBadge(ctx,grp.x + (grp.vipAberto ? 63 : 50),grp.y-66,tm,grp.piso);
+    if (grp.aguarda && !grp.path.length){ if (QUEUE.max >= 5) drawWaitBadge(ctx,grp.x + 64,grp.y-29,tm,grp.piso); else drawWaitBadge(ctx,grp.x + (grp.vipAberto ? 66 : 53),grp.y-66,tm,grp.piso); }
     if (!menu) drawPedidoEspera(ctx,g,grp,tm);
   });
   g.retirada.forEach(grp => { drawHearts(ctx,grp,grp.x,grp.y-62,tm,0.6); if (!menu) drawRetiradaBalao(ctx,g,grp,tm); });
@@ -197,8 +199,8 @@ function render(g, ctx){
         ctx.font = f.size + 'px ' + FB;
         const ls = String(f.text).split('\n'), lh = f.size + 5;   // v9.6.4: o balão pode ter várias linhas (\n)
         const w = Math.max.apply(null, ls.map(l => ctx.measureText(l).width)) + 18, x = clamp(f.x, w/2 + 4 - g.cam, W - w/2 - 4);
-        rr(ctx,x - w/2,f.y - 13,w,26 + (ls.length - 1)*lh,9); ctx.fillStyle = '#FFFDF6'; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = f.color; ctx.stroke();
-        ls.forEach((l, i) => txt(ctx,l,x,f.y + i*lh,f.size,PAL.tinta,'center',FB));
+        const by = Math.max(f.y,108); rr(ctx,x - w/2,by - 13,w,26 + (ls.length - 1)*lh,9); ctx.fillStyle = '#FFFDF6'; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = f.color; ctx.stroke();
+        ls.forEach((l, i) => txt(ctx,l,x,by + i*lh,f.size,PAL.tinta,'center',FB));
       } else
       txt(ctx,f.text,f.x,Math.max(f.y,170),f.size,f.color,'center',FD,4);   // v9.6.9: nunca acima de y 170
       ctx.globalAlpha = 1;

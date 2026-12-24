@@ -1,5 +1,7 @@
 # Varredura de sobreposições (iniciada em 17/11)
 
+**Os achados abaixo saíram na v12.14.4 (24/12, `docs/spec-v12.14.4.md`), menos a A1 (a jiboia da área industrial), que fica como está.**
+
 Pedido do usuário, 17/11: "Vai pesquisando por outras sobreposições etc e problemas similares a esses em outros níveis também. Provavelmente a sessão vai estourar, então deixa marcado pra recomeçar quando a sessão liberar".
 
 **Como retomar:** leia só este arquivo. Siga a lista **Falta conferir** de cima para baixo; cada achado entra em **Achados** (ponto, o que encosta em quê, onde no código, sugestão), e o item sai da lista. No fim, os achados viram uma spec (planejar com o Opus: as decisões vão ao usuário), como as seções 6 e 7 da `docs/spec-v11.16.1.md`. A área industrial já está coberta por essa spec (seção 6); aqui só entra o que ela não cobre.

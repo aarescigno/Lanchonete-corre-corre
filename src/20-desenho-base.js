@@ -607,7 +607,7 @@ function drawComida(ctx,k,carne,av){
   if (av === undefined || av === null) av = pratoAv(k, COMIDA_CURSOS, COMIDA_PONTO) && !(pr && pr.semAv);
   const kk = DESENHO_BASE[k] || k;   // os pratos veganos e vegetarianos reusam o desenho do prato com carne
   let dx = 0, dy = 0;   // onde fica o detalhe do avançado
-  if (pr && pr.fino){ drawFino(ctx,k,av); return; }   // v10.2
+  if (pr && pr.fino){ drawFino(ctx,k,av); if (pr.veg) drawVegSelo(ctx, pr.vegano); return; }   // v10.2
   if (pr && pr.cat === 'junina'){ drawJunino(ctx,k); return; }   // v10.6
   if (drawEstrada(ctx,k,av)) return;   // v12.10.1
   if (drawAvenida(ctx,k,av)) return;   // v12.8
@@ -1036,7 +1036,7 @@ function drawPerson(ctx,p,x,y,o){
   // braços
   ctx.lineCap = 'round';
   const armCol = shirt;
-  const upY = o.handUp ? -52 + Math.sin((o.t||0)*9) * 4 : -17;
+  const upY = o.handUp ? -52 + (RM ? 0 : Math.sin((o.t||0)*9) * 4) : -17;
   const lv = o.lava ? Math.sin((o.t||0)*11) : 0;   // lavando: os dois braços vão para a frente (a pia) e balançam
   const bE = o.bracoE || (o.lava ? [[-2,-24-lv*2],[19+lv*4,-24+lv*2]] : [[-15.5,-17]]);
   const rX = o.lava ? 20-lv*4 : 15.5, rY = o.lava ? -24-lv*2 : -17;   // o braço esquerdo pode ir a outro lugar: (cotovelo e) mão, sem contar o ombro
@@ -1169,7 +1169,7 @@ function drawBia(ctx,b,x,y,o){
   if (rp >= 3){ ctx.beginPath(); ctx.moveTo(-10,-32+bob); ctx.lineTo(10,-32+bob); ctx.lineTo(11.5,-19); ctx.lineTo(-11.5,-19); ctx.closePath(); fs(ctx,blusa,2.2); }
   // braços: a manga cobre uma parte do braço (camiseta curta, camisa dobrada, o resto longa); a mão é sempre de pele
   ctx.lineCap = 'round';
-  const wave = o.wave ? Math.sin((o.t||0)*8) * 5 : 0;
+  const wave = o.wave && !RM ? Math.sin((o.t||0)*8) * 5 : 0;
   const lv = o.lava ? Math.sin((o.t||0)*11) : 0;   // lavando: braços à frente, balançando em direção à pia
   let aE = o.lava ? [-2+lv*4+18,-24+lv*2] : [-15,-18], aD = o.wave ? [19+wave,-52] : (o.lava ? [20-lv*4,-24-lv*2] : [15,-18]);
   if (o.wave && o.wa != null){ const k = o.wa; aD = [15 + (4 + wave) * k,-18 - 34 * k]; }   // o aceno entra aos poucos (abertura)

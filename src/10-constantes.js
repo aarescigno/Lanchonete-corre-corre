@@ -266,11 +266,11 @@ const JOCA_CURSOS = [
   { id:'espresso', nome:'Barista: espresso',      preco:350, nivel:3, item:true, pay:100 },
   { id:'cafesEsp', nome:'Cafés especiais',        preco:600, nivel:4, dep:'espresso', item:true, pay:125 }   // v10.3: coado, prensa francesa e cold brew (CAFES.metodos)
 ];
-const JOCA_HOME = { x:640, y:515 };
+const JOCA_HOME = { x:672, y:531 };
 /* v9.3, a Cami (atendimento; o Joca passa o bastão para ela na Avenida): chega no nível 1 e sobe só por curso (o salário sobe junto):
    nível = 1 + cursos feitos. O 2º curso (v9.6) abre o modo "Minhas mesas": o jogador marca até CAMI_MESAS_MAX mesas como dela no editor do salão
    (`salao.mesas[i].cami = 1`) e, no cartão, escolhe entre "Tarefas" e "Minhas mesas" (`equipe.camiModo`) */
-const CAMI_HOME = { x:590, y:515 };
+const CAMI_HOME = { x:498, y:530 };
 const CAMI_CURSOS = [
   { id:'agil', nome:'Atendimento ágil',     preco:400, nivel:3 },
   { id:'mesa', nome:'Atendimento de mesa',  preco:600, nivel:3, dep:'agil' },
@@ -1870,8 +1870,8 @@ const EGG = { toques:5, folga:1, dura:1.2, quem:['bia','tonhao','dani','joca','c
   lia:{ x:16, cima:68, baixo:30 },   // só a cabeça, vezes a escala dela
   /* v12.12.1 (docs/spec-v12.12.1.md): o fiscal, os músicos, a Bia grande do menu, a campainha do balcão e a festa */
   fiscal:{ x:15, cima:64, baixo:2 },   // g.fiscal.x ± 15, de y − 64 a y + 2
-  musico:{ x:186, lx:16, y0:440, y1:528 },   // o do couvert (drawMusico)
-  trio:{ lx:14, y0:464, y1:534 },   // cada um do trio, em TRIO[i].x (os três somam na mesma conta)
+  musico:{ x:250, lx:16, y0:440, y1:528 },   // o do couvert (drawMusico)
+  trio:{ lx:14, y0:328, y1:398 },   // cada um do trio, em TRIO[i].x (os três somam na mesma conta)
   pianista:{ dx:60, dy:98, lx:16, cima:64 },   // em TERRACO.piano.x0 + dx, y0 + dy (os pés)
   menu:{ lx:34, y0:375, y1:522 },   // a Bia grande do menu, em TW − 170
   campainha:{ x:754, y:214, r:12 },   // a campainha de balcão (fora de todas as estações)
@@ -2116,7 +2116,7 @@ const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.14.3';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.14.4';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */

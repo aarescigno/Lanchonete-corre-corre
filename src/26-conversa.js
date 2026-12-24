@@ -66,7 +66,8 @@ function drawConversa(c, g, conv){
   const lin = treinoLinhas(c, f.s, U.w, U.texto);
   const cab = 30 + (f.nota ? 22 : 0), h = Math.max(cab + lin.length * U.linha + 30, 92), RW = RETRATO.larg;   // v11.5: o retrato pede 84 px a mais de largura e uma altura mínima
   c.font = U.texto + 'px ' + FB;
-  const w = Math.max(220, Math.max.apply(null, lin.map(l => c.measureText(l).width)) + 40) + RW;
+  let w = Math.max(220, Math.max.apply(null, lin.map(l => c.measureText(l).width)) + 40) + RW;
+  if (f.nota){ c.font = 'italic ' + U.nota + 'px ' + FB; w = Math.max(w, c.measureText('(' + f.nota + ')').width + 40 + RW); }
   let x = clamp(a[0] - w/2, 16, TW - 16 - w), y = Math.max(12, a[1] - 24 - h) + (1 - ent) * 12;
   const ev = conv.evita, cruza = () => ev && x < ev.x + ev.w && x + w > ev.x && y < ev.y + ev.h && y + h > ev.y;
   if (cruza()){ x = Math.max(16, ev.x - w); if (cruza()) y = ev.y + ev.h; }   // v9.0.1: o balão desvia do botão Pular

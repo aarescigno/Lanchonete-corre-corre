@@ -10,9 +10,9 @@ const desenha=(H)=>{ const rec=[]; H.ctx.fillText=(t,x,y)=>rec.push({t:String(t)
 { const H=jogo(), {g}=H; g.fx=[]; g.addText(300,120,'TESTE_ALTO',  '#000',18);
   const r=desenha(H).filter(x=>x.t==='TESTE_ALTO'); ok(r.length>0 && r.every(x=>x.y>=170),'texto em y 120 é desenhado em 170 ('+r.map(x=>x.y)+')'); }
 
-// (b) dois addText no mesmo ponto ficam a 24 px
+// (b) addText no mesmo ponto empilha de 20 em 20 px (v12.14.4)
 { const H=jogo(), {g}=H; g.fx=[]; g.addText(300,300,'A','#000',18); g.addText(300,300,'B','#000',18); g.addText(310,300,'C','#000',18);
-  const t=g.fx.filter(f=>f.k==='text'); ok(t[1].y-t[0].y===24 && t[2].y-t[0].y===48,'empilham 24 px para baixo ('+t.map(f=>f.y)+')');
+  const t=g.fx.filter(f=>f.k==='text'); ok(t[1].y-t[0].y===20 && t[2].y-t[0].y===40,'empilham 20 px para baixo ('+t.map(f=>f.y)+')');
   g.addText(900,300,'D','#000',18); ok(g.fx[g.fx.length-1].y===300,'texto longe não empilha'); }
 
 // (c) crachá: some depois de 20 s e volta no dia seguinte

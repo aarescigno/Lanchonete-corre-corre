@@ -623,7 +623,8 @@ class Game {
   /* ---------- efeitos ---------- */
   addText(x, y, text, color, size){
     // v9.6.9: textos próximos não se empilham: o novo nasce 24 px abaixo (até 3 vezes)
-    for (let n=0;n<3 && this.fx.some(f => f.k === 'text' && !f.box && f.life > 0.7 && Math.abs(f.x - x) < 60 && Math.abs(Math.max(f.y,170) - y) < 22);n++) y += 24;
+    y = Math.max(y, 191);   // sobe ~21 px e para em 170, onde a tela o segura
+    for (let n=0;n<7 && this.fx.some(f => f.k === 'text' && !f.box && f.life > 0.35 && Math.abs(f.x - x) < 90 && Math.abs(f.y - y) < 20);n++) y += 20;
     this.fx.push({ k:'text', x, y, vy:-38, life:1.3, max:1.3, text, color:color||PAL.tinta, size:size||18 });
   }
   /* brilho de confirmação no desenho do objeto tocado (key: mesa, prato, grupo ou nome da estação/botão) */
@@ -650,7 +651,7 @@ class Game {
   }
   updateFx(dt){
     for (const f of this.fx){
-      if (f.k === 'text'){ f.life -= dt; f.y += f.vy*dt; f.vy *= 0.97; }
+      if (f.k === 'text'){ f.life -= dt; f.y += f.vy*dt; f.vy *= Math.pow(0.97, dt * 60); }
       else if (f.k === 'coin'){
         if (f.delay > 0){ f.delay -= dt; continue; }
         f.life += dt; f.vy += 300*dt; f.x += f.vx*dt; f.y += f.vy*dt;
@@ -1074,7 +1075,7 @@ class Game {
     g.path = [{ x:DOOR.x, y:DOOR.y + 4 }];
     this.groups.push(g);
     this.stats.spawned++; this.stats.full++;
-    this.addText(QUEUE.x, DOOR.y + 12, 'Lotado!', PAL.perigo, 24);
+    this.addText(QUEUE.x - 34, 526, 'Lotado!', PAL.perigo, 24);
     Sfx.tone(260, 0.18, 'triangle', 0.07, 0, 170);
     if (this.mode === 'semfim'){ this.stats.lost++; this.loseStar(); }
     return null;
@@ -2829,7 +2830,7 @@ class Game {
     vale('lia', L.x - E.lia.x * L.s, L.x + E.lia.x * L.s, L.y - E.lia.cima * L.s, L.y - E.lia.baixo * L.s, L.y);
     const f = this.fiscal, F = E.fiscal; if (f) vale('fiscal', f.x - F.x, f.x + F.x, f.y - F.cima, f.y + F.baixo, f.y);   // v12.12.1
     const M = E.musico; vale('musico', M.x - M.lx, M.x + M.lx, M.y0, M.y1, 528);
-    TRIO.forEach(q => vale('trio', q.x - E.trio.lx, q.x + E.trio.lx, E.trio.y0, E.trio.y1, 534));
+    TRIO.forEach(q => vale('trio', q.x - E.trio.lx, q.x + E.trio.lx, E.trio.y0, E.trio.y1, E.trio.y1));
     const P = TERRACO.piano, Q = E.pianista, px = P.x0 + Q.dx, py = P.y0 + Q.dy; vale('pianista', px - Q.lx, px + Q.lx, py - Q.cima, py, py);
     return best;
   }

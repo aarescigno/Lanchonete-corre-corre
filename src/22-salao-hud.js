@@ -235,7 +235,7 @@ function drawTable(ctx,g,t,tm,menu){
     ctx.beginPath(); ctx.moveTo(cx-4,cy+5); ctx.lineTo(cx+4,cy+5); ctx.lineTo(cx,cy-5); ctx.closePath(); fs(ctx,PAL.creme,1.4);
   }
   if (grp && grp.critico && grp.caderno > 0 && grp.seated && seats[0]) drawCaderno(ctx,seats[0].x + 13,seats[0].y - 4,tm,RM,1.8);   // v10.9: a pista do crítico (v12.13.4: maior e mais baixo, abaixo do rosto)
-  if (g.noite && !menu && t.open) drawVela(ctx,t.cx + t.hx * 0.5,t.cy - 2,tm,RM);   // v10.10: a vela de cada mesa aberta na noite da estrela
+  if (g.noite && !menu && t.open) drawVela(ctx,t.cx + (t.hx > 60 ? 0 : 4),t.cy - 14,tm,RM);   // v10.10: a vela de cada mesa aberta na noite da estrela
   if (t.cami && (menu || g.camiMesasOn)) drawAventalCami(ctx,t.cx + t.hx - 22,t.cy - 4);   // v9.6: o avental vinho da Cami no tampo
   // toalhinha da comanda (do pedido até o grupo sair)
   if (grp && grp.cmd >= 0 && grp.seated){
@@ -301,15 +301,23 @@ function drawHearts(ctx,grp,x,y,tm,k){
     if (i < grp.hearts){
       const last = (i === grp.hearts - 1) && grp.patLeft < 2.5 && isFinite(grp.patLeft) && !grp.piso;
       const pulse = last && !RM ? 1 + 0.25*Math.sin(tm*14) : 1;
-      heart(ctx,hx,y,6.2*pulse*(k || 1), last && Math.floor(tm*6)%2 ? '#ff9a8d' : '#E5384A');
+      heart(ctx,hx,y,6.2*pulse*(k || 1), last && !RM && Math.floor(tm*6)%2 ? '#ff9a8d' : '#E5384A');
     } else heart(ctx,hx,y,5.4*(k || 1),'rgba(255,255,255,.55)','rgba(34,32,28,.45)');
   }
 }
-/* v10, a trilha dos tempos (a refeição completa, sem texto): 4 marcas sob os corações, na ordem bebida, entrada, principal, sobremesa. Pendente: contorno cinza;
+/* v12.14.4: o x da plaquinha dos tempos: em cima da mesa; perto do balcão de drinks, ao lado dele (sem encostar na plaquinha da mesa vizinha) */
+function trilhaX(g,t){
+  const lado = STATIONS.drinks.rect.x - 41;
+  if (!g.anselmoAtivo || t.cy > 330 || t.cx <= lado) return t.cx;
+  const viz = Math.max(0, ...g.tables.filter(o => o !== t && o.cy < 330 && o.cx < t.cx).map(o => o.cx));
+  return Math.min(t.cx, Math.max(lado, viz + 74));
+}
+/* v10, a trilha dos tempos (a refeição completa, sem texto): 4 marcas numa plaquinha em cima dos corações (v12.14.4), só depois do pedido, na ordem bebida, entrada, principal, sobremesa. Pendente: contorno cinza;
    o que o grupo espera agora: pulsa (parado com prefers-reduced-motion); servido: cheio, verde, amarelo ou vermelho pela nota; o que a casa não serve: um tracinho */
 function drawTempoTrilha(ctx,grp,x,y,tm){
   const ms = tempoMarcas(grp);
-  if (!ms) return;
+  if (!ms || grp.state === 'reading' || grp.state === 'wantOrder') return;
+  rr(ctx,x - 35,y - 9.5,70,19,9); fs(ctx,'#FBFAF5',1.6);
   ms.forEach((m,i) => {
     const mx = x + (i - 1.5) * 16;
     if (m.est === 'nao'){ ctx.strokeStyle = 'rgba(34,32,28,.55)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(mx-4,y); ctx.lineTo(mx+4,y); ctx.stroke(); return; }
@@ -359,8 +367,8 @@ function drawTableOverlay(ctx,g,t,tm,menu){
   }
   if (!grp || grp.state === 'toTable' || grp.state === 'leaving' || !t.open) return;
   drawHearts(ctx,grp,t.cx,t.cy-70,tm);
-  if (grp.tempos) drawTempoTrilha(ctx,grp,t.cx,t.cy-54,tm);   // v10
-  if (grp.vipAberto) drawVipBadge(ctx,t.cx-60,t.cy-70,tm,vipPlaca(grp));   // v10.9: o crítico disfarçado não leva plaquinha
+  if (grp.tempos) drawTempoTrilha(ctx,grp,trilhaX(g,t),t.cy-88,tm);   // v10
+  if (grp.vipAberto){ const pl = vipPlaca(grp); ctx.save(); ctx.translate(t.cx - (pl ? 66 : 60),t.cy-70); if (pl) ctx.scale(0.86,0.86); drawVipBadge(ctx,0,0,tm,pl); ctx.restore(); }   // v10.9: o crítico disfarçado não leva plaquinha
   const pul = RM ? 1 : 1 + 0.12*Math.sin(tm*7);
   ctx.save(); ctx.translate(bx,by);
   if (grp.state === 'reading'){
@@ -373,7 +381,7 @@ function drawTableOverlay(ctx,g,t,tm,menu){
   } else if (grp.state === 'ordered'){
     // comida pronta (v8.3.4): o prato do grupo no balão; verde pulsando no balcão, branco na mão da Bia ou da Dani
     const pr = g.kitchen.plates.find(p => p && p.group === grp);
-    if (pr || [g.bia, g.dani, g.joca].some(q => q.hands.some(h => h.kind === 'dish' && h.group === grp))){
+    if (pr || [g.bia, g.dani, g.joca, g.cami].some(q => q.hands.some(h => h.kind === 'dish' && h.group === grp))){
       if (pr) ctx.scale(pul,pul);
       drawBubble(ctx,0,0,18,pr ? PAL.ok : '#fff'); drawDish(ctx,grp.pratoVez,0,0,0.85,false,grp.carnes && grp.carnes[0]);   // v10: o prato do tempo da vez
       if (grp.exigente && grp.tempo !== 0) star(ctx,12,-13,5.5,PAL.mostarda);   // v10.1: o prato da casa
@@ -381,8 +389,10 @@ function drawTableOverlay(ctx,g,t,tm,menu){
   }
   ctx.restore();
   if (grp.coffee){ drawIcon(ctx,'coffee',t.cx - t.hx - 10,t.cy - 56,0.9); }
+  const alt = (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0) + (grp.cafeBalao ? 34 : 0) + (grp.doceBalao ? 52 : 0) + (grp.cafeEspBalao ? 34 : 0) + (grp.drinkOpen ? 34 : 0);
+  const y0 = Math.min(t.cy + 2,554 - alt);
   if (grp.juiceOpen && grp.juicePending > 0){
-    const jx = bx + 4, jy = t.cy + 2;
+    const jx = bx + 4, jy = y0;
     const jp = (RM || !grp.esperaSuco) ? 1 : 1 + 0.1*Math.sin(tm*9);
     ctx.save(); ctx.translate(jx,jy); ctx.scale(jp,jp);
     rr(ctx,-14,-15,40,28,9); fs(ctx,'#fff',2.2);
@@ -392,15 +402,15 @@ function drawTableOverlay(ctx,g,t,tm,menu){
   }
   if (grp.doceBalao){   // v9.2: terminou de comer e espera os doces (os que faltam, em ordem)
     const falta = grp.doces.slice(grp.docesDados), dp = RM ? 1 : 1 + 0.1*Math.sin(tm*9), w = 14 + 20 * falta.length;
-    const cy = t.cy + 2 + (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0) + (grp.cafeBalao ? 34 : 0);
-    ctx.save(); ctx.translate(bx + 4,cy + 6); ctx.scale(dp * 1.4,dp * 1.4);   // v9.6.6: 1,4× maior (o ícone sai em escala 1,0)
+    const cy = y0 + (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0) + (grp.cafeBalao ? 34 : 0);
+    ctx.save(); ctx.translate(Math.min(bx + 4,752 - (w - 8) * 1.4),cy + 6); ctx.scale(dp * 1.4,dp * 1.4);   // v9.6.6: 1,4× maior (o ícone sai em escala 1,0)
     rr(ctx,-14,-15,w + 6,28,9); fs(ctx,'#fff',2.2);
     falta.forEach((id, i) => drawIcon(ctx,'doce',3 + 20 * i,1,0.72,doceIdx(id)));
     ctx.restore();
   }
   if (grp.cafeEspBalao){   // v9.3: terminou de comer e espera os cafés da máquina de espresso (os que faltam, em ordem)
     const falta = grp.cafes.slice(grp.cafesDados), cp = RM ? 1 : 1 + 0.1*Math.sin(tm*9), w = 14 + 20 * falta.length;
-    const cy = t.cy + 2 + (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0) + (grp.cafeBalao ? 34 : 0) + (grp.doceBalao ? 52 : 0);
+    const cy = y0 + (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0) + (grp.cafeBalao ? 34 : 0) + (grp.doceBalao ? 52 : 0);
     ctx.save(); ctx.translate(bx + 4,cy); ctx.scale(cp,cp);
     rr(ctx,-14,-15,w + 6,28,9); fs(ctx,'#fff',2.2);
     falta.forEach((id, i) => drawIcon(ctx,'cafeesp',3 + 20 * i,1,0.72,cafeIdx(id)));
@@ -408,14 +418,14 @@ function drawTableOverlay(ctx,g,t,tm,menu){
   }
   if (grp.drinkOpen){   // v9.5: os drinks do Anselmo que faltam, em ordem (o balão pulsa depois da refeição)
     const falta = grp.drinks.slice(grp.drinksDados), dp = (RM || !grp.esperaSuco) ? 1 : 1 + 0.1*Math.sin(tm*9), w = 14 + 20 * falta.length;
-    const cy = t.cy + 2 + (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0) + (grp.cafeBalao ? 34 : 0) + (grp.doceBalao ? 52 : 0) + (grp.cafeEspBalao ? 34 : 0);
+    const cy = y0 + (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0) + (grp.cafeBalao ? 34 : 0) + (grp.doceBalao ? 52 : 0) + (grp.cafeEspBalao ? 34 : 0);
     ctx.save(); ctx.translate(bx + 4,cy); ctx.scale(dp,dp);
     rr(ctx,-14,-15,w + 6,28,9); fs(ctx,'#fff',2.2);
     falta.forEach((id, i) => drawIcon(ctx,'drink',3 + 20 * i,1,0.72,drinkIdx(id)));
     ctx.restore();
   }
   if (grp.cafeBalao){   // v9: o motorista que acabou de comer espera o cafezinho antes da conta
-    const cp = RM ? 1 : 1 + 0.1*Math.sin(tm*9), cy = t.cy + 2 + (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0);
+    const cp = RM ? 1 : 1 + 0.1*Math.sin(tm*9), cy = y0 + (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0);
     ctx.save(); ctx.translate(bx + 4,cy); ctx.scale(cp,cp);
     rr(ctx,-14,-15,34,28,9); fs(ctx,'#fff',2.2);
     drawIcon(ctx,'coffee',3,0,0.75);
@@ -423,7 +433,7 @@ function drawTableOverlay(ctx,g,t,tm,menu){
   }
   const vb = grp.vontadeBalao;
   if (vb){   // v10.5.3: a vontade da freguesia: o doce ou a xícara de espresso apagados (cinza, meia opacidade); não dá para atender e não se clica
-    const cy = t.cy + 2 + (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0) + (grp.cafeBalao ? 34 : 0) + (grp.doceBalao ? 52 : 0) + (grp.cafeEspBalao ? 34 : 0) + (grp.drinkOpen ? 34 : 0);
+    const cy = y0 + (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0) + (grp.cafeBalao ? 34 : 0) + (grp.doceBalao ? 52 : 0) + (grp.cafeEspBalao ? 34 : 0) + (grp.drinkOpen ? 34 : 0);
     ctx.save(); ctx.translate(bx + 4,cy + 6); ctx.globalAlpha = 0.5;
     const vp = (RM ? 1 : 1 + 0.1*Math.sin(tm*9)) * (vb === 'doce' ? 1.4 : 1); ctx.scale(vp,vp);
     rr(ctx,-14,-15,40,28,9); fs(ctx,'#d8d4cc',2.2);
@@ -557,9 +567,9 @@ function drawHud(ctx,g,tm){
   const tray = g.bia.tray;
   const lay = g.bia.layout() || [g.bia.hands.slice(0,1), g.bia.hands.slice(1,2)];
   const poch = !!g.up.pochete;   // v12.13: a Pochete: um 3º quadrinho menor com as comandas
-  txt(ctx,tray === 'grande' ? 'BANDEJA GRANDE · MÃO' : tray ? 'BANDEJA · MÃO' : 'MÃOS',749,553,tray === 'grande' ? 9 : 10,'#cfc7b0','center',FB);
+  txt(ctx,tray ? 'BANDEJA · MÃO' : 'MÃOS',749,553,10,'#cfc7b0','center',FB);
   if (poch) txt(ctx,'POCHETE',817,553,8,'#cfc7b0','center',FB);
-  if (g.save.rosa) for (let i=0;i<ROSA.max;i++) drawPetala(ctx,(tray === 'grande' ? 683 : 690) + i*13,552,0.85,-0.5 + i*0.9,i >= g.bia.petalas);   // v10.8: as pétalas na mão (as que faltam, apagadas), à esquerda do rótulo
+  if (g.save.rosa) for (let i=0;i<ROSA.max;i++) drawPetala(ctx,690 + i*13,552,0.85,-0.5 + i*0.9,i >= g.bia.petalas);   // v10.8: as pétalas na mão (as que faltam, apagadas), à esquerda do rótulo
   for (let i=0;i<(poch ? 3 : 2);i++){
     const small = i === 2, hx = 700 + i*48, its = lay[i] || [], bw = small ? 34 : 40;
     rr(ctx,hx,558,bw,36,8); fs(ctx,its.length ? PAL.creme : '#3b362e',2.2);
@@ -615,9 +625,9 @@ function filaPos(g,a){
 function drawPedidoEspera(ctx,g,grp,tm){
   if (!grp.pediu || grp.path.length) return;
   const o = g.maq.find(q => q.group === grp);
-  const leva = [g.bia, g.dani, g.joca].some(p => p.hands.some(h => h.kind === 'suco' && h.group === grp));
+  const leva = [g.bia, g.dani, g.joca, g.cami].some(p => p.hands.some(h => h.kind === 'suco' && h.group === grp));
   if (!o && !leva) return;
-  const x = QUEUE.x + 90, y = QUEUE.ys[grp.slot] - 64, pronto = o && o.t <= 0;
+  const x = QUEUE.x + 96, y = QUEUE.ys[grp.slot] - (QUEUE.max >= 5 ? 29 : 64), pronto = o && o.t <= 0;
   const p = pronto && !RM ? 1 + 0.1 * Math.sin(tm*8) : 1;
   ctx.save(); ctx.translate(x,y); ctx.scale(p,p);
   drawBubble(ctx,0,0,15,pronto ? PAL.ok : g.bebida.id === 'saborizada' ? SABORES[grp.sabor].bal : '#fff');   // v9.1: o balão da água saborizada leva a cor do sabor

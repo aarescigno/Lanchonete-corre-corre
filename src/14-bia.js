@@ -207,7 +207,7 @@ class Waitress {
     this.x = clamp(this.x, -CALCADA.w, W); this.y = clamp(this.y, 0, H);
   }
   fail(msg){
-    this.g.addText(this.x, this.y - 82, msg, PAL.alerta, msg === '?' ? 26 : 15);
+    this.g.addText(Math.min(this.x, 690), this.y - 82, msg, PAL.alerta, msg === '?' ? 26 : 15);
     this.qT = 0.9;
     Sfx.tone(200, 0.12, 'square', 0.04);
   }
