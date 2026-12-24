@@ -1,8 +1,8 @@
-# Revisão completa do código (v12.14): pausada em 24/12
+# Revisão completa do código (v12.14)
 
 Pedido do usuário em 23/12: uma spec de revisão completa, com bugs e melhoras. A revisão é a sessão de planejar (Opus); os achados conferidos viram a spec. Pausada a pedido do usuário, para poupar o limite. Nada em `src/` mudou.
 
-**Para retomar:** leia este arquivo, o `ROTEIRO.md` e os achados prontos. Faltam as áreas abaixo; depois, conferir os achados, fechar as decisões com o usuário e escrever a spec. As pastas de `prova/` das áreas incompletas são rascunho não conferido.
+**Para retomar:** leia este arquivo, o `ROTEIRO.md` e os achados prontos. Faltam as áreas abaixo; depois, conferir os achados, fechar as decisões com o usuário e escrever a spec.
 
 | Área | O que é | Situação |
 |---|---|---|

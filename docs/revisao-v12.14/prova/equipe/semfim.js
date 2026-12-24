@@ -1,4 +1,0 @@
-const load=require('/home/user/Lanchonete-corre-corre/tests/harness.js');
-const H=load({historia:true, store:{lcc2_save:JSON.stringify({cardV:1,histV:1,capV:6,cap:9,dia:40,maxDay:40,bank:100,v10:1,tonDeg:1,torneira:true,conversa:null,daniXp:1,corta:true,divulga:'redes',equipe:{tonhao:4,dani:4,joca:4,cami:1},daniCursos:{confCaseira:1},salao:{ponto:'avenida'},libera:{confeitaria:2,joca:2,cami:2,anselmo:2}})}});
-const {g,L,store}=H; const v=()=>{ const s=JSON.parse(store.lcc2_save||'{}'); return JSON.stringify({ton:s.equipe.tonhao,dani:s.equipe.dani,joca:s.equipe.joca,divulga:s.divulga,bank:s.bank}); };
-g.setState('menu'); console.log('disco antes  ',v(),'corta',g.save.corta); g.startEndless(); g.begin(); console.log('Turno sem fim: cortes',JSON.stringify(g.unpaid)); g.encerrar&&0; g.setState('menu'); console.log('disco depois ',v());

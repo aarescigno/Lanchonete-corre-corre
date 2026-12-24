@@ -1,7 +1,0 @@
-const {jogo,abre,todos,txt}=require('./base.js');
-for(const [de,cap] of [['garagem',4],['industrial',6],['avenida',9]]){ const H=jogo(de,{bank:99999,cap,salao:{ponto:de}}),{g,L,els}=H; while(g.lugaresTot+4<=g.ponto.lugares&&g.buyMesa(4)); g.notaSave(5);
- g.guardarMesa(0); g.moverMesa(0,g.save.salao.mesas[0].x+20,g.save.salao.mesas[0].y); const c=abre(H,'mudanca'), bs=todos(c,e=>e.tagName==='BUTTON'); const t=bs.map(txt).join(' | '), m=txt(c).match(/R\$ (\d+)/g); const b0=g.save.bank, l0=g.lugaresTot, id0=g.ponto.id;
- const alvo=bs.find(b=>/Mudar|mudan/i.test(txt(b))); if(alvo){ alvo.fire('click'); let b2=todos(els['shop-grid'],e=>e.tagName==='BUTTON'&&/Confirmar|Mudar|Sim/i.test(txt(e))); if(g.ponto.id===id0&&b2[0]) b2[0].fire('click'); }
- console.log(id0,'→',g.ponto.id,'| cartão:',t,m,'| saiu',b0-g.save.bank,'| lugares',l0,'→',g.lugaresTot,'teto',g.ponto.lugares);
- const b1=g.save.bank; abre(H,'salao'); const u=todos(els['shop-grid'],e=>e.tagName==='BUTTON'&&txt(e)==='Desfazer')[0]; console.log('   Desfazer aceso logo depois da mudança:',!u.disabled); u.fire('click'); console.log('   depois de Desfazer: lugares',g.lugaresTot,'teto',g.ponto.lugares,'| problema:',L.salaoProblema(g.save.salao.mesas,g.ponto),'| caixa',g.save.bank-b1);
- const r=L.normSave(JSON.parse(JSON.stringify(g.save))); console.log('   ao recarregar o save: mesas',g.save.salao.mesas.length+(g.save.salao.estoque||[]).length,'→',r.salao.mesas.length+(r.salao.estoque||[]).length,'caixa',r.bank-g.save.bank); }
