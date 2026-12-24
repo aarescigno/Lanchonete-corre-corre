@@ -202,6 +202,7 @@ A cena final animada (oito cenas, no motor da abertura), os créditos, a placa n
 | 20a | As dancinhas escondidas (os 5 toques na equipe) | v12.12 | feita em 28/11 (`docs/spec-v12.12.md`; `smoke128`; `g.eggs`, `danca`, `eggAt`) |
 | 20b | Os outros segredos e a dança da equipe | v12.12.1 | feita em 28/11 (`docs/spec-v12.12.1.md`; `smoke129`; `g.dancou`, `g.festa`) |
 | 21a | As melhorias novas da Bia | v12.13 | feita em 01/12 (`docs/spec-v12.13.md`; `smoke131`; `upPreco`, `upSai`, `handLayout` com a Pochete) |
+| 24d | A lojinha e os textos certos | v12.14.3 | feita em 24/12 (`docs/spec-v12.14.3.md`; `smoke139`; `shopFoco`, `avisoCurso`) |
 
 ## Etapa 1a — Jogo justo: dá para não perder ninguém (v7.1)
 > **Feita em 15/10 (v7.1, `docs/spec-v7.1.md`).** Decisões: A + B; no Turno sem fim vale o ritmo da fila justa, sem o piso; ícone "aguardando mesa" sim. A medição mostrou que, com a equipe, a maior parte das perdas era a espera pelo prato, e não a fila. O que sobra é o limite de louça nos dias de 6 mesas: o bot afiado só chega ao alvo (0 perdidos em 94% dos dias) comprando o Jogo de pratos primeiro. A louça não mudou; se jogadores reclamarem da espera pelo prato, a etapa 1b pode rever `dishStock` ou a mecânica D. Metas sem mudança.
@@ -2200,3 +2201,9 @@ Retorno do usuário em 03/12: o Anselmo é lento na Avenida e faz perder cliente
 
 ## Etapa 24f — As cenas e a leveza (v12.14.5)
 - **24f, v12.14.5** (`docs/spec-v12.14.5.md`): abertura e final sem defeitos, menos trabalho por quadro, limpeza. **Modelo:** Sonnet, esforço médio.
+
+## Etapa 24 — A revisão completa da v12.14 (24a, testes; 24b a 24g, v12.14.1 a v12.14.6)
+Pedido do usuário em 23/12: revisar todo o código atrás de bugs e melhoras. Dez áreas lidas e conferidas; decisões fechadas com ele em 24/12. **Ordem fixa:** 24a, 24b, 24c, 24d, 24e, 24f, 24g, uma por sessão, cada uma contando com a anterior.
+
+### 24g
+- **24g, v12.14.6** (`docs/spec-v12.14.6.md`): com o celular ou o tablet em pé, o jogo para e pede para virar a tela (no Android, com um botão que vira); e o conserto das avaliações em dia com poucos clientes. **Modelo:** Sonnet, esforço médio.

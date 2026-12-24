@@ -550,7 +550,7 @@ table.rank tr.me td{background:#fbe7a8}
 
     <div class="ov show" id="ov-menu">
       <div class="panel menu-panel">
-        <span class="vtag" id="vtag" aria-label="Versão 12.14.5">v12.14.5</span>
+        <span class="vtag" id="vtag" aria-label="Versão 12.14.6">v12.14.6</span>
         <h1 class="title">Lanchonete <br>Corre-Corre</h1>
         <p class="tag">Ajude a Bia a atender a freguesia da esquina antes que o cafezinho esfrie!</p>
         <div class="lbl" id="menu-dia">História</div>
@@ -854,7 +854,8 @@ table.rank tr.me td{background:#fbe7a8}
       <div class="panel">
         <h2>Versões</h2>
         <ul class="verlist">
-          <li><b>v12.14.5</b><span class="cur">versão atual</span><br>24/12/2026 &mdash; A abertura e o final sem defeitos (a mão da Bia no braço, os balões longe dos botões, o cartão do fim sempre aparece) e o jogo mais leve no celular.</li>
+          <li><b>v12.14.6</b><span class="cur">versão atual</span><br>24/12/2026 &mdash; No celular e no tablet, o jogo é deitado: em pé, ele pausa e pede para virar a tela (no Android, um botão vira). E o Gúgou não perde mais avaliação em dia com pouca gente.</li>
+          <li><b>v12.14.5</b><br>24/12/2026 &mdash; A abertura e o final sem defeitos (a mão da Bia no braço, os balões longe dos botões, o cartão do fim sempre aparece) e o jogo mais leve no celular.</li>
           <li><b>v12.14.4</b><br>24/12/2026 &mdash; Nada mais fica em cima de nada: corações, balões e avisos cada um no seu lugar, e postezinhos com bandeirinhas nos dias de festa.</li>
           <li><b>v12.14.3</b><br>24/12/2026 &mdash; A lojinha diz a verdade: contas com o aluguel, preços e cursos certos, quem faz o quê, e o &quot;?&quot; mais fácil de tocar.</li>
           <li><b>v12.14.2</b><br>24/12/2026 &mdash; O dia sem tropeços: o gol do Brasil sai em todo dia de jogo, nenhum prato ou drink se perde, ninguém fica preso com um café na mão e dois dedos na tela não se atrapalham.</li>
@@ -3055,7 +3056,7 @@ const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.14.5';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.14.6';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */
