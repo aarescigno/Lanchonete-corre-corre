@@ -133,3 +133,23 @@ troca(DB,"if (pr && pr.fino){ drawFino(ctx,k,av); return; }","if (pr && pr.fino)
 # a casa da Cami: o vão livre mais perto da pia na fileira de baixo (nenhum ponto fixo serve a todo salão; achado ao juntar os consertos)
 troca('15-dani.js',"  get home(){ return this.quem === 'cami' ? CAMI_HOME :","  get home(){ return this.quem === 'cami' ? camiCasa(this.g) :")
 troca('15-dani.js',"const DANI_HOME = {","/* v12.14.4: a Cami espera no 1º destes vãos que nenhuma mesa de baixo ocupa (com o salão no máximo, no CAMI_HOME) */\nconst CAMI_VAOS = [590,540,500,450,410,360,300,250,200];\nfunction camiCasa(g){\n  if (g.camiCasa && g.camiCasa.de === g.tables) return g.camiCasa;\n  const x = CAMI_VAOS.find(x => !(g.tables || []).some(t => t.cy > 330 && Math.abs(t.cx - x) < t.hx + 16));\n  return g.camiCasa = { x:x || CAMI_HOME.x, y:CAMI_HOME.y, de:g.tables };\n}\nconst DANI_HOME = {")
+# a refeição completa (Terraço): as 4 marcas numa plaquinha em cima dos corações, só depois do pedido (opção A do usuário, 24/12)
+S2='22-salao-hud.js'
+troca(S2,"/* v10, a trilha dos tempos (a refeição completa, sem texto): 4 marcas sob os corações,","""/* v12.14.4: o x da plaquinha dos tempos: em cima da mesa; perto do balcão de drinks, ao lado dele (sem encostar na plaquinha da mesa vizinha) */
+function trilhaX(g,t){
+  const lado = STATIONS.drinks.rect.x - 41;
+  if (!g.anselmoAtivo || t.cy > 330 || t.cx <= lado) return t.cx;
+  const viz = Math.max(0, ...g.tables.filter(o => o !== t && o.cy < 330 && o.cx < t.cx).map(o => o.cx));
+  return Math.min(t.cx, Math.max(lado, viz + 74));
+}
+/* v10, a trilha dos tempos (a refeição completa, sem texto): 4 marcas numa plaquinha em cima dos corações (v12.14.4), só depois do pedido,""")
+troca(S2,"  const ms = tempoMarcas(grp);\n  if (!ms) return;\n","  const ms = tempoMarcas(grp);\n  if (!ms || grp.state === 'reading' || grp.state === 'wantOrder') return;\n  rr(ctx,x - 35,y - 9.5,70,19,9); fs(ctx,'#FBFAF5',1.6);\n")
+troca(S2,"if (grp.tempos) drawTempoTrilha(ctx,grp,t.cx,t.cy-54,tm);","if (grp.tempos) drawTempoTrilha(ctx,grp,trilhaX(g,t),t.cy-88,tm);")
+# a plaquinha larga de VIP (exigente, crítico, Bráulio) não cobre o 1º coração
+troca(S2,"if (grp.vipAberto) drawVipBadge(ctx,t.cx-60,t.cy-70,tm,vipPlaca(grp));","if (grp.vipAberto){ const pl = vipPlaca(grp); ctx.save(); ctx.translate(t.cx - (pl ? 66 : 60),t.cy-70); if (pl) ctx.scale(0.86,0.86); drawVipBadge(ctx,0,0,tm,pl); ctx.restore(); }")
+# o lustre no vão entre as mesas de cima: não fica atrás dos corações nem da plaquinha
+troca('21-cenario.js',"const LUXO_LUSTRE = { x:390, y:136 };","""const LUXO_LUSTRE = { x:390, y:136 };
+/* v12.14.4: o lustre pende no 1º destes vãos que nenhuma mesa de cima ocupa (sem vão, no lugar de sempre) */
+const LUSTRE_VAOS = [390,380,400,370,410,360,420,350,430,340,330,320,310];
+function lustreX(g){ return LUSTRE_VAOS.find(x => !(g.tables || []).some(t => t.cy < 330 && Math.abs(t.cx - x) < 68)) || LUXO_LUSTRE.x; }""")
+troca('23-render.js',"drawLustre(ctx,LUXO_LUSTRE.x,LUXO_LUSTRE.y,tm)","drawLustre(ctx,lustreX(g),LUXO_LUSTRE.y,tm)")
