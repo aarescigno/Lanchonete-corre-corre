@@ -73,7 +73,7 @@ const nome=(H,v)=>{ H.L.openRank('ov-menu'); H.els['rank-nome-inp'].value=v; H.e
   const H2=nova({}, {dia:1,bank:2000}); H2.L.DEV.on=true; H2.g.goShop(1); ok(H2.L.shopSecoes().reduce((a,b)=>a.concat(b),[]).indexOf('divulga')>=0,'CA7: no modo dev o cartão aparece desde o dia 1'); }
 // ---------- CA8: o trio ----------
 { const H=nova({}, {}); const {L}=H; const T=L.TRIO;
-  ok(Array.isArray(T) && T.length===3 && T.map(q=>q.inst).join()==='violino,viola,violoncelo' && T.map(q=>q.x).join()==='227,269,311','CA8: TRIO: violino, viola e violoncelo em x 227, 269 e 311');
+  ok(Array.isArray(T) && T.length===3 && T.map(q=>q.inst).join()==='violino,viola,violoncelo' && T.map(q=>q.x).join()==='44,83,122','CA8: TRIO: violino, viola e violoncelo em x 44, 83 e 122');
   let erro=''; try { L.drawTrio(H.ctx,H.g,1.3); } catch(e){ erro=e.message; } ok(!erro,'CA8: drawTrio desenha sem erro'+(erro?' ('+erro+')':''));
   const R=load({rm:true}); erro=''; try { R.L.drawTrio(R.ctx,R.g,1.3); } catch(e){ erro=e.message; } ok(!erro,'CA8: e com movimento reduzido'+(erro?' ('+erro+')':''));
   ok(!/drawQuarteto|QUARTETO/.test(html) && !L.QUARTETO && !L.drawQuarteto,'CA8: não existe mais drawQuarteto nem QUARTETO'); }

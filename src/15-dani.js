@@ -5,14 +5,21 @@
    Anda mais devagar que a Bia (50%, 65% ou 80% conforme o nível) e
    leva 1 item em cada mão.
    ============================================================ */
-const DANI_HOME = { x:700, y:470 };
+/* v12.14.4: a Cami espera no 1º destes vãos que nenhuma mesa de baixo ocupa (com o salão no máximo, no CAMI_HOME) */
+const CAMI_VAOS = [590,540,500,450,410,360,300,250,200];
+function camiCasa(g){
+  if (g.camiCasa && g.camiCasa.de === g.tables) return g.camiCasa;
+  const x = CAMI_VAOS.find(x => !(g.tables || []).some(t => t.cy > 330 && Math.abs(t.cx - x) < t.hx + 16));
+  return g.camiCasa = { x:x || CAMI_HOME.x, y:CAMI_HOME.y, de:g.tables };
+}
+const DANI_HOME = { x:712, y:452 };
 /* v9.2, v9.3: quem cuida das tarefas básicas da casa (BASICAS) no dia: o ajudante mais novo que veio (Cami, depois Joca, depois Dani) */
 function donoBasico(g){ const eq = g.save.equipe; return eq.cami > 0 && !eq.camiFora && !camiModoMesas(g.save) && !camiModoTudo(g.save) ? 'cami'   /* v9.6: no modo "Minhas mesas" o básico volta para o Joca (ou a Dani) */ : eq.joca > 0 && !eq.jocaFora ? 'joca' : eq.dani > 0 ? 'dani' : null; }
 const AJUD_NOME = { dani:'Dani', joca:'Joca', cami:'Cami' };
 const DANI_HANDS = 2;   // 2 mãos: no máximo 2 itens por vez (cada pilha de louça, a de uma mesa, ocupa 1 mão)
 class Helper {
   constructor(g, quem){ this.g = g; this.quem = quem || 'dani'; this.reset(); }   // v9.2: 'dani' ou 'joca'; v9.3: ou 'cami'
-  get home(){ return this.quem === 'cami' ? CAMI_HOME : this.quem === 'joca' ? JOCA_HOME : DANI_HOME; }
+  get home(){ return this.quem === 'cami' ? camiCasa(this.g) : this.quem === 'joca' ? JOCA_HOME : DANI_HOME; }
   reset(){
     this.x = this.home.x; this.y = this.home.y; this.dir = -1;
     this.hands = []; this.plan = null; this.path = []; this.phase = 'idle'; this.timer = 0;

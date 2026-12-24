@@ -1190,11 +1190,11 @@ const JOCA_CURSOS = [
   { id:'espresso', nome:'Barista: espresso',      preco:350, nivel:3, item:true, pay:100 },
   { id:'cafesEsp', nome:'Cafés especiais',        preco:600, nivel:4, dep:'espresso', item:true, pay:125 }   // v10.3: coado, prensa francesa e cold brew (CAFES.metodos)
 ];
-const JOCA_HOME = { x:640, y:515 };
+const JOCA_HOME = { x:672, y:531 };
 /* v9.3, a Cami (atendimento; o Joca passa o bastão para ela na Avenida): chega no nível 1 e sobe só por curso (o salário sobe junto):
    nível = 1 + cursos feitos. O 2º curso (v9.6) abre o modo "Minhas mesas": o jogador marca até CAMI_MESAS_MAX mesas como dela no editor do salão
    (`salao.mesas[i].cami = 1`) e, no cartão, escolhe entre "Tarefas" e "Minhas mesas" (`equipe.camiModo`) */
-const CAMI_HOME = { x:590, y:515 };
+const CAMI_HOME = { x:498, y:530 };
 const CAMI_CURSOS = [
   { id:'agil', nome:'Atendimento ágil',     preco:400, nivel:3 },
   { id:'mesa', nome:'Atendimento de mesa',  preco:600, nivel:3, dep:'agil' },
@@ -2794,8 +2794,8 @@ const EGG = { toques:5, folga:1, dura:1.2, quem:['bia','tonhao','dani','joca','c
   lia:{ x:16, cima:68, baixo:30 },   // só a cabeça, vezes a escala dela
   /* v12.12.1 (docs/spec-v12.12.1.md): o fiscal, os músicos, a Bia grande do menu, a campainha do balcão e a festa */
   fiscal:{ x:15, cima:64, baixo:2 },   // g.fiscal.x ± 15, de y − 64 a y + 2
-  musico:{ x:186, lx:16, y0:440, y1:528 },   // o do couvert (drawMusico)
-  trio:{ lx:14, y0:464, y1:534 },   // cada um do trio, em TRIO[i].x (os três somam na mesma conta)
+  musico:{ x:250, lx:16, y0:440, y1:528 },   // o do couvert (drawMusico)
+  trio:{ lx:14, y0:328, y1:398 },   // cada um do trio, em TRIO[i].x (os três somam na mesma conta)
   pianista:{ dx:60, dy:98, lx:16, cima:64 },   // em TERRACO.piano.x0 + dx, y0 + dy (os pés)
   menu:{ lx:34, y0:375, y1:522 },   // a Bia grande do menu, em TW − 170
   campainha:{ x:754, y:214, r:12 },   // a campainha de balcão (fora de todas as estações)
@@ -4720,7 +4720,7 @@ class Waitress {
     this.x = clamp(this.x, -CALCADA.w, W); this.y = clamp(this.y, 0, H);
   }
   fail(msg){
-    this.g.addText(this.x, this.y - 82, msg, PAL.alerta, msg === '?' ? 26 : 15);
+    this.g.addText(Math.min(this.x, 690), this.y - 82, msg, PAL.alerta, msg === '?' ? 26 : 15);
     this.qT = 0.9;
     Sfx.tone(200, 0.12, 'square', 0.04);
   }
@@ -4998,14 +4998,21 @@ class Waitress {
    Anda mais devagar que a Bia (50%, 65% ou 80% conforme o nível) e
    leva 1 item em cada mão.
    ============================================================ */
-const DANI_HOME = { x:700, y:470 };
+/* v12.14.4: a Cami espera no 1º destes vãos que nenhuma mesa de baixo ocupa (com o salão no máximo, no CAMI_HOME) */
+const CAMI_VAOS = [590,540,500,450,410,360,300,250,200];
+function camiCasa(g){
+  if (g.camiCasa && g.camiCasa.de === g.tables) return g.camiCasa;
+  const x = CAMI_VAOS.find(x => !(g.tables || []).some(t => t.cy > 330 && Math.abs(t.cx - x) < t.hx + 16));
+  return g.camiCasa = { x:x || CAMI_HOME.x, y:CAMI_HOME.y, de:g.tables };
+}
+const DANI_HOME = { x:712, y:452 };
 /* v9.2, v9.3: quem cuida das tarefas básicas da casa (BASICAS) no dia: o ajudante mais novo que veio (Cami, depois Joca, depois Dani) */
 function donoBasico(g){ const eq = g.save.equipe; return eq.cami > 0 && !eq.camiFora && !camiModoMesas(g.save) && !camiModoTudo(g.save) ? 'cami'   /* v9.6: no modo "Minhas mesas" o básico volta para o Joca (ou a Dani) */ : eq.joca > 0 && !eq.jocaFora ? 'joca' : eq.dani > 0 ? 'dani' : null; }
 const AJUD_NOME = { dani:'Dani', joca:'Joca', cami:'Cami' };
 const DANI_HANDS = 2;   // 2 mãos: no máximo 2 itens por vez (cada pilha de louça, a de uma mesa, ocupa 1 mão)
 class Helper {
   constructor(g, quem){ this.g = g; this.quem = quem || 'dani'; this.reset(); }   // v9.2: 'dani' ou 'joca'; v9.3: ou 'cami'
-  get home(){ return this.quem === 'cami' ? CAMI_HOME : this.quem === 'joca' ? JOCA_HOME : DANI_HOME; }
+  get home(){ return this.quem === 'cami' ? camiCasa(this.g) : this.quem === 'joca' ? JOCA_HOME : DANI_HOME; }
   reset(){
     this.x = this.home.x; this.y = this.home.y; this.dir = -1;
     this.hands = []; this.plan = null; this.path = []; this.phase = 'idle'; this.timer = 0;
@@ -6003,7 +6010,8 @@ class Game {
   /* ---------- efeitos ---------- */
   addText(x, y, text, color, size){
     // v9.6.9: textos próximos não se empilham: o novo nasce 24 px abaixo (até 3 vezes)
-    for (let n=0;n<3 && this.fx.some(f => f.k === 'text' && !f.box && f.life > 0.7 && Math.abs(f.x - x) < 60 && Math.abs(Math.max(f.y,170) - y) < 22);n++) y += 24;
+    y = Math.max(y, 191);   // sobe ~21 px e para em 170, onde a tela o segura
+    for (let n=0;n<7 && this.fx.some(f => f.k === 'text' && !f.box && f.life > 0.35 && Math.abs(f.x - x) < 90 && Math.abs(f.y - y) < 20);n++) y += 20;
     this.fx.push({ k:'text', x, y, vy:-38, life:1.3, max:1.3, text, color:color||PAL.tinta, size:size||18 });
   }
   /* brilho de confirmação no desenho do objeto tocado (key: mesa, prato, grupo ou nome da estação/botão) */
@@ -6030,7 +6038,7 @@ class Game {
   }
   updateFx(dt){
     for (const f of this.fx){
-      if (f.k === 'text'){ f.life -= dt; f.y += f.vy*dt; f.vy *= 0.97; }
+      if (f.k === 'text'){ f.life -= dt; f.y += f.vy*dt; f.vy *= Math.pow(0.97, dt * 60); }
       else if (f.k === 'coin'){
         if (f.delay > 0){ f.delay -= dt; continue; }
         f.life += dt; f.vy += 300*dt; f.x += f.vx*dt; f.y += f.vy*dt;
@@ -6454,7 +6462,7 @@ class Game {
     g.path = [{ x:DOOR.x, y:DOOR.y + 4 }];
     this.groups.push(g);
     this.stats.spawned++; this.stats.full++;
-    this.addText(QUEUE.x, DOOR.y + 12, 'Lotado!', PAL.perigo, 24);
+    this.addText(QUEUE.x - 34, 526, 'Lotado!', PAL.perigo, 24);
     Sfx.tone(260, 0.18, 'triangle', 0.07, 0, 170);
     if (this.mode === 'semfim'){ this.stats.lost++; this.loseStar(); }
     return null;
@@ -8209,7 +8217,7 @@ class Game {
     vale('lia', L.x - E.lia.x * L.s, L.x + E.lia.x * L.s, L.y - E.lia.cima * L.s, L.y - E.lia.baixo * L.s, L.y);
     const f = this.fiscal, F = E.fiscal; if (f) vale('fiscal', f.x - F.x, f.x + F.x, f.y - F.cima, f.y + F.baixo, f.y);   // v12.12.1
     const M = E.musico; vale('musico', M.x - M.lx, M.x + M.lx, M.y0, M.y1, 528);
-    TRIO.forEach(q => vale('trio', q.x - E.trio.lx, q.x + E.trio.lx, E.trio.y0, E.trio.y1, 534));
+    TRIO.forEach(q => vale('trio', q.x - E.trio.lx, q.x + E.trio.lx, E.trio.y0, E.trio.y1, E.trio.y1));
     const P = TERRACO.piano, Q = E.pianista, px = P.x0 + Q.dx, py = P.y0 + Q.dy; vale('pianista', px - Q.lx, px + Q.lx, py - Q.cima, py, py);
     return best;
   }
@@ -9351,7 +9359,7 @@ function drawComida(ctx,k,carne,av){
   if (av === undefined || av === null) av = pratoAv(k, COMIDA_CURSOS, COMIDA_PONTO) && !(pr && pr.semAv);
   const kk = DESENHO_BASE[k] || k;   // os pratos veganos e vegetarianos reusam o desenho do prato com carne
   let dx = 0, dy = 0;   // onde fica o detalhe do avançado
-  if (pr && pr.fino){ drawFino(ctx,k,av); return; }   // v10.2
+  if (pr && pr.fino){ drawFino(ctx,k,av); if (pr.veg) drawVegSelo(ctx, pr.vegano); return; }   // v10.2
   if (pr && pr.cat === 'junina'){ drawJunino(ctx,k); return; }   // v10.6
   if (drawEstrada(ctx,k,av)) return;   // v12.10.1
   if (drawAvenida(ctx,k,av)) return;   // v12.8
@@ -9780,7 +9788,7 @@ function drawPerson(ctx,p,x,y,o){
   // braços
   ctx.lineCap = 'round';
   const armCol = shirt;
-  const upY = o.handUp ? -52 + Math.sin((o.t||0)*9) * 4 : -17;
+  const upY = o.handUp ? -52 + (RM ? 0 : Math.sin((o.t||0)*9) * 4) : -17;
   const lv = o.lava ? Math.sin((o.t||0)*11) : 0;   // lavando: os dois braços vão para a frente (a pia) e balançam
   const bE = o.bracoE || (o.lava ? [[-2,-24-lv*2],[19+lv*4,-24+lv*2]] : [[-15.5,-17]]);
   const rX = o.lava ? 20-lv*4 : 15.5, rY = o.lava ? -24-lv*2 : -17;   // o braço esquerdo pode ir a outro lugar: (cotovelo e) mão, sem contar o ombro
@@ -9913,7 +9921,7 @@ function drawBia(ctx,b,x,y,o){
   if (rp >= 3){ ctx.beginPath(); ctx.moveTo(-10,-32+bob); ctx.lineTo(10,-32+bob); ctx.lineTo(11.5,-19); ctx.lineTo(-11.5,-19); ctx.closePath(); fs(ctx,blusa,2.2); }
   // braços: a manga cobre uma parte do braço (camiseta curta, camisa dobrada, o resto longa); a mão é sempre de pele
   ctx.lineCap = 'round';
-  const wave = o.wave ? Math.sin((o.t||0)*8) * 5 : 0;
+  const wave = o.wave && !RM ? Math.sin((o.t||0)*8) * 5 : 0;
   const lv = o.lava ? Math.sin((o.t||0)*11) : 0;   // lavando: braços à frente, balançando em direção à pia
   let aE = o.lava ? [-2+lv*4+18,-24+lv*2] : [-15,-18], aD = o.wave ? [19+wave,-52] : (o.lava ? [20-lv*4,-24-lv*2] : [15,-18]);
   if (o.wave && o.wa != null){ const k = o.wa; aD = [15 + (4 + wave) * k,-18 - 34 * k]; }   // o aceno entra aos poucos (abertura)
@@ -10132,7 +10140,7 @@ function drawWall(ctx,g,t){
   if (industrial(g) && g.up && g.up.tvs && g.state !== 'menu') drawTvsParede(ctx,g,t);
   drawLuxoParede(ctx,g,t);   // v10.7: o pisca-pisca, a cortina de chita e os quadros
   if (g && g.up && g.up.clima) drawClimaCentral(ctx,AR_X,54,t);   // v12.13.2: a Climatização central no lugar do split
-  else if (g && g.up && g.up.arcond) drawArCond(ctx,AR_X,52,t);   // v12.13.1: o Ar-condicionado
+  else if (g && g.up && g.up.arcond) drawArCond(ctx,avenida(g) ? 242 : AR_X,avenida(g) ? 60 : 52,t);   // v12.13.1: o Ar-condicionado
 }
 /* v12.13.1: o split branco de 70×18 px na parede do fundo (o topo em y 52), com a grade cinza e três tracinhos de vento azul-claro (parados com movimento reduzido); (x) é o centro */
 const AR_X = 520;
@@ -10158,14 +10166,15 @@ function drawClimaCentral(ctx,x,y,t){
   ctx.restore();
 }
 /* v12.13.2: a Iluminação de jantar: três luminárias pendentes (fio do topo até y 40 e cúpula âmbar de 16 px) em x 300, 450 e 600, com um halo âmbar embaixo de cada uma (o halo vai por baixo das pessoas) */
-const LUZ_X = [300, 450, 600];
+const LUZ_X = [296, 424, 590];
 function drawLuzHalo(ctx){
   LUZ_X.forEach(x => { const gr = ctx.createRadialGradient(x,62,0,x,62,60); gr.addColorStop(0,'rgba(232,163,61,.18)'); gr.addColorStop(1,'rgba(232,163,61,0)'); ctx.fillStyle = gr; ctx.fillRect(x-60,2,120,120); });
 }
 function drawLuzPendente(ctx,x){
-  ctx.strokeStyle = PAL.tinta; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,40); ctx.stroke();
+  const sob = x > 308 && x < 652;
+  ctx.strokeStyle = PAL.tinta; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x,sob ? 55 : 0); ctx.lineTo(x,sob ? 61 : 40); ctx.stroke(); ctx.save(); if (sob) ctx.translate(0,20);
   ctx.beginPath(); ctx.moveTo(x-8,50); ctx.quadraticCurveTo(x-8,40,x,40); ctx.quadraticCurveTo(x+8,40,x+8,50); ctx.closePath(); fs(ctx,'#E8A33D',1.6);
-  circ(ctx,x,51,2.4); fs(ctx,'#FFE9A6',1);
+  circ(ctx,x,51,2.4); fs(ctx,'#FFE9A6',1); ctx.restore();
 }
 /* v12.13.2: o Lava-louças: a máquina de inox de 34×30 px sob a bancada da pia (metade esquerda), com a luzinha verde (fixa parada, piscando 1 vez por segundo enquanto lava) */
 function drawLavaLoucas(ctx,g,t){
@@ -10176,8 +10185,8 @@ function drawLavaLoucas(ctx,g,t){
   circ(ctx,x+28,y+6,2.2); ctx.fillStyle = on ? PAL.ok : '#2F6B43'; ctx.fill(); ctx.strokeStyle = PAL.tinta; ctx.lineWidth = 1; ctx.stroke();
 }
 /* v12.13.1: a campainha dourada de balcão no passe: meia esfera de 6 px de raio com o pino; dá um pulinho de 0,2 s quando toca */
-function drawCampainha(ctx,g){
-  const s = PLATE_SLOTS[0], x = s.x - 20, y = 270, hop = !RM && g.kitchen && g.kitchen.campT > 0 ? -4 * Math.sin(Math.PI * (1 - g.kitchen.campT / 0.2)) : 0;
+function drawCampainhaPasse(ctx,g){
+  const x = 790, y = 238, hop = !RM && g.kitchen && g.kitchen.campT > 0 ? -4 * Math.sin(Math.PI * (1 - g.kitchen.campT / 0.2)) : 0;
   ell(ctx,x,y+5,9,3); ctx.fillStyle = 'rgba(34,32,28,.18)'; ctx.fill();
   ctx.beginPath(); ctx.moveTo(x-9,y+4+hop); ctx.lineTo(x+9,y+4+hop); ctx.lineTo(x+9,y+6); ctx.lineTo(x-9,y+6); ctx.closePath(); fs(ctx,'#8B6A12',1.4);
   ctx.beginPath(); ctx.arc(x,y+hop,6,Math.PI,0); ctx.closePath(); fs(ctx,PAL.mostarda,1.8);
@@ -10498,8 +10507,8 @@ function drawSofaAv(ctx,x,yTop,yBot,seams,idx){
   ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fillRect(x - w/2 + 14,yTop + 18,6,h - 28);
   rr(ctx,x - w/2 - 2,yTop + 8,13,h - 10,6); fs(ctx,'#58774A',2);   // os braços
   rr(ctx,x + w/2 - 11,yTop + 8,13,h - 10,6); fs(ctx,'#58774A',2);
-  [['#E8B43A',-1],['#D9644A',1],['#F4E8D0',-1]].forEach((c,i) => {   // almofadas
-    const py = yTop + 24 + (i * (h - 48) / 2);
+  [['#E8B43A',-1],['#D9644A',-1]].forEach((c,i) => {   // almofadas
+    const py = seams[i]; if (py == null) return;
     ctx.save(); ctx.translate(x + c[1] * (w/2 - 22),py); ctx.rotate(c[1] * 0.18); rr(ctx,-8,-8,16,16,4); fs(ctx,c[0],1.6); ctx.restore();
   });
 }
@@ -10530,10 +10539,10 @@ function drawAguasEspera(ctx,g,t,menu){
   if (menu) return;
   if (pr){
     const p = RM ? 1 : 1 + 0.08 * Math.sin(t*7);
-    ctx.save(); ctx.translate(x+28,y-50); ctx.scale(p,p); circ(ctx,0,0,11); fs(ctx,PAL.ok,2); txt(ctx,String(pr),0,1,13,'#fff','center',FD); ctx.restore();
+    ctx.save(); ctx.translate(x-40,y-12); ctx.scale(p,p); circ(ctx,0,0,11); fs(ctx,PAL.ok,2); txt(ctx,String(pr),0,1,13,'#fff','center',FD); ctx.restore();
   }
   const a0 = g.bia.acts[0];
-  if (a0 && a0.type === 'maquina' && a0.leg !== 2){ ctx.save(); const a = 0.55 + 0.4*Math.sin(t*8); ctx.strokeStyle = 'rgba(242,179,61,' + a + ')'; ctx.lineWidth = 5; rr(ctx,r.x,r.y,r.w,r.h,8); ctx.stroke(); ctx.restore(); }
+  if (a0 && a0.type === 'maquina' && a0.leg !== 2){ ctx.save(); const a = 0.55 + (RM ? 0 : 0.4*Math.sin(t*8)); ctx.strokeStyle = 'rgba(242,179,61,' + a + ')'; ctx.lineWidth = 5; rr(ctx,r.x,r.y,r.w,r.h,8); ctx.stroke(); ctx.restore(); }
 }
 /* as flores da calçada (x, y: o chão): tulipas numa jardineira, copos-de-leite num vaso alto e orquídeas numa mesinha */
 function drawTulipas(ctx,x,y,s){
@@ -10784,9 +10793,9 @@ function drawFloresCampo(ctx,x,y,s){
 /* v10.4, a música ao vivo do Terraço: o pianista (de costas, na banqueta do piano com a tampa aberta) e o trio de cordas, em fila no pé do salão */
 const PIANISTA_LOOK = { skin:2, hair:0, hairC:'#1B1512', pants:'#1E1D21', kid:false, elder:false, acc:null, glasses:false };
 const TRIO = [
-  { x:227, look:{ skin:5, hair:0, hairC:'#1B1512', pants:'#1E1D21', kid:false, elder:false, acc:null, glasses:false }, shirt:'#2A2F42', inst:'violino' },
-  { x:269, look:{ skin:3, hair:4, hairC:'#8C8C8C', pants:'#1E1D21', kid:false, elder:true,  acc:null, glasses:true },  shirt:'#33262B', inst:'viola' },
-  { x:311, look:{ skin:0, hair:6, hairC:'#7A2E1B', pants:'#1E1D21', kid:false, elder:false, acc:null, glasses:false }, shirt:'#1F3236', inst:'violoncelo' }
+  { x:44, look:{ skin:5, hair:0, hairC:'#1B1512', pants:'#1E1D21', kid:false, elder:false, acc:null, glasses:false }, shirt:'#2A2F42', inst:'violino' },
+  { x:83, look:{ skin:3, hair:4, hairC:'#8C8C8C', pants:'#1E1D21', kid:false, elder:true,  acc:null, glasses:true },  shirt:'#33262B', inst:'viola' },
+  { x:122, look:{ skin:0, hair:6, hairC:'#7A2E1B', pants:'#1E1D21', kid:false, elder:false, acc:null, glasses:false }, shirt:'#1F3236', inst:'violoncelo' }
 ];
 function drawNotas(ctx,x,y,tm,n){
   if (RM){ txt(ctx,'♪',x,y - 6,14,TE_OURO_CL,'center',FB); return; }   // com movimento reduzido, parada
@@ -10800,7 +10809,7 @@ function drawPianista(ctx,g,tm){
   if (fl && RM) eggCoracao(ctx,x - 6,y - 52);
 }
 function drawTrio(ctx,g,tm){
-  const yb = 534, K = 0.8, mv = RM ? 0 : 1;   // menores e no fim do chão, para não cobrir as cadeiras das mesas de baixo
+  const yb = 398, K = 0.8, mv = RM ? 0 : 1;   // menores e no fim do chão, para não cobrir as cadeiras das mesas de baixo
   TRIO.forEach((q,i) => {
     const x = 0, y = 0, bow = mv * Math.sin(tm * 3 + i * 1.3), fl = g.eggP ? g.eggP('trio') : 0, f2 = fl && !RM ? 2 : 1;   // v12.12.1: o floreio dos 5 toques (os três juntos)
     ctx.save(); ctx.translate(q.x,yb); ctx.scale(K,K);
@@ -11041,16 +11050,16 @@ function drawCalcada(ctx,g,tm){
   // plantas da casa da Bia (nível 1, v7.7): espada-de-são-jorge no vaso de barro, no canto de baixo, e uma menor
   // numa lata de tinta reaproveitada, encostada no muro (o banquinho de plástico da v7.5 fica para o nível 2).
   // Desde a v8.6.5, compradas na aba Decoração (DECOR)
-  if (decorOn(g,'espada')) drawVasoEspada(ctx,x0 + 40,536);
-  if (decorOn(g,'lata')){ ctx.save(); ctx.translate(x0 + 78,56); ctx.scale(0.7,0.7); drawTemperos(ctx,0,0); ctx.restore(); }   // v11.16.1: no parapeito da janela do muro (antes no chão, atrás da cabeça do 1º entregador)
+  if (decorOn(g,'espada')) drawVasoEspada(ctx,garagem(g) ? -24 : x0 + 40,536);
+  if (decorOn(g,'lata')){ rr(ctx,-42,57,24,3,1); fs(ctx,PAL.madeira,1.4); ctx.save(); ctx.translate(x0 + 230,56); ctx.scale(0.7,0.7); drawTemperos(ctx,0,0); ctx.restore(); }   // v11.16.1: no parapeito da janela do muro (antes no chão, atrás da cabeça do 1º entregador)
   if ((ind || av || te) && decorOn(g,'anturio')){ if (ind) drawAnturio(ctx,30,536,0.9); else drawAnturio(ctx,-38,534,1); }   // v11.16.1: na área industrial, dentro do salão, no canto da divisa (na calçada encostava no caixote)   // v9: o antúrio no chão, perto do portão, e a samambaia pendurada no toldo
   if ((ind || av || te) && decorOn(g,'pendente')) drawJiboia(ctx,x0 + 66,120,0.8);
-  if ((av || te) && decorOn(g,'tulipa')) drawTulipas(ctx,x0 + 112,138,1);   // v9.1: as flores da Avenida: tulipas na jardineira, copos-de-leite no vaso alto e a orquídea na mesinha
+  if (te && decorOn(g,'tulipa')) drawTulipas(ctx,x0 + 141,142,0.95); else if (av && decorOn(g,'tulipa')) drawTulipas(ctx,250,128,0.9);   // v9.1: as flores da Avenida: tulipas na jardineira, copos-de-leite no vaso alto e a orquídea na mesinha
   if ((av || te) && decorOn(g,'copo')) drawCopoLeite(ctx,x0 + 38,300,1);
-  if (te && decorOn(g,'ikebana')) drawIkebana(ctx,x0 + 80,106,1);   // v10.4: as flores do foyer: a ikebana na mesinha ao lado do elevador, o arranjo de orquídeas no pedestal (canto de baixo) e as flores do campo perto da porta do salão
+  if (te && decorOn(g,'ikebana')) drawIkebana(ctx,x0 + 80,106,0.85);   // v10.4: as flores do foyer: a ikebana na mesinha ao lado do elevador, o arranjo de orquídeas no pedestal (canto de baixo) e as flores do campo perto da porta do salão
   if (te && decorOn(g,'orqArranjo')) drawBonsai(ctx,x0 + 22,486,1);
   if (te && decorOn(g,'campo')) drawFloresCampo(ctx,-28,330,1);
-  if ((av || te) && decorOn(g,'palmeira')) PALMEIRA_POS.forEach(q => drawPalmeira(ctx,q[0],q[1],q[2]));   // v12.9: um vaso de cada lado da porta do salão
+  if ((av || te) && decorOn(g,'palmeira')) PALMEIRA_POS.forEach((q,i) => { if (te || i) drawPalmeira(ctx,q[0],q[1],q[2]); });   // v12.9: um vaso de cada lado da porta do salão
   if ((av || te) && decorOn(g,'orquidea')) drawOrquidea(ctx,114,132,1);   // perto da porta, encostada na meia-parede (já dentro do salão)
   // portão de enrolar aberto, na borda do salão: trilho no alto e soleira no chão
   if (g && g.fechado) drawPlacaFechado(ctx,QUEUE.x + 28,196,tm);   // v9.6.4
@@ -11097,7 +11106,7 @@ let edDesenho = false;   // o editor do salão desenha a parede: o quadro de giz
 const DECOR_POS = [
   { samambaia:[42,30,1],   foto:[88,36,1],    placa:[234,68,1], giz:[62,150,1] },
   { samambaia:[664,60,.6], foto:[297,70,.55],  placa:[237,68,1], giz:[62,150,1] },   // v11.16.1: nada passa da linha da parede (y 82); a foto entre a plaquinha e o cardápio, a samambaia entre o cardápio e o relógio
-  { samambaia:[630,78,.8], foto:[330,74,.8],  placa:[242,68,1], giz:[62,150,1] }
+  { samambaia:[630,78,.8], foto:[301,76,.8],  placa:[242,68,1], giz:[62,150,1] }
 ];
 function drawDecorParede(ctx,g){
   const nv = (g && g.ponto && g.ponto.nivel) || 1, P = DECOR_POS[Math.max(0, Math.min(2, nv - 1))], fino = nv >= 3;
@@ -11116,9 +11125,12 @@ function drawDecorParede(ctx,g){
    artista na parede (Avenida e Terraço), as luminárias de fábrica penduradas sobre as mesas e o lustre de cristal no centro do teto
    (as duas últimas vão na lista ordenada por y, atrás das pessoas). Servem também para os ícones da lojinha
    ============================================================ */
-const LUXO_JAN = [ { x0:116, x1:158, y0:16, y1:64 }, { x0:100, x1:160, y0:14, y1:64 }, { x0:104, x1:176, y0:10, y1:62 }, { x0:132, x1:190, y0:9, y1:62 } ];   // a janela de cada ponto (a da esquerda, perto da porta)
+const LUXO_JAN = [ { x0:116, x1:158, y0:16, y1:64 }, { x0:100, x1:160, y0:14, y1:64 }, { x0:104, x1:176, y0:10, y1:62 }, { x0:162, x1:206, y0:9, y1:62 } ];   // a janela de cada ponto (a da esquerda, perto da porta)
 const LUXO_QUADROS = [ null, null, [[404,69,24,26,0],[480,69,24,26,1],[556,69,24,26,2]], [[404,79,16,18,0],[480,79,16,18,1],[556,79,16,18,2]] ];   // x, y, largura, altura e o desenho
 const LUXO_LUSTRE = { x:390, y:136 };
+/* v12.14.4: o lustre pende no 1º destes vãos que nenhuma mesa de cima ocupa (sem vão, no lugar de sempre) */
+const LUSTRE_VAOS = [390,380,400,370,410,360,420,350,430,340,330,320,310];
+function lustreX(g){ return LUSTRE_VAOS.find(x => !(g.tables || []).some(t => t.cy < 330 && Math.abs(t.cx - x) < 68)) || LUXO_LUSTRE.x; }
 /* a estampa da chita (fundo creme, flores vermelhas com miolo amarelo e folhinhas verdes) dentro do retângulo */
 function pintaChita(ctx,x,y,w,h){
   ctx.save(); ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip();
@@ -11143,7 +11155,7 @@ function drawPisca(ctx,tm){
   });
 }
 function drawCortinaChita(ctx,j){
-  const x0 = j.x0 - 6, x1 = j.x1 + 6, y0 = j.y0 - 2, h = j.y1 - j.y0 + 4;
+  const x0 = j.x0 - 6, x1 = j.x1 + 1, y0 = j.y0 - 2, h = j.y1 - j.y0 + 4;
   rr(ctx,x0 - 2,y0 - 3,x1 - x0 + 4,3.4,1.5); fs(ctx,'#5B3A21',1.2);   // a vara
   // o painel da esquerda, preso no meio por uma fita vermelha, e a bandô de babados no alto
   ctx.save();
@@ -11417,10 +11429,10 @@ function drawMaquina(ctx,g,t,menu){
   if (menu) return;
   if (pr){
     const p = RM ? 1 : 1 + 0.08 * Math.sin(t*7);
-    ctx.save(); ctx.translate(x+30,y-50); ctx.scale(p,p); circ(ctx,0,0,11); fs(ctx,PAL.ok,2); txt(ctx,String(pr),0,1,13,'#fff','center',FD); ctx.restore();   // copos prontos
+    ctx.save(); ctx.translate(x-34,y-12); ctx.scale(p,p); circ(ctx,0,0,11); fs(ctx,PAL.ok,2); txt(ctx,String(pr),0,1,13,'#fff','center',FD); ctx.restore();   // copos prontos
   }
   const a0 = g.bia.acts[0];
-  if (a0 && a0.type === 'maquina' && a0.leg !== 2){ ctx.save(); const a = 0.55 + 0.4*Math.sin(t*8); ctx.strokeStyle = 'rgba(242,179,61,' + a + ')'; ctx.lineWidth = 5; rr(ctx,r.x,r.y,r.w,r.h,8); ctx.stroke(); ctx.restore(); }
+  if (a0 && a0.type === 'maquina' && a0.leg !== 2){ ctx.save(); const a = 0.55 + (RM ? 0 : 0.4*Math.sin(t*8)); ctx.strokeStyle = 'rgba(242,179,61,' + a + ')'; ctx.lineWidth = 5; rr(ctx,r.x,r.y,r.w,r.h,8); ctx.stroke(); ctx.restore(); }
 }
 /* torneira da espera (v7.7): um caixote de feira com os copos americanos de boca para baixo e, ao lado, o cano
    saindo do chão, a torneira e o ralo embaixo da bica. A Bia enchendo: o fio d'água (parado com prefers-reduced-motion) e o copo.
@@ -11456,7 +11468,7 @@ function drawTorneiraEspera(ctx,g,t,menu){
     ctx.save(); ctx.translate(x+14,r.y + 6); ctx.scale(p,p); circ(ctx,0,0,11); fs(ctx,PAL.ok,2); txt(ctx,String(pr),0,1,13,'#fff','center',FD); ctx.restore();   // copos pedidos
   }
   const q = g.bia.acts[0];
-  if (q && q.type === 'maquina' && q.leg !== 2){ ctx.save(); const a = 0.55 + 0.4*Math.sin(t*8); ctx.strokeStyle = 'rgba(242,179,61,' + a + ')'; ctx.lineWidth = 5; rr(ctx,r.x,r.y,r.w,r.h,8); ctx.stroke(); ctx.restore(); }
+  if (q && q.type === 'maquina' && q.leg !== 2){ ctx.save(); const a = 0.55 + (RM ? 0 : 0.4*Math.sin(t*8)); ctx.strokeStyle = 'rgba(242,179,61,' + a + ')'; ctx.lineWidth = 5; rr(ctx,r.x,r.y,r.w,r.h,8); ctx.stroke(); ctx.restore(); }
 }
 /* ============================================================
    BALCÃO DE RETIRADA (v8.6): na calçada, ao lado do portão. Um balcão de madeira com a plaquinha da retirada e o
@@ -11505,7 +11517,7 @@ function drawRetirada(ctx,g,t){
     drawMarmitaSelo(ctx,o.m,o.x + 6,y - 14);
   });
   const a0 = g.bia.acts[0];
-  if (a0 && a0.type === 'retirada'){ ctx.save(); const al = 0.55 + 0.4*Math.sin(t*8); ctx.strokeStyle = 'rgba(242,179,61,' + al + ')'; ctx.lineWidth = 5; const r = STATIONS.retirada.rect; rr(ctx,r.x,r.y,r.w,r.h,8); ctx.stroke(); ctx.restore(); }
+  if (a0 && a0.type === 'retirada'){ ctx.save(); const al = 0.55 + (RM ? 0 : 0.4*Math.sin(t*8)); ctx.strokeStyle = 'rgba(242,179,61,' + al + ')'; ctx.lineWidth = 5; const r = STATIONS.retirada.rect; rr(ctx,r.x,r.y,r.w,r.h,8); ctx.stroke(); ctx.restore(); }
 }
 /* o balão do entregador (v8.6): a marmita dele no fogão (anel do preparo), pronta na janela (verde, pulsando) ou a
    caminho (na mão da Bia ou da Dani) */
@@ -11674,7 +11686,7 @@ function drawAnselmo(ctx,d,tm){
   ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.moveTo(d.x-3,d.y-30); ctx.lineTo(d.x,d.y-20); ctx.lineTo(d.x+3,d.y-30); ctx.closePath(); ctx.fill();
   ctx.beginPath(); ctx.moveTo(d.x,d.y-31); ctx.lineTo(d.x-6,d.y-35); ctx.lineTo(d.x-6,d.y-27); ctx.closePath(); fs(ctx,'#8E3B46',1.3);   // a gravata-borboleta
   ctx.beginPath(); ctx.moveTo(d.x,d.y-31); ctx.lineTo(d.x+6,d.y-35); ctx.lineTo(d.x+6,d.y-27); ctx.closePath(); fs(ctx,'#8E3B46',1.3);
-  if (CRACHA_A > 0){ ctx.save(); ctx.globalAlpha *= CRACHA_A; rr(ctx,d.x-19,d.y-84,38,12,5); fs(ctx,'#fff',1.6); txt(ctx,'ANSELMO',d.x,d.y-77.5,8,'#8E3B46','center',FD); ctx.restore(); }
+  if (CRACHA_A > 0){ ctx.save(); ctx.globalAlpha *= CRACHA_A; rr(ctx,d.x-19,d.y-67,38,12,5); fs(ctx,'#fff',1.6); txt(ctx,'ANSELMO',d.x,d.y-60.5,8,'#8E3B46','center',FD); ctx.restore(); }
   // a coqueteleira na mão direita, chacoalhando enquanto prepara
   const eg = d.egg > 0 ? d.egg : 0, voa = eg && !RM;   // v12.12: a dancinha dos 5 toques: joga a coqueteleira para o alto (40 px), ela dá uma volta e ele pega
   const sh = voa ? -40 * Math.sin(Math.PI * eg) : d.busy && !RM ? Math.sin(tm * 18) * 3 : 0;
@@ -11728,7 +11740,7 @@ function drawCarrinhoBoasVindas(ctx,g,t,menu){
     ctx.save(); ctx.translate(x + 34,y - 62); ctx.scale(p,p); circ(ctx,0,0,11); fs(ctx,PAL.ok,2); txt(ctx,String(pr),0,1,13,'#fff','center',FD); ctx.restore();
   }
   const a0 = g.bia.acts[0];
-  if (a0 && a0.type === 'maquina' && a0.leg !== 2){ ctx.save(); const a = 0.55 + 0.4 * Math.sin(t * 8); ctx.strokeStyle = 'rgba(242,179,61,' + a + ')'; ctx.lineWidth = 5; rr(ctx,r.x,r.y,r.w,r.h,8); ctx.stroke(); ctx.restore(); }
+  if (a0 && a0.type === 'maquina' && a0.leg !== 2){ ctx.save(); const a = 0.55 + (RM ? 0 : 0.4 * Math.sin(t * 8)); ctx.strokeStyle = 'rgba(242,179,61,' + a + ')'; ctx.lineWidth = 5; rr(ctx,r.x,r.y,r.w,r.h,8); ctx.stroke(); ctx.restore(); }
 }
 /* o balcão de drinks (v9.5) na parede do fundo: prateleira com garrafas, o Anselmo atrás do tampo e, no tampo, os copos prontos (até drinkVagas: 2, ou 4 com o Balcão de drinks maior) */
 function drawBalcaoDrinks(ctx,g,tm){
@@ -11751,7 +11763,7 @@ const MUSICOS = [
   { look:{ skin:3, hair:6, hairC:'#1B1512', pants:'#5B5F6B', glasses:false }, shirt:'#C9671E', inst:'cavaquinho' }
 ];
 function drawMusico(ctx,g,tm){
-  const m = MUSICOS[(g.day.n || 0) % MUSICOS.length], x = 186, y = 528;
+  const m = MUSICOS[(g.day.n || 0) % MUSICOS.length], x = 250, y = 528;
   shadowEll(ctx,x,y,22,5,0.18);
   ctx.strokeStyle = PAL.madeiraEsc; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x-10,y); ctx.lineTo(x-7,y-16); ctx.moveTo(x+10,y); ctx.lineTo(x+7,y-16); ctx.stroke();
   ell(ctx,x,y-17,13,4); fs(ctx,PAL.madeira,2);
@@ -11787,11 +11799,11 @@ function drawTv(ctx,x,y,tm,s,jogo){   // v10.6: jogo 1 = o campo (o dia de jogo 
     ctx.fillStyle = '#3E9B4F'; ctx.fillRect(-24,-38,36,30);
     ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-6,-38); ctx.lineTo(-6,-8); ctx.stroke();
     circ(ctx,-6,-23,6); ctx.stroke();
-    circ(ctx,-6 + (jogo && RM ? 6 : Math.sin(tm*1.7)*12),-23 + (jogo && RM ? 4 : Math.sin(tm*2.3)*8),2.2); fs(ctx,'#fff',1);   // v10.6: no jogo com movimento reduzido, a bola parada
+    circ(ctx,-6 + (RM ? 6 : Math.sin(tm*1.7)*12),-23 + (RM ? 4 : Math.sin(tm*2.3)*8),2.2); fs(ctx,'#fff',1);   // v10.6: no jogo com movimento reduzido, a bola parada
   } else {
     ctx.fillStyle = '#E8A0B4'; ctx.fillRect(-24,-38,36,30);
     circ(ctx,-15,-20,6); fs(ctx,SKINS[1],1.2); circ(ctx,3,-20,6); fs(ctx,SKINS[4],1.2);
-    heart(ctx,-6,-31,3.5 + (Math.sin(tm*4) > 0 ? 0.6 : 0),PAL.perigo);
+    heart(ctx,-6,-31,3.5 + (!RM && Math.sin(tm*4) > 0 ? 0.6 : 0),PAL.perigo);
   }
   if (prog){ circ(ctx,8,-33,2.6); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill(); }   // logo da emissora no canto
   ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.moveTo(-24,-38); ctx.lineTo(-10,-38); ctx.lineTo(-24,-20); ctx.closePath(); ctx.fill();
@@ -11914,7 +11926,7 @@ function drawTrash(ctx,on,t,g){
       rr(ctx,x-20,y-86,40,13,4); fs(ctx,PAL.perigo,1.6); txt(ctx,'CHEIO',x,y-79,9,'#fff','center',FD);
     }
   }
-  if (on){ ctx.save(); const a = 0.55 + 0.4*Math.sin(t*8); ctx.strokeStyle = 'rgba(242,179,61,' + a + ')'; ctx.lineWidth = 5; const r = STATIONS.trash.rect; rr(ctx,r.x,r.y,r.w,r.h,8); ctx.stroke(); ctx.restore(); }
+  if (on){ ctx.save(); const a = 0.55 + (RM ? 0 : 0.4*Math.sin(t*8)); ctx.strokeStyle = 'rgba(242,179,61,' + a + ')'; ctx.lineWidth = 5; const r = STATIONS.trash.rect; rr(ctx,r.x,r.y,r.w,r.h,8); ctx.stroke(); ctx.restore(); }
 }
 /* v9.6.4: a plaquinha "FECHADO" pendurada na calçada, ao lado do topo da fila de espera (balança de leve; parada com movimento reduzido) */
 function drawPlacaFechado(ctx,x,y,t){
@@ -11962,11 +11974,12 @@ function drawMesinha(ctx,g,t){
   }
   if (terraco(g)){   // v10: no Terraço não há marmitas nem estação: o móvel é um aparador com um vaso de flores em cima
     const cx = x + w / 2, by = y + 4;
+    ctx.save(); ctx.translate(cx,by); ctx.scale(0.72,0.72); ctx.translate(-cx,-by);
     ctx.strokeStyle = '#3E7B4F'; ctx.lineWidth = 2; ctx.lineCap = 'round';
     [[-8,-30],[0,-36],[8,-29]].forEach(f => { ctx.beginPath(); ctx.moveTo(cx,by - 14); ctx.lineTo(cx + f[0],by + f[1]); ctx.stroke(); });
     (g.save.rosa ? [[-8,-30,AB_COR.petala],[0,-36,'#F06A98'],[8,-29,'#D2356A']] : [[-8,-30,'#E5384A'],[0,-36,'#F2B33D'],[8,-29,'#C77DD6']]).forEach(f => { circ(ctx,cx + f[0],by + f[1],5); fs(ctx,f[2],1.6); circ(ctx,cx + f[0],by + f[1],1.6); ctx.fillStyle = '#FFF3C9'; ctx.fill(); });
     rr(ctx,cx - 8,by - 17,16,19,6); fs(ctx,'#F4F0E6',2);
-    ctx.fillStyle = 'rgba(47,111,181,.35)'; ctx.fillRect(cx - 6,by - 9,12,3);
+    ctx.fillStyle = 'rgba(47,111,181,.35)'; ctx.fillRect(cx - 6,by - 9,12,3); ctx.restore();
   }
 }
 /* v9.6.11: o letreiro "eFood" sobre o entregador que espera (pisca 0,6 s acesa e 0,4 s apagada; sem movimento, fica acesa) */
@@ -12035,7 +12048,7 @@ function drawGeladeira(ctx,g,t){
 function drawChuvaFundo(ctx,t){
   const x0 = -CALCADA.w - 60;
   ctx.fillStyle = 'rgba(52,72,104,.22)'; ctx.fillRect(x0,0,-x0,540);
-  [[-190,222,34,7],[-90,306,40,8],[-200,392,30,6],[-70,478,28,6]].forEach((p,i) => {
+  [[-44,232,28,6],[-90,306,40,8],[-46,388,28,6],[-120,520,30,6]].forEach((p,i) => {
     ell(ctx,p[0],p[1],p[2],p[3]); ctx.fillStyle = 'rgba(120,160,196,.55)'; ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.4; ctx.stroke();
     const ph = RM ? 0.5 : ((t*0.8 + i*0.31) % 1); ctx.globalAlpha = 1 - ph; ell(ctx,p[0] + (i%2 ? 8 : -8),p[1],4 + ph*10,1.2 + ph*2.4); ctx.stroke(); ctx.globalAlpha = 1;
@@ -12095,33 +12108,37 @@ function drawPrego(ctx,x,y){ circ(ctx,x,y,2.2); fs(ctx,'#6E6A63',1.2); }
 function drawBandeirinhas(ctx,cores,tm){
   cores = cores || BAND_FERIADO;   // v12.13.1: o comentário da linha de baixo engolia esta linha e o dia de feriado quebrava o desenho
   const x0 = -CALCADA.w + 22, x1 = -8;   // v11.16.1: do pilar da esquerda ao da porta, presas com prego
-  const pt = u => ({ x:x0 + (x1 - x0)*u, y:2 + 7*4*u*(1 - u) });
+  const pt = u => ({ x:x0 + (x1 - x0)*u, y:2 + 3*4*u*(1 - u) });
   ctx.strokeStyle = PAL.tinta; ctx.lineWidth = 1.8; ctx.beginPath();
   for (let i=0;i<=24;i++){ const p = pt(i/24); i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y); } ctx.stroke();
   for (let i=0;i<14;i++){
     const u = (i + 0.5)/14, p = pt(u), d = 6, sw = tm == null || RM ? 0 : Math.sin(tm*1.6 + i*0.8)*0.12;
     ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(sw);
-    ctx.beginPath(); ctx.moveTo(-d,0); ctx.lineTo(d,0); ctx.lineTo(0,12); ctx.closePath(); fs(ctx,cores[(i*3) % cores.length],1.6);
+    ctx.beginPath(); ctx.moveTo(-d,0); ctx.lineTo(d,0); ctx.lineTo(0,11); ctx.closePath(); fs(ctx,cores[(i*3) % cores.length],1.6);
     ctx.restore();
   }
   drawPrego(ctx,x0,pt(0).y); drawPrego(ctx,x1,pt(1).y);
 }
-const BAND_SALAO = { x0:0, x1:766 };   // v11.16.1: a divisa do salão com a calçada e a face da parede da cozinha
-/* v10.6, a festa junina: dois fios de bandeirinhas em curva no alto da área do salão (por cima das mesas, abaixo dos balões); balançam de leve (paradas com movimento reduzido) */
-function drawBandeirinhasSalao(ctx,g,tm){
-  const A = g.ponto.area, x0 = BAND_SALAO.x0, x1 = BAND_SALAO.x1;   // v11.16.1: da parede da esquerda do salão à da cozinha, nos 4 pontos
-  [[A.y0 - 12, A.y0 - 4, 9, 0], [A.y0 + 2, A.y0 - 8, 9, 2]].forEach(([ya, yb, sag, off]) => {
-    const pt = u => ({ x:x0 + (x1 - x0)*u, y:ya + (yb - ya)*u + sag*4*u*(1 - u) });
-    ctx.strokeStyle = PAL.tinta; ctx.lineWidth = 1.6; ctx.beginPath();
-    for (let i=0;i<=30;i++){ const p = pt(i/30); i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y); } ctx.stroke();
-    const n = Math.round((x1 - x0) / 26);
+/* v12.14.4: a festa no salão: dois pares de postezinhos, cada um com um fio curto de bandeirinhas, na faixa entre a parede do fundo e as mesas (nenhuma mesa chega lá) */
+const BAND_POSTES = { y:122, alt:36, garagem:[[160,272],[470,582]], industrial:[[150,262],[400,512]], avenida:[[322,434],[470,582]], terraco:[[160,272],[470,582]] };   // y do chão, altura e os pares (x) de cada ponto
+function drawPostesFesta(ctx,g,tm,cores){
+  const B = BAND_POSTES, y1 = B.y - B.alt + 3;
+  B[g.ponto.id].forEach(([x0,x1],k) => {
+    [x0,x1].forEach(x => {
+      shadowEll(ctx,x,B.y,9,3,0.2);
+      rr(ctx,x - 1.8,B.y - B.alt,3.6,B.alt,1.5); fs(ctx,PAL.madeira,1.4);
+      rr(ctx,x - 6,B.y - 3,12,4,2); fs(ctx,PAL.madeiraEsc,1.4);
+      circ(ctx,x,B.y - B.alt - 1.5,3); fs(ctx,PAL.mostarda,1.4);
+    });
+    const pt = u => ({ x:x0 + (x1 - x0)*u, y:y1 + 9*4*u*(1 - u) }), n = 6;
+    ctx.strokeStyle = PAL.tinta; ctx.lineWidth = 1.5; ctx.beginPath();
+    for (let i=0;i<=16;i++){ const p = pt(i/16); i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y); } ctx.stroke();
     for (let i=0;i<n;i++){
-      const p = pt((i + 0.5)/n), sw = RM ? 0 : Math.sin(tm*1.5 + i*0.7 + off)*0.12;
+      const p = pt((i + 0.5)/n), sw = RM ? 0 : Math.sin(tm*1.5 + i*0.7 + k*2)*0.12;
       ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(sw);
-      ctx.beginPath(); ctx.moveTo(-6,0); ctx.lineTo(6,0); ctx.lineTo(0,12); ctx.closePath(); fs(ctx,BAND_JUNINA[(i*2 + off) % BAND_JUNINA.length],1.5);
+      ctx.beginPath(); ctx.moveTo(-6,0); ctx.lineTo(6,0); ctx.lineTo(0,12); ctx.closePath(); fs(ctx,cores[(i + k*2) % cores.length],1.5);
       ctx.restore();
     }
-    drawPrego(ctx,x0,ya); drawPrego(ctx,x1,yb);
   });
 }
 /* v10.6: o letreiro "GOOOL!" no alto do salão por EVENTOS.jogo.golT s (cresce e treme de leve; parado com movimento reduzido) */
@@ -12173,7 +12190,7 @@ function drawAtchins(ctx,g){
 function drawKitchen(ctx,g,t){
   const bia = g.bia;
   const target = bia.acts.length ? (bia.acts[0].type === 'plate' ? 'plates' : (bia.acts[0].type === 'table' ? null : bia.acts[0].type)) : null;  // order, coffee, juice, sink
-  const glow = (k) => { if (target !== k) return; ctx.save(); const a = 0.55 + 0.4*Math.sin(t*8); ctx.strokeStyle = 'rgba(242,179,61,' + a + ')'; ctx.lineWidth = 6; const r = STATIONS[k].rect; rr(ctx,r.x+3,r.y+3,r.w-6,r.h-6,6); ctx.stroke(); ctx.restore(); };
+  const glow = (k) => { if (target !== k) return; ctx.save(); const a = 0.55 + (RM ? 0 : 0.4*Math.sin(t*8)); ctx.strokeStyle = 'rgba(242,179,61,' + a + ')'; ctx.lineWidth = 6; const r = STATIONS[k].rect; rr(ctx,r.x+3,r.y+3,r.w-6,r.h-6,6); ctx.stroke(); ctx.restore(); };
 
   // fundo da cozinha
   ctx.fillStyle = PAL.cozinha; ctx.fillRect(766,92,194,448);
@@ -12254,7 +12271,7 @@ function drawKitchen(ctx,g,t){
   }
   ctx.save(); ctx.translate(942,220); ctx.fillStyle = PAL.mostarda; ctx.beginPath(); ctx.arc(0,2,7,Math.PI,0); ctx.lineTo(8,6); ctx.lineTo(-8,6); ctx.closePath(); fs(ctx,PAL.mostarda,2); circ(ctx,0,-6,2); fs(ctx,PAL.cromo,1.5); ctx.restore();
   rr(ctx,r.x+8,r.y+r.h-14,r.w-12,12,3); fs(ctx,PAL.cromo,2.2);
-  if (g.up && g.up.campainha) drawCampainha(ctx,g);
+  if (g.up && g.up.campainha) drawCampainhaPasse(ctx,g);
   for (let i=0;i<PLATE_SLOTS.length;i++){
     const s = PLATE_SLOTS[i], p = g.kitchen.plates[i];
     ell(ctx,s.x,s.y+4,19,10); ctx.fillStyle = 'rgba(34,32,28,.12)'; ctx.fill();
@@ -12276,7 +12293,7 @@ function drawKitchen(ctx,g,t){
       if (p.casa) star(ctx,s.x-1,s.y-23+bounce,6,PAL.mostarda);   // v10.1: o prato da casa
       circ(ctx,s.x+12,s.y-14+bounce,9); fs(ctx,'#fff',2);
       txt(ctx,String(p.table),s.x+12,s.y-13+bounce,12,PAL.tinta,'center',FD);
-      const a = 0.35 + 0.3*Math.sin(t*6 + i);
+      const a = 0.35 + (RM ? 0.25 : 0.3*Math.sin(t*6 + i));
       ctx.strokeStyle = 'rgba(242,179,61,' + a + ')'; ctx.lineWidth = 3; ell(ctx,s.x,s.y+2,21,13); ctx.stroke();
     });
   }
@@ -12289,7 +12306,7 @@ function drawKitchen(ctx,g,t){
       drawMarmita(ctx,p.dish,s.x,s.y+bounce,0.62);
       if (p.crit) txt(ctx,'★',s.x-9,s.y-8+bounce,11,PAL.mostarda,'center',FD);
       ctx.save(); ctx.translate(s.x+8,s.y-6+bounce); ctx.scale(0.72,0.72); drawMarmitaSelo(ctx,p,0,0); ctx.restore();
-      const a = 0.35 + 0.3*Math.sin(t*6 + i);
+      const a = 0.35 + (RM ? 0.25 : 0.3*Math.sin(t*6 + i));
       ctx.strokeStyle = 'rgba(242,179,61,' + a + ')'; ctx.lineWidth = 2; ell(ctx,s.x,s.y+1,14,9); ctx.stroke();
     });
   }
@@ -12687,7 +12704,7 @@ function drawTable(ctx,g,t,tm,menu){
     ctx.beginPath(); ctx.moveTo(cx-4,cy+5); ctx.lineTo(cx+4,cy+5); ctx.lineTo(cx,cy-5); ctx.closePath(); fs(ctx,PAL.creme,1.4);
   }
   if (grp && grp.critico && grp.caderno > 0 && grp.seated && seats[0]) drawCaderno(ctx,seats[0].x + 13,seats[0].y - 4,tm,RM,1.8);   // v10.9: a pista do crítico (v12.13.4: maior e mais baixo, abaixo do rosto)
-  if (g.noite && !menu && t.open) drawVela(ctx,t.cx + t.hx * 0.5,t.cy - 2,tm,RM);   // v10.10: a vela de cada mesa aberta na noite da estrela
+  if (g.noite && !menu && t.open) drawVela(ctx,t.cx + (t.hx > 60 ? 0 : 4),t.cy - 14,tm,RM);   // v10.10: a vela de cada mesa aberta na noite da estrela
   if (t.cami && (menu || g.camiMesasOn)) drawAventalCami(ctx,t.cx + t.hx - 22,t.cy - 4);   // v9.6: o avental vinho da Cami no tampo
   // toalhinha da comanda (do pedido até o grupo sair)
   if (grp && grp.cmd >= 0 && grp.seated){
@@ -12753,15 +12770,23 @@ function drawHearts(ctx,grp,x,y,tm,k){
     if (i < grp.hearts){
       const last = (i === grp.hearts - 1) && grp.patLeft < 2.5 && isFinite(grp.patLeft) && !grp.piso;
       const pulse = last && !RM ? 1 + 0.25*Math.sin(tm*14) : 1;
-      heart(ctx,hx,y,6.2*pulse*(k || 1), last && Math.floor(tm*6)%2 ? '#ff9a8d' : '#E5384A');
+      heart(ctx,hx,y,6.2*pulse*(k || 1), last && !RM && Math.floor(tm*6)%2 ? '#ff9a8d' : '#E5384A');
     } else heart(ctx,hx,y,5.4*(k || 1),'rgba(255,255,255,.55)','rgba(34,32,28,.45)');
   }
 }
-/* v10, a trilha dos tempos (a refeição completa, sem texto): 4 marcas sob os corações, na ordem bebida, entrada, principal, sobremesa. Pendente: contorno cinza;
+/* v12.14.4: o x da plaquinha dos tempos: em cima da mesa; perto do balcão de drinks, ao lado dele (sem encostar na plaquinha da mesa vizinha) */
+function trilhaX(g,t){
+  const lado = STATIONS.drinks.rect.x - 41;
+  if (!g.anselmoAtivo || t.cy > 330 || t.cx <= lado) return t.cx;
+  const viz = Math.max(0, ...g.tables.filter(o => o !== t && o.cy < 330 && o.cx < t.cx).map(o => o.cx));
+  return Math.min(t.cx, Math.max(lado, viz + 74));
+}
+/* v10, a trilha dos tempos (a refeição completa, sem texto): 4 marcas numa plaquinha em cima dos corações (v12.14.4), só depois do pedido, na ordem bebida, entrada, principal, sobremesa. Pendente: contorno cinza;
    o que o grupo espera agora: pulsa (parado com prefers-reduced-motion); servido: cheio, verde, amarelo ou vermelho pela nota; o que a casa não serve: um tracinho */
 function drawTempoTrilha(ctx,grp,x,y,tm){
   const ms = tempoMarcas(grp);
-  if (!ms) return;
+  if (!ms || grp.state === 'reading' || grp.state === 'wantOrder') return;
+  rr(ctx,x - 35,y - 9.5,70,19,9); fs(ctx,'#FBFAF5',1.6);
   ms.forEach((m,i) => {
     const mx = x + (i - 1.5) * 16;
     if (m.est === 'nao'){ ctx.strokeStyle = 'rgba(34,32,28,.55)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(mx-4,y); ctx.lineTo(mx+4,y); ctx.stroke(); return; }
@@ -12811,8 +12836,8 @@ function drawTableOverlay(ctx,g,t,tm,menu){
   }
   if (!grp || grp.state === 'toTable' || grp.state === 'leaving' || !t.open) return;
   drawHearts(ctx,grp,t.cx,t.cy-70,tm);
-  if (grp.tempos) drawTempoTrilha(ctx,grp,t.cx,t.cy-54,tm);   // v10
-  if (grp.vipAberto) drawVipBadge(ctx,t.cx-60,t.cy-70,tm,vipPlaca(grp));   // v10.9: o crítico disfarçado não leva plaquinha
+  if (grp.tempos) drawTempoTrilha(ctx,grp,trilhaX(g,t),t.cy-88,tm);   // v10
+  if (grp.vipAberto){ const pl = vipPlaca(grp); ctx.save(); ctx.translate(t.cx - (pl ? 66 : 60),t.cy-70); if (pl) ctx.scale(0.86,0.86); drawVipBadge(ctx,0,0,tm,pl); ctx.restore(); }   // v10.9: o crítico disfarçado não leva plaquinha
   const pul = RM ? 1 : 1 + 0.12*Math.sin(tm*7);
   ctx.save(); ctx.translate(bx,by);
   if (grp.state === 'reading'){
@@ -12825,7 +12850,7 @@ function drawTableOverlay(ctx,g,t,tm,menu){
   } else if (grp.state === 'ordered'){
     // comida pronta (v8.3.4): o prato do grupo no balão; verde pulsando no balcão, branco na mão da Bia ou da Dani
     const pr = g.kitchen.plates.find(p => p && p.group === grp);
-    if (pr || [g.bia, g.dani, g.joca].some(q => q.hands.some(h => h.kind === 'dish' && h.group === grp))){
+    if (pr || [g.bia, g.dani, g.joca, g.cami].some(q => q.hands.some(h => h.kind === 'dish' && h.group === grp))){
       if (pr) ctx.scale(pul,pul);
       drawBubble(ctx,0,0,18,pr ? PAL.ok : '#fff'); drawDish(ctx,grp.pratoVez,0,0,0.85,false,grp.carnes && grp.carnes[0]);   // v10: o prato do tempo da vez
       if (grp.exigente && grp.tempo !== 0) star(ctx,12,-13,5.5,PAL.mostarda);   // v10.1: o prato da casa
@@ -12833,8 +12858,10 @@ function drawTableOverlay(ctx,g,t,tm,menu){
   }
   ctx.restore();
   if (grp.coffee){ drawIcon(ctx,'coffee',t.cx - t.hx - 10,t.cy - 56,0.9); }
+  const alt = (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0) + (grp.cafeBalao ? 34 : 0) + (grp.doceBalao ? 52 : 0) + (grp.cafeEspBalao ? 34 : 0) + (grp.drinkOpen ? 34 : 0);
+  const y0 = Math.min(t.cy + 2,554 - alt);
   if (grp.juiceOpen && grp.juicePending > 0){
-    const jx = bx + 4, jy = t.cy + 2;
+    const jx = bx + 4, jy = y0;
     const jp = (RM || !grp.esperaSuco) ? 1 : 1 + 0.1*Math.sin(tm*9);
     ctx.save(); ctx.translate(jx,jy); ctx.scale(jp,jp);
     rr(ctx,-14,-15,40,28,9); fs(ctx,'#fff',2.2);
@@ -12844,15 +12871,15 @@ function drawTableOverlay(ctx,g,t,tm,menu){
   }
   if (grp.doceBalao){   // v9.2: terminou de comer e espera os doces (os que faltam, em ordem)
     const falta = grp.doces.slice(grp.docesDados), dp = RM ? 1 : 1 + 0.1*Math.sin(tm*9), w = 14 + 20 * falta.length;
-    const cy = t.cy + 2 + (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0) + (grp.cafeBalao ? 34 : 0);
-    ctx.save(); ctx.translate(bx + 4,cy + 6); ctx.scale(dp * 1.4,dp * 1.4);   // v9.6.6: 1,4× maior (o ícone sai em escala 1,0)
+    const cy = y0 + (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0) + (grp.cafeBalao ? 34 : 0);
+    ctx.save(); ctx.translate(Math.min(bx + 4,752 - (w - 8) * 1.4),cy + 6); ctx.scale(dp * 1.4,dp * 1.4);   // v9.6.6: 1,4× maior (o ícone sai em escala 1,0)
     rr(ctx,-14,-15,w + 6,28,9); fs(ctx,'#fff',2.2);
     falta.forEach((id, i) => drawIcon(ctx,'doce',3 + 20 * i,1,0.72,doceIdx(id)));
     ctx.restore();
   }
   if (grp.cafeEspBalao){   // v9.3: terminou de comer e espera os cafés da máquina de espresso (os que faltam, em ordem)
     const falta = grp.cafes.slice(grp.cafesDados), cp = RM ? 1 : 1 + 0.1*Math.sin(tm*9), w = 14 + 20 * falta.length;
-    const cy = t.cy + 2 + (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0) + (grp.cafeBalao ? 34 : 0) + (grp.doceBalao ? 52 : 0);
+    const cy = y0 + (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0) + (grp.cafeBalao ? 34 : 0) + (grp.doceBalao ? 52 : 0);
     ctx.save(); ctx.translate(bx + 4,cy); ctx.scale(cp,cp);
     rr(ctx,-14,-15,w + 6,28,9); fs(ctx,'#fff',2.2);
     falta.forEach((id, i) => drawIcon(ctx,'cafeesp',3 + 20 * i,1,0.72,cafeIdx(id)));
@@ -12860,14 +12887,14 @@ function drawTableOverlay(ctx,g,t,tm,menu){
   }
   if (grp.drinkOpen){   // v9.5: os drinks do Anselmo que faltam, em ordem (o balão pulsa depois da refeição)
     const falta = grp.drinks.slice(grp.drinksDados), dp = (RM || !grp.esperaSuco) ? 1 : 1 + 0.1*Math.sin(tm*9), w = 14 + 20 * falta.length;
-    const cy = t.cy + 2 + (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0) + (grp.cafeBalao ? 34 : 0) + (grp.doceBalao ? 52 : 0) + (grp.cafeEspBalao ? 34 : 0);
+    const cy = y0 + (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0) + (grp.cafeBalao ? 34 : 0) + (grp.doceBalao ? 52 : 0) + (grp.cafeEspBalao ? 34 : 0);
     ctx.save(); ctx.translate(bx + 4,cy); ctx.scale(dp,dp);
     rr(ctx,-14,-15,w + 6,28,9); fs(ctx,'#fff',2.2);
     falta.forEach((id, i) => drawIcon(ctx,'drink',3 + 20 * i,1,0.72,drinkIdx(id)));
     ctx.restore();
   }
   if (grp.cafeBalao){   // v9: o motorista que acabou de comer espera o cafezinho antes da conta
-    const cp = RM ? 1 : 1 + 0.1*Math.sin(tm*9), cy = t.cy + 2 + (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0);
+    const cp = RM ? 1 : 1 + 0.1*Math.sin(tm*9), cy = y0 + (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0);
     ctx.save(); ctx.translate(bx + 4,cy); ctx.scale(cp,cp);
     rr(ctx,-14,-15,34,28,9); fs(ctx,'#fff',2.2);
     drawIcon(ctx,'coffee',3,0,0.75);
@@ -12875,7 +12902,7 @@ function drawTableOverlay(ctx,g,t,tm,menu){
   }
   const vb = grp.vontadeBalao;
   if (vb){   // v10.5.3: a vontade da freguesia: o doce ou a xícara de espresso apagados (cinza, meia opacidade); não dá para atender e não se clica
-    const cy = t.cy + 2 + (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0) + (grp.cafeBalao ? 34 : 0) + (grp.doceBalao ? 52 : 0) + (grp.cafeEspBalao ? 34 : 0) + (grp.drinkOpen ? 34 : 0);
+    const cy = y0 + (grp.juiceOpen && grp.juicePending > 0 ? 34 : 0) + (grp.cafeBalao ? 34 : 0) + (grp.doceBalao ? 52 : 0) + (grp.cafeEspBalao ? 34 : 0) + (grp.drinkOpen ? 34 : 0);
     ctx.save(); ctx.translate(bx + 4,cy + 6); ctx.globalAlpha = 0.5;
     const vp = (RM ? 1 : 1 + 0.1*Math.sin(tm*9)) * (vb === 'doce' ? 1.4 : 1); ctx.scale(vp,vp);
     rr(ctx,-14,-15,40,28,9); fs(ctx,'#d8d4cc',2.2);
@@ -13009,9 +13036,9 @@ function drawHud(ctx,g,tm){
   const tray = g.bia.tray;
   const lay = g.bia.layout() || [g.bia.hands.slice(0,1), g.bia.hands.slice(1,2)];
   const poch = !!g.up.pochete;   // v12.13: a Pochete: um 3º quadrinho menor com as comandas
-  txt(ctx,tray === 'grande' ? 'BANDEJA GRANDE · MÃO' : tray ? 'BANDEJA · MÃO' : 'MÃOS',749,553,tray === 'grande' ? 9 : 10,'#cfc7b0','center',FB);
+  txt(ctx,tray ? 'BANDEJA · MÃO' : 'MÃOS',749,553,10,'#cfc7b0','center',FB);
   if (poch) txt(ctx,'POCHETE',817,553,8,'#cfc7b0','center',FB);
-  if (g.save.rosa) for (let i=0;i<ROSA.max;i++) drawPetala(ctx,(tray === 'grande' ? 683 : 690) + i*13,552,0.85,-0.5 + i*0.9,i >= g.bia.petalas);   // v10.8: as pétalas na mão (as que faltam, apagadas), à esquerda do rótulo
+  if (g.save.rosa) for (let i=0;i<ROSA.max;i++) drawPetala(ctx,690 + i*13,552,0.85,-0.5 + i*0.9,i >= g.bia.petalas);   // v10.8: as pétalas na mão (as que faltam, apagadas), à esquerda do rótulo
   for (let i=0;i<(poch ? 3 : 2);i++){
     const small = i === 2, hx = 700 + i*48, its = lay[i] || [], bw = small ? 34 : 40;
     rr(ctx,hx,558,bw,36,8); fs(ctx,its.length ? PAL.creme : '#3b362e',2.2);
@@ -13067,9 +13094,9 @@ function filaPos(g,a){
 function drawPedidoEspera(ctx,g,grp,tm){
   if (!grp.pediu || grp.path.length) return;
   const o = g.maq.find(q => q.group === grp);
-  const leva = [g.bia, g.dani, g.joca].some(p => p.hands.some(h => h.kind === 'suco' && h.group === grp));
+  const leva = [g.bia, g.dani, g.joca, g.cami].some(p => p.hands.some(h => h.kind === 'suco' && h.group === grp));
   if (!o && !leva) return;
-  const x = QUEUE.x + 90, y = QUEUE.ys[grp.slot] - 64, pronto = o && o.t <= 0;
+  const x = QUEUE.x + 96, y = QUEUE.ys[grp.slot] - (QUEUE.max >= 5 ? 29 : 64), pronto = o && o.t <= 0;
   const p = pronto && !RM ? 1 + 0.1 * Math.sin(tm*8) : 1;
   ctx.save(); ctx.translate(x,y); ctx.scale(p,p);
   drawBubble(ctx,0,0,15,pronto ? PAL.ok : g.bebida.id === 'saborizada' ? SABORES[grp.sabor].bal : '#fff');   // v9.1: o balão da água saborizada leva a cor do sabor
@@ -13229,8 +13256,9 @@ function render(g, ctx){
   drawKitchen(ctx,g,tm);
   if (g.noite && !menu){ ctx.fillStyle = 'rgba(14,20,52,.08)'; ctx.fillRect(0,0,TW,H); }   // v10.10: a noite da estrela: o véu escuro por baixo das pessoas
   if (g.clima === 'chuva' && !menu && chuvaNaRua(g.ponto)) drawChuvaFundo(ctx,tm);
-  if (g.clima === 'feriado' && !menu) drawBandeirinhas(ctx);
-  if (g.evento === 'junina' && !menu) drawBandeirinhas(ctx,BAND_JUNINA,tm); else if (g.evento === 'jogo' && !menu) drawBandeirinhas(ctx,BAND_JOGO,tm);   // v10.6
+  const rua = !terraco(g) && !menu;
+  if (g.clima === 'feriado' && rua) drawBandeirinhas(ctx);
+  if (g.evento === 'junina' && rua) drawBandeirinhas(ctx,BAND_JUNINA,tm); else if (g.evento === 'jogo' && rua) drawBandeirinhas(ctx,BAND_JOGO,tm);   // v10.6
 
   // destaque de mesa durante arrasto/seleção
   if (g.hover && (g.drag || g.sel)){
@@ -13240,7 +13268,7 @@ function render(g, ctx){
     ctx.fillStyle = g.hoverOk ? 'rgba(62,155,90,.14)' : 'rgba(194,54,43,.12)'; ctx.fill(); ctx.restore();
   }
   if (g.sel && !g.drag){
-    g.tables.forEach(t => { if (t.free && t.seats >= g.sel.size){ ctx.save(); ctx.strokeStyle = 'rgba(62,155,90,' + (0.35+0.25*Math.sin(tm*6)) + ')'; ctx.lineWidth = 3; ctx.setLineDash([6,5]); rr(ctx,t.cx-t.hx-10,t.cy-60,t.hx*2+20,128,14); ctx.stroke(); ctx.restore(); } });
+    g.tables.forEach(t => { if (t.free && t.seats >= g.sel.size){ ctx.save(); ctx.strokeStyle = 'rgba(62,155,90,' + (RM ? 0.6 : 0.35+0.25*Math.sin(tm*6)) + ')'; ctx.lineWidth = 3; ctx.setLineDash([6,5]); rr(ctx,t.cx-t.hx-10,t.cy-60,t.hx*2+20,128,14); ctx.stroke(); ctx.restore(); } });
   }
 
   // lista de desenháveis ordenados por y
@@ -13290,20 +13318,21 @@ function render(g, ctx){
   if (g.marmitaOk && !menu) items.push({ y:RETIRADA.balcao.y + 50, f:() => glowSprite(ctx,g,'retirada',ctx => drawRetirada(ctx,g,tm)) });
   const mus = !menu && terraco(g) ? g.save.equipe.musica : 0;   // v10.4: a música ao vivo (só nos dias de jogo)
   if (decorOn(g,'luminaria') && !edDesenho) g.tables.forEach(t => { if (t.open) items.push({ y:t.cy - 100, f:() => drawLuminaria(ctx,t.cx,Math.max(112,t.cy - 112)) }); });   // (v11.16.1: a cúpula em escala 0,8, sem o cone de luz; o brilho vai no tampo)   // v10.7: as luminárias sobre as mesas e o lustre no centro do teto (atrás das pessoas)
-  if (decorOn(g,'lustre') && !edDesenho) items.push({ y:LUXO_LUSTRE.y - 40, f:() => drawLustre(ctx,LUXO_LUSTRE.x,LUXO_LUSTRE.y,tm) });
+  if (decorOn(g,'lustre') && !edDesenho) items.push({ y:LUXO_LUSTRE.y - 40, f:() => drawLustre(ctx,lustreX(g),LUXO_LUSTRE.y,tm) });
   if (terraco(g)) items.push({ y:TERRACO.piano.y1, f:() => drawPiano(ctx,g,mus === 2) });   // v10: o piano de cauda (obstáculo fixo)
   if (g.maquinaOn) items.push({ y:STATIONS.maquina.rect.y + STATIONS.maquina.rect.h, f:() => glowSprite(ctx,g,'maquina',ctx => drawMaquina(ctx,g,tm,menu)) });
   if (g.save.equipe.couvert && !menu) items.push({ y:528, f:() => drawMusico(ctx,g,tm) });
   if (mus === 2) items.push({ y:TERRACO.piano.y1 + 2, f:() => drawPianista(ctx,g,tm) });
-  if (mus === 1) items.push({ y:528, f:() => drawTrio(ctx,g,tm) });
+  if (mus === 1) items.push({ y:398, f:() => drawTrio(ctx,g,tm) });
   if ((g.save.equipe.tv || g.save.equipe.som) && !menu) items.push({ y:532, f:() => drawAmbiente(ctx,g,tm) });
   const comEgg = (d,q) => { const p = g.eggP(q); return p ? Object.assign(Object.create(d),{ egg:p }) : d; };   // v12.12: a dancinha dos 5 toques vai no objeto que chega ao desenho (a lógica não muda)
   if (g.fiscal && g.fiscal.ativo && !menu) items.push({ y:g.fiscal.y, f:() => drawFiscal(ctx,comEgg(g.fiscal,'fiscal'),tm) });   // v9.4 (v12.12.1: a dancinha dele)
   if (g.dani.active && !menu) items.push({ y:g.dani.y, f:() => drawDani(ctx,comEgg(g.dani,'dani'),tm) });
   if (g.joca.active && !menu) items.push({ y:g.joca.y, f:() => drawJoca(ctx,comEgg(g.joca,'joca'),tm) });   // v9.2
   if (g.cami.active && !menu) items.push({ y:g.cami.y, f:() => drawCami(ctx,comEgg(g.cami,'cami'),tm) });   // v9.3
+  const festa = menu ? null : g.evento === 'junina' ? BAND_JUNINA : !terraco(g) ? null : g.evento === 'jogo' ? BAND_JOGO : g.clima === 'feriado' ? BAND_FERIADO : null;
+  if (festa) items.push({ y:BAND_POSTES.y, f:() => drawPostesFesta(ctx,g,g.evento ? tm : 0,festa) });
   items.sort((a,c) => a.y - c.y).forEach(it => it.f());
-  if (g.evento === 'junina' && !menu) drawBandeirinhasSalao(ctx,g,tm);   // v10.6
   if (g.clima === 'chuva' && !menu){
     if (chuvaNaRua(g.ponto)) drawChuvaPingos(ctx,tm);
     else { const cl = relampago(tm); if (cl > 0){ ctx.fillStyle = 'rgba(255,255,255,' + (0.10*cl) + ')'; ctx.fillRect(-1000,0,3000,540); } }   // v12.11.1: o clarão leve na tela toda
@@ -13319,11 +13348,11 @@ function render(g, ctx){
     if (grp.state !== 'queue') return;
     if (g.drag && g.drag.moved && g.drag.g === grp) return;
     if (QUEUE.max >= 5){   // v9.6.9: corações menores, à direita do grupo, na altura do balão do pedido
-      drawHearts(ctx,grp,grp.x + 52,grp.y-64,tm,0.75);
-      if (grp.vipAberto) drawVipBadge(ctx,grp.x-45,grp.y-63,tm,vipPlaca(grp));
+      drawHearts(ctx,grp,grp.x + 78,grp.y-6,tm,0.75);
+      if (grp.vipAberto) drawVipBadge(ctx,grp.x-50,grp.y-4,tm,vipPlaca(grp));
     } else if (grp.vipAberto){ drawHearts(ctx,grp,grp.x+14,grp.y-64,tm); drawVipBadge(ctx,grp.x-45,grp.y-63,tm,vipPlaca(grp)); }
     else drawHearts(ctx,grp,grp.x,grp.y-64,tm);
-    if (grp.aguarda && !grp.path.length) drawWaitBadge(ctx,grp.x + (grp.vipAberto ? 63 : 50),grp.y-66,tm,grp.piso);
+    if (grp.aguarda && !grp.path.length){ if (QUEUE.max >= 5) drawWaitBadge(ctx,grp.x + 64,grp.y-29,tm,grp.piso); else drawWaitBadge(ctx,grp.x + (grp.vipAberto ? 66 : 53),grp.y-66,tm,grp.piso); }
     if (!menu) drawPedidoEspera(ctx,g,grp,tm);
   });
   g.retirada.forEach(grp => { drawHearts(ctx,grp,grp.x,grp.y-62,tm,0.6); if (!menu) drawRetiradaBalao(ctx,g,grp,tm); });
@@ -13354,8 +13383,8 @@ function render(g, ctx){
         ctx.font = f.size + 'px ' + FB;
         const ls = String(f.text).split('\n'), lh = f.size + 5;   // v9.6.4: o balão pode ter várias linhas (\n)
         const w = Math.max.apply(null, ls.map(l => ctx.measureText(l).width)) + 18, x = clamp(f.x, w/2 + 4 - g.cam, W - w/2 - 4);
-        rr(ctx,x - w/2,f.y - 13,w,26 + (ls.length - 1)*lh,9); ctx.fillStyle = '#FFFDF6'; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = f.color; ctx.stroke();
-        ls.forEach((l, i) => txt(ctx,l,x,f.y + i*lh,f.size,PAL.tinta,'center',FB));
+        const by = Math.max(f.y,108); rr(ctx,x - w/2,by - 13,w,26 + (ls.length - 1)*lh,9); ctx.fillStyle = '#FFFDF6'; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = f.color; ctx.stroke();
+        ls.forEach((l, i) => txt(ctx,l,x,by + i*lh,f.size,PAL.tinta,'center',FB));
       } else
       txt(ctx,f.text,f.x,Math.max(f.y,170),f.size,f.color,'center',FD,4);   // v9.6.9: nunca acima de y 170
       ctx.globalAlpha = 1;
@@ -13912,7 +13941,8 @@ function drawConversa(c, g, conv){
   const lin = treinoLinhas(c, f.s, U.w, U.texto);
   const cab = 30 + (f.nota ? 22 : 0), h = Math.max(cab + lin.length * U.linha + 30, 92), RW = RETRATO.larg;   // v11.5: o retrato pede 84 px a mais de largura e uma altura mínima
   c.font = U.texto + 'px ' + FB;
-  const w = Math.max(220, Math.max.apply(null, lin.map(l => c.measureText(l).width)) + 40) + RW;
+  let w = Math.max(220, Math.max.apply(null, lin.map(l => c.measureText(l).width)) + 40) + RW;
+  if (f.nota){ c.font = 'italic ' + U.nota + 'px ' + FB; w = Math.max(w, c.measureText('(' + f.nota + ')').width + 40 + RW); }
   let x = clamp(a[0] - w/2, 16, TW - 16 - w), y = Math.max(12, a[1] - 24 - h) + (1 - ent) * 12;
   const ev = conv.evita, cruza = () => ev && x < ev.x + ev.w && x + w > ev.x && y < ev.y + ev.h && y + h > ev.y;
   if (cruza()){ x = Math.max(16, ev.x - w); if (cruza()) y = ev.y + ev.h; }   // v9.0.1: o balão desvia do botão Pular

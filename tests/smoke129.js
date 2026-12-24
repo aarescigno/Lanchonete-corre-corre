@@ -49,7 +49,7 @@ bloco('CA2',()=>{
   // o músico do couvert
   { const {g,L}=dia({}, {}, 0); bia_longe(g); const n=conta(L,'tiriri');
     ok(g.eggOn('musico')&&!g.eggOn('trio')&&!g.eggOn('pianista'),'CA2: com o couvert e sem música do Terraço, só o músico do couvert');
-    const x=186, y=vazio(g,x,440,528); ok(y!=null,'CA2: há uma altura sem alvo do jogo na coluna do músico ('+y+')');
+    const x=250, y=vazio(g,x,440,528); ok(y!=null,'CA2: há uma altura sem alvo do jogo na coluna do músico ('+y+')');
     for(let i=0;i<4;i++){ toca(g,x,y); anda(g,0.5); } ok(!(g.eggs.musico&&g.eggs.musico.p>0),'CA2: 4 toques no músico: nada');
     toca(g,x,y); ok(g.eggs.musico&&g.eggs.musico.p>0&&n.n===1,'CA2: o 5º toque dispara o floreio do músico e o tiriri');
     const h=dia({}, {}, 0); bia_longe(h.g); toca(h.g,x+17,y); anda(h.g,0.2); toca(h.g,x,439); anda(h.g,0.2); toca(h.g,x,529); anda(h.g,0.2);
@@ -57,7 +57,7 @@ bloco('CA2',()=>{
   // o trio: os três somam na mesma conta
   { const {g,L}=dia({}, {}, 1); bia_longe(g); const n=conta(L,'tiriri');
     ok(g.eggOn('trio')&&!g.eggOn('pianista'),'CA2: no Terraço com música 1, o trio');
-    const pts=L.TRIO.map(q=>[q.x,vazio(g,q.x,464,534)]); ok(pts.every(p=>p[1]!=null),'CA2: cada um do trio tem uma altura sem alvo ('+pts.map(p=>p.join(',')).join(' ')+')');
+    const pts=L.TRIO.map(q=>[q.x,vazio(g,q.x,328,398)]); ok(pts.every(p=>p[1]!=null),'CA2: cada um do trio tem uma altura sem alvo ('+pts.map(p=>p.join(',')).join(' ')+')');
     toca(g,pts[0][0],pts[0][1]); anda(g,0.3); toca(g,pts[1][0],pts[1][1]); anda(g,0.3); toca(g,pts[2][0],pts[2][1]); anda(g,0.3); toca(g,pts[0][0],pts[0][1]); anda(g,0.3);
     ok(!(g.eggs.trio&&g.eggs.trio.p>0),'CA2: 4 toques, em qualquer um dos três: nada');
     toca(g,pts[1][0],pts[1][1]); ok(g.eggs.trio&&g.eggs.trio.p>0&&n.n===1,'CA2: o 5º, somando os três, dispara o floreio dos três juntos'); }

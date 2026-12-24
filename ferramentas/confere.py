@@ -9,7 +9,7 @@ import re
 import sys
 
 # Exceções conhecidas: a etapa que consertar cada uma tira a linha daqui.
-REPETIDAS_OK = {'drawCampainha'}   # 24e
+REPETIDAS_OK = set()
 ENGOLIDOS_OK = []
 
 CODIGO = [
