@@ -1065,7 +1065,7 @@ const LUXO_JAN = [ { x0:116, x1:158, y0:16, y1:64 }, { x0:100, x1:160, y0:14, y1
 const LUXO_QUADROS = [ null, null, [[404,69,24,26,0],[480,69,24,26,1],[556,69,24,26,2]], [[404,79,16,18,0],[480,79,16,18,1],[556,79,16,18,2]] ];   // x, y, largura, altura e o desenho
 const LUXO_LUSTRE = { x:390, y:136 };
 /* v12.14.4: o lustre pende no 1º destes vãos que nenhuma mesa de cima ocupa (sem vão, no lugar de sempre) */
-const LUSTRE_VAOS = [390,380,400,370,410,360,420,350,430,340,330,320,310];
+const LUSTRE_VAOS = [390,380,400,370,410,360,420,350,430,340,330,320,310,300];
 function lustreX(g){ return LUSTRE_VAOS.find(x => !(g.tables || []).some(t => t.cy < 330 && Math.abs(t.cx - x) < 68)) || LUXO_LUSTRE.x; }
 /* a estampa da chita (fundo creme, flores vermelhas com miolo amarelo e folhinhas verdes) dentro do retângulo */
 function pintaChita(ctx,x,y,w,h){

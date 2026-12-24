@@ -52,9 +52,9 @@ bloco('CA4',()=>{ const H=jogo('avenida',{ rm:true }), {g,L}=H; const Q=L.QUEUE;
   g.queue.forEach((grp,i)=>{ grp.slot=i; grp.x=Q.x; grp.y=Q.ys[i]; grp.path=[]; grp.state='queue'; grp.aguarda=true; });
   const H_=espia(H,'drawHearts'), B=espia(H,'drawWaitBadge'), V=espia(H,'drawVipBadge');
   L.render(g,H.ctx);
-  g.queue.forEach((grp,i)=>{ const y=Q.ys[i], dentro=v=>v!=null && v>=y-35 && v<=y+10;
+  g.queue.forEach((grp,i)=>{ const y=Q.ys[i], dentro=v=>v!=null && v>=y-35 && v<=y+10, coracao=v=>i ? dentro(v) : v===y+15;   // o lugar 1: embaixo do grupo
     const h=H_.find(a=>a[1]===grp), b=B.find(a=>Math.abs(a[2]-y)<60 && a[1]-grp.x>40 && Math.abs(a[2]-(y-29))<12) || B.find(a=>a[2]>y-50 && a[2]<y+15), v=V.find(a=>Math.abs(a[2]-y)<=20);
-    ok(h && dentro(h[3]) && b && dentro(b[2]) && v && dentro(v[2]),'CA4 (4): lugar '+i+': corações '+(h&&h[3]-y)+', relógio '+(b&&b[2]-y)+', VIP '+(v&&v[2]-y)+' (entre -35 e 10)'); }); });
+    ok(h && coracao(h[3]) && b && dentro(b[2]) && v && dentro(v[2]),'CA4 (4): lugar '+i+': corações '+(h&&h[3]-y)+', relógio '+(b&&b[2]-y)+', VIP '+(v&&v[2]-y)+' (entre -35 e 10; corações do lugar 1 em 15)'); }); });
 
 bloco('CA5',()=>{ const H=jogo('terraco',{ rm:true }), {g,L}=H; const rec=grava(H);
   const grp={ state:'eating', hearts:5, patLeft:Infinity, tempos:false, vipAberto:false, juiceOpen:true, juicePending:2,

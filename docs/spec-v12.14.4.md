@@ -14,7 +14,7 @@ Nada mais fica em cima de nada: as bolinhas da refeição saem de cima do cabelo
 ## Regras (decisões tomadas)
 O código está pronto e testado: `python3 docs/revisao-v12.14/consertos/aplica.py lugar` (78 trocas exatas; depois da v12.14.3).
 - **Textos que sobem:** começam no máximo em y 191 e cada um procura lugar 20 px abaixo do anterior (até 7). A subida não depende mais dos quadros por segundo.
-- **Espera com 5 ou 6 lugares:** relógio, bebida e balão ao lado do próprio grupo, corações embaixo deles, VIP no pé; o contador da jarra e das garrafas vai para a esquerda da mesinha.
+- **Espera com 5 ou 6 lugares:** relógio, bebida e balão ao lado do próprio grupo, corações embaixo deles (no lugar 1, embaixo do grupo, para não passar por cima da mesinha da bebida: usuário, 24/12), VIP no pé; o contador da jarra e das garrafas vai para a esquerda da mesinha.
 - **Avisos:** o balão da avaliação nunca sobe acima de y 108 (não cobre o relógio nem o cardápio); "Lotado!" sai embaixo da fila; "Mãos cheias!" fica do lado do salão.
 - **Balões da mesa de baixo:** a pilha de pendentes não passa do HUD nem da parede da cozinha. O balão da mesa e o da espera continuam à vista quando quem leva é a Cami.
 - **Mãos no HUD:** com a Bandeja grande, o rótulo é "BANDEJA · MÃO", como na comum.
@@ -38,7 +38,7 @@ O código está pronto e testado: `python3 docs/revisao-v12.14/consertos/aplica.
 - **CA1** Quatro `addText` seguidos no mesmo x, y 175: depois de 1 s, nenhum par a menos de 18 px; um texto atualizado 1 s com dt 1/60 e com dt 1/20 para a menos de 3 px um do outro → `smoke140` (1)
 - **CA2** `bounce` com a espera cheia cria "Lotado!" com y maior que 500; "Mãos cheias!" com a Bia em x 800 sai com x 690 → `smoke140` (2)
 - **CA3** Um balão de avaliação (`box`) em y 40 é desenhado a partir de y 95 → `smoke140` (3)
-- **CA4** Com 6 lugares na espera, corações, relógio e VIP do lugar N ficam entre o y do lugar N menos 35 e mais 10 → `smoke140` (4)
+- **CA4** Com 6 lugares na espera, corações, relógio e VIP do lugar N ficam entre o y do lugar N menos 35 e mais 10; só os corações do lugar 1 ficam 15 px abaixo dele → `smoke140` (4)
 - **CA5** Com os quatro pendentes na mesa em cy 420, o último balão termina antes de y 540; com o prato só na mão da Cami, `drawTableOverlay` ainda chama `drawDish` → `smoke140` (5)
 - **CA6** Com a campainha comprada, `drawCampainhaPasse` desenha em (790,238), e existe uma só função com cada nome em `src/21-cenario.js` → `smoke140` (6)
 - **CA7** Para toda fala com nota, a caixa da conversa é pelo menos a largura da nota + 40 + `RETRATO.larg` → `smoke140` (7)

@@ -164,7 +164,7 @@ function render(g, ctx){
     if (grp.state !== 'queue') return;
     if (g.drag && g.drag.moved && g.drag.g === grp) return;
     if (QUEUE.max >= 5){   // v9.6.9: corações menores, à direita do grupo, na altura do balão do pedido
-      drawHearts(ctx,grp,grp.x + 78,grp.y-6,tm,0.75);
+      drawHearts(ctx,grp,grp.x + (grp.slot ? 78 : 0),grp.y + (grp.slot ? -6 : 15),tm,0.75);   // o lugar 1 leva embaixo: à direita dele fica a mesinha da bebida
       if (grp.vipAberto) drawVipBadge(ctx,grp.x-50,grp.y-4,tm,vipPlaca(grp));
     } else if (grp.vipAberto){ drawHearts(ctx,grp,grp.x+14,grp.y-64,tm); drawVipBadge(ctx,grp.x-45,grp.y-63,tm,vipPlaca(grp)); }
     else drawHearts(ctx,grp,grp.x,grp.y-64,tm);
