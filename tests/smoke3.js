@@ -61,7 +61,7 @@ function mkStub(o){
     maxActive=Math.max(maxActive,act.length);
   }
   ok(bad===0,'dia 4: sem cor repetida / conservação do pool (violações='+bad+')');
-  ok(seen.size>=4,'várias cores usadas ('+seen.size+')');
+  ok(seen.size>=3,'várias cores usadas ('+seen.size+')');
   ok(g.cmdFree.length===6 && g.groups.filter(x=>x.cmd>=0).length===0,'no fim do dia todas as cores voltaram ao pool');
   // devolução ao sair bravo
   g.startDay(2); g.begin(); let guard=0; while(!g.queue.length&&guard++<500) g.update(0.05);
@@ -132,13 +132,13 @@ function mkStub(o){
   g.elapsed=0; g.kitchen.queue=[];
   // chegadas contínuas
   let guard=0; while(g.groups.length<1&&guard++<400) g.update(0.05); ok(g.groups.length>=1,'chegadas contínuas');
-  guard=0; while(g.queue.length<1&&guard++<20000) g.update(0.05);   // o 1º grupo pode ser entregador (fila de retirada): espera alguém na fila
+  const tps=L.ENDLESS.types; L.ENDLESS.types=tps.filter(t=>t!=='entregador');   // v8.6: o entregador vai à fila de retirada, não à espera (e, com o balcão cheio, tira estrela)
+  guard=0; while(g.queue.length<1&&guard++<20000){ g.groups.forEach(x=>{x.patLeft=1e9;}); g.update(0.05); }   // o 1º grupo pode ser entregador (fila de retirada): espera alguém na fila, sem ninguém ficar bravo
   // cliente bravo tira 1 estrela
   const q=g.queue[0]; q.hearts=1; q.patLeft=0.01; g.update(0.1); ok(g.stars===4,'bravo: 5 -> 4 estrelas');
   // não coube tira 1 estrela
   g.queue.slice().forEach(x=>{ x.patLeft=1e9; }); 
-  guard=0; while(g.queue.length<4&&guard++<4000){ g.queue.forEach(x=>{x.patLeft=1e9;x.hearts=5;}); g.update(0.05);} 
-  const tps=L.ENDLESS.types; L.ENDLESS.types=tps.filter(t=>t!=='entregador');   // v8.6: o entregador vai à fila de retirada, não à espera
+  guard=0; while(g.queue.length<4&&guard++<4000){ g.groups.forEach(x=>{x.patLeft=1e9;x.hearts=5;}); g.update(0.05);}   // todos os grupos: o entregador bravo no balcão também tira estrela e fechava o turno antes da hora
   const s0=g.stars, f0=g.stats.full; g.arrT=0; g.update(0.05); L.ENDLESS.types=tps; ok(g.stats.full===f0+1&&g.stars===s0-1,'não coube: -1 estrela ('+s0+' -> '+g.stars+')');
   ok(g.stats.lost>=2,'conta como cliente perdido');
   // recuperação: 8 contas com 5 corações

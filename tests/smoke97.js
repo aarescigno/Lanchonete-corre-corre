@@ -104,7 +104,7 @@ bloco('CA3',()=>{
     ok(JSON.stringify(real)===JSON.stringify(g.salvo) && store.lcc2_save===antes,'CA3: '+id+': o save de verdade e o localStorage ficam como estavam ao começar o dia');
     g.sairDesafio(); ok(g.save===real && g.salvo===null && g.desafio===null,'CA3: '+id+': sairDesafio devolve o save de verdade'); });
   // o eFood: mais de 35% dos grupos são entregadores
-  { const {g,L}=mk(); g.startDesafio('efood'); let ent=0,tot=0; for(let i=0;i<200;i++){ const s=g.buildSchedule(g.day); s.forEach(x=>{ if(x.type==='encomenda') return; tot++; if(x.type==='entregador') ent++; }); }
+  { const {g,L}=mk(); g.startDesafio('efood'); let ent=0,tot=0; for(let i=0;i<1500;i++){ const s=g.buildSchedule(g.day); s.forEach(x=>{ if(x.type==='encomenda') return; tot++; if(x.type==='entregador') ent++; }); }
     ok(ent/tot>0.35,'CA3: efood: os entregadores passam de 35% dos grupos ('+Math.round(100*ent/tot)+'%)');
     const H=mk(), g2=H.g; g2.startDesafio('soBia'); let e2=0,t2=0; for(let i=0;i<200;i++){ g2.buildSchedule(g2.day).forEach(x=>{ if(x.type==='encomenda') return; t2++; if(x.type==='entregador') e2++; }); }
     ok(e2/t2<ent/tot,'CA3: o desafio comum tem menos entregadores que o do eFood ('+Math.round(100*e2/t2)+'%)'); } });
