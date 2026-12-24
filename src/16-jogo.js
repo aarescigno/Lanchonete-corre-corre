@@ -341,7 +341,8 @@ class Game {
     const exg = this.mode === 'carreira' && !!this.ponto.exigente;
     out.forEach(s => { if ((exg && s.vip) || s.exig) s.av = true; });
     const idx = out.map((_, i) => i).filter(i => !((exg && out[i].vip) || out[i].exig));
-    for (let k = 0; k < Math.min(AVAL.porDia, idx.length); k++) out[idx.splice(randi(0, idx.length - 1), 1)[0]].av = true;
+    const nAv = Math.min(AVAL.porDia, idx.length);   // v12.14.6: antes do laço (a lista encolhe e o limite não pode encolher junto)
+    for (let k = 0; k < nAv; k++) out[idx.splice(randi(0, idx.length - 1), 1)[0]].av = true;
     if (this.desafio && this.desafio.semente) out.forEach((x, i) => { x.i = i; });   // v12.2: a posição na agenda (o spawn semeia o grupo com semente × 1000 + i)
     return out;
   }

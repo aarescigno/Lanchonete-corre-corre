@@ -8,7 +8,7 @@ function mkCtx(){
     return ()=>{};
   }, set:(o,k,v)=>{o[k]=v;return true;}});
 }
-// opts: {claude: stub|undefined, online:bool (v8.3.3: liga o ranking compartilhado, que o jogo deixa desligado), store: initial localStorage object, noStorage:bool, rm:boolean, imprevistos:bool, notaBaixa:bool (v11.11.1: liga a conversa da 1ª nota baixa), saveAntigo:bool (v8.6.9: não marca o save injetado como do cardápio novo), app:bool (v11.16.1: window.LCC_APP=1), fetch:fn (v11.16.1: vira window.fetch)}
+// opts: {claude: stub|undefined, online:bool (v8.3.3: liga o ranking compartilhado, que o jogo deixa desligado), store: initial localStorage object, noStorage:bool, rm:boolean, imprevistos:bool, notaBaixa:bool (v11.11.1: liga a conversa da 1ª nota baixa), retrato:bool e toque:bool (v12.14.6: o aparelho em pé e de toque; H.midia muda no meio do teste), screen:obj (v12.14.6: window.screen), saveAntigo:bool (v8.6.9: não marca o save injetado como do cardápio novo), app:bool (v11.16.1: window.LCC_APP=1), fetch:fn (v11.16.1: vira window.fetch)}
 module.exports=function load(opts){
   opts=opts||{};
   const code=fs.readFileSync(__dirname+'/'+(process.env.GAMEJS||'game.js'),'utf8');
@@ -31,7 +31,11 @@ module.exports=function load(opts){
   }
   const dl={}, wl={}, ouve=(o)=>(n,f)=>{(o[n]=o[n]||[]).push(f)};
   const doc={_l:dl, createTextNode:t=>{const e=mkEl('#text'); e.textContent=String(t); return e;}, getElementById:id=>els[id]||(els[id]=mkEl(id)), createElement:t=>{const e=mkEl(t); e.tagName=String(t).toUpperCase(); return e;}, addEventListener:ouve(dl), hidden:false};
-  const win={_l:wl,innerWidth:960,innerHeight:600,devicePixelRatio:1,addEventListener:ouve(wl),requestAnimationFrame(){},matchMedia:()=>({matches:!!opts.rm})};
+  // v12.14.6: o matchMedia responde por consulta (antes respondia `rm` a tudo)
+  const midia={ rm:!!opts.rm, retrato:!!opts.retrato, toque:!!opts.toque };
+  const casa=q=>{ const s=String(q); if(s.includes('prefers-reduced-motion')) return midia.rm; if(!s.includes('orientation:portrait')) return false; return midia.retrato && (!s.includes('pointer:coarse') || midia.toque); };
+  const win={_l:wl,innerWidth:960,innerHeight:600,devicePixelRatio:1,addEventListener:ouve(wl),requestAnimationFrame(f){ if(f&&f.name==='frame') win.__frame=f; },matchMedia:q=>({get matches(){ return casa(q); }})};
+  if(opts.screen) win.screen=opts.screen;
   const store=Object.assign(opts.abertura?{}:{lcc2_abertura:'1'}, opts.store||{});
   // v8.6.9: um save injetado sem cardV valeria como antigo e recomeçaria do dia 1; os testes que não são do save antigo ganham o cardV (opts.saveAntigo: deixa como veio)
   if(!opts.saveAntigo&&store.lcc2_save){ try{ const o=JSON.parse(store.lcc2_save); if(o&&typeof o==='object'&&o.cardV==null){ o.cardV=1; store.lcc2_save=JSON.stringify(o); } }catch(e){} }   // v8.5: abertura já vista, a não ser que o teste peça (opts.abertura)
@@ -59,5 +63,5 @@ module.exports=function load(opts){
   if (!opts.notaBaixa && win.__lcc && win.__lcc.HIST_NOTA) win.__lcc.HIST_NOTA.on=false;   // v11.11.1: a conversa da 1ª nota baixa toca quase todo fim de dia 1; os testes das outras conversas a desligam (opts.notaBaixa liga, como no smoke87)
   if (opts.online && win.__lcc){ const R=win.__lcc.Rank; R.online=true; R.ready=null; R.done=false; }
   if(!opts.saveAntigo&&win.__lcc&&win.__lcc.normSave){ const raw=win.__lcc.normSave; win.__lcc.normSave=function(x,...r){ return raw(x&&typeof x==='object'&&x.tonDeg==null?Object.assign({},x,{tonDeg:1}):x,...r); }; }   // v12.10: o normSave dos testes também (ver acima)
-  return { g:win.__game, L:win.__lcc, els, win, ctx, store, doc };
+  return { g:win.__game, L:win.__lcc, els, win, ctx, store, doc, midia };
 };

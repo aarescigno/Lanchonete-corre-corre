@@ -422,6 +422,7 @@ canvas.addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('keydown', e => {
   const k = e.key;
   if (e.repeat) return;   // v12.14.1
+  if (girado) return;   // v12.14.6
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   if (retratosTela){ if (k === 'Escape' || k === 'Enter' || k === ' ' || k === 'Spacebar'){ fechaRetratos(); e.preventDefault(); } return; }
   if (k === 'Escape' && $('ov-manual').classList.contains('show')){ fecharManual(); e.preventDefault(); return; }   // v12.14.3: Esc no Manual é o mesmo que Voltar
@@ -452,7 +453,8 @@ function voltaArma(){ if (voltaPreso) return; try { history.pushState({ lcc:1 },
 function voltaAparelho(){
   voltaPreso = false;
   const a = id => { const e = $(id); return !!e && e.classList.contains('show'); }, k = Object.keys(VOLTA).find(a);
-  if (retratosTela) fechaRetratos();
+  if (girado){ if (a('ov-menu') && !k){ try { history.back(); } catch(e) {} return; } }   // v12.14.6: com o aviso, só o menu sai
+  else if (retratosTela) fechaRetratos();
   else if (k) $(VOLTA[k]).click();
   else if (a('ov-shop') && $('btn-shop-voltar').offsetParent) $('btn-shop-voltar').click();
   else if (a('ov-menu')){ try { history.back(); } catch(e) {} return; }
@@ -461,7 +463,7 @@ function voltaAparelho(){
 }
 window.addEventListener('popstate', voltaAparelho);
 document.addEventListener('pointerdown', voltaArma, true);   // o 1º toque arma (o Android ignora entradas criadas sem toque)
-document.addEventListener('visibilitychange', () => { if (document.hidden){ game.pause(); Sfx.suspend(); } else Sfx.resume(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden){ game.pause(); Sfx.suspend(); } else if (!girado) Sfx.resume(); });
 window.addEventListener('blur', () => game.pause());
 window.addEventListener('resize', fit);
 window.addEventListener('orientationchange', fit);
@@ -473,6 +475,7 @@ function passoJogo(dt){ const k = DEV.on && game.state === 'playing' && !game.te
 let last = 0;
 function frame(ts){
   window.requestAnimationFrame(frame);
+  if (girado){ last = 0; return; }   // v12.14.6: nada anda nem é desenhado; na volta, o 1º quadro não pula tempo
   if (!last) last = ts;
   let dt = (ts - last) / 1000; last = ts;
   if (!(dt > 0)) dt = 0.016;

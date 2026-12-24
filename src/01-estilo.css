@@ -363,6 +363,15 @@ table.rank tr.me td{background:#fbe7a8}
 .verlist li a{color:var(--faixa);font-weight:800}
 #rotate{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);background:var(--mostarda);color:var(--tinta);border:2px solid var(--tinta);border-radius:999px;padding:6px 14px;font:600 13px var(--fb);display:none;z-index:5;white-space:nowrap}
 @media (orientation:portrait){#rotate{display:block}.ov{padding-bottom:calc(var(--u)*10 + 44px)}}   /* v12.14.1: em pé, os painéis terminam acima do aviso de girar */
+/* v12.14.6: celular e tablet em pé, o jogo para e pede para virar; fora do #stage, o --u (dos botões) vale 1px */
+#girar{--u:1px;position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:var(--tinta);color:var(--creme);font-family:var(--fb);box-sizing:border-box}
+#girar.show{display:flex}
+#girar.show~#rotate{display:none}
+#girar svg{color:var(--mostarda);animation:girar-cel 2.6s ease-in-out infinite}
+#girar h2{font-size:26px;margin:0;color:var(--creme);text-shadow:none}
+#girar p{font-size:14px;margin:0;max-width:280px}
+@keyframes girar-cel{0%,19%{transform:rotate(0)}81%,100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){#girar svg{animation:none;transform:rotate(-90deg)}}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
 /* celular em pé: o card da Dani fica estreito e as tarefas não cabem em 2 colunas (invadiam o card do couvert) */
 @media (max-width:600px) and (min-height:461px){.item .tasks{grid-template-columns:1fr}.item .toggle{border-radius:12px}}
