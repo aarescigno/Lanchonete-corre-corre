@@ -2,7 +2,7 @@
   color-scheme: light;
   --piso1:#CFE8D6; --piso2:#F4EBD6; --azulejo:#FBFAF5; --faixa:#1F4FA3;
   --formica:#D8432F; --cromo:#B9C2CC; --mostarda:#F2B33D; --tinta:#22201C; --caneta:#1F4FA3;
-  --ok:#3E9B5A; --alerta:#E26A2C; --perigo:#C2362B; --creme:#F7EFD8;
+  --ok:#3E9B5A; --okesc:#2A7843; --alerta:#E26A2C; --perigo:#C2362B; --creme:#F7EFD8;
   --u:1px;
   --fd:"Bagel Fat One","Arial Black",system-ui,sans-serif;
   --fb:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -39,7 +39,7 @@ p{margin:calc(var(--u)*6) 0;font-size:max(12px,calc(var(--u)*16));line-height:1.
 .btn.alt:hover{background:#fff}
 .btn.go{background:var(--ok);color:#fff;text-shadow:calc(var(--u)*1.5) calc(var(--u)*1.5) 0 var(--tinta)}
 .btn.go:hover{background:#49ab67}
-.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:0 calc(var(--u)*2) 0 var(--tinta)}
+.btn[disabled]{opacity:.62;cursor:not-allowed;box-shadow:0 calc(var(--u)*2) 0 var(--tinta)}
 .btn:focus-visible,.chip:focus-visible,.link:focus-visible{outline:3px solid var(--faixa);outline-offset:3px;box-shadow:0 0 0 6px #fff,0 calc(var(--u)*5) 0 var(--tinta)}
 .link{background:none;border:0;font:600 max(12px,calc(var(--u)*14)) var(--fb);color:var(--faixa);text-decoration:underline;cursor:pointer;margin-top:calc(var(--u)*10);padding:8px 4px;min-height:44px}
 .chips{display:flex;flex-wrap:wrap;gap:calc(var(--u)*8);margin:calc(var(--u)*6) 0 calc(var(--u)*4)}
@@ -161,7 +161,6 @@ p{margin:calc(var(--u)*6) 0;font-size:max(12px,calc(var(--u)*16));line-height:1.
 @keyframes guruBrilho{0%,100%{opacity:0;transform:scale(.3) rotate(0)}45%{opacity:1;transform:scale(1.15) rotate(45deg)}70%{opacity:.6;transform:scale(.8) rotate(80deg)}}
 @media (prefers-reduced-motion:reduce){.guru-num.pronto.bronze,.guru-num.pronto.prata,.guru-num.pronto.ouro,.guru-num.pronto.diamante{animation:none;background-position:30% 0}.guru-brilho{animation:none;opacity:.9}}
 .stats .tot{border-top:2px solid var(--tinta);padding-top:2px}
-.cx-aval{display:flex;flex-direction:column;gap:2px;margin-top:calc(var(--u)*6)}
 .aval{display:block}
 .stats b{font-family:var(--fd);font-weight:400;text-align:right;font-size:max(13px,calc(var(--u)*18))}
 .shopgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*8);width:calc(var(--u)*760);max-width:100%;margin:calc(var(--u)*6) 0}
@@ -263,6 +262,7 @@ table.cx .rs{font-size:inherit}
 .item{position:relative}
 .item .qm{position:absolute;top:calc(var(--u)*4);right:calc(var(--u)*4);width:26px;height:26px;min-height:0;padding:0;border-radius:50%;border:calc(var(--u)*2) solid var(--tinta);background:#fff;color:var(--tinta);font:800 14px/1 var(--fb);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:1}   /* v9.6.8: o "?" que abre a ficha no Manual */
 .item .qm:hover,.item .qm:focus-visible{background:var(--faixa);color:#fff}
+.item .qm::after,.dcard .qm::after{content:'';position:absolute;inset:-9px}   /* v12.14.3: 26 px no desenho, 44 no toque */
 .item > b{padding-right:30px}
 .item .dgrupo{grid-column:1 / -1;font:700 max(10px,calc(var(--u)*11)) var(--fb);font-style:normal;text-transform:uppercase;letter-spacing:.04em;color:var(--faixa)}   /* v8.6.5: o grupo do enfeite */
 .item.atr{background:#F6D7D3}   /* v8.3.1: empréstimo com parcela atrasada */
@@ -276,11 +276,11 @@ table.cx .rs{font-size:inherit}
 .item .tasks{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}
 .item .tasks button,.item .toggle{font:700 max(11px,calc(var(--u)*12)) var(--fb);color:var(--tinta);background:#fff;border:calc(var(--u)*2) solid var(--tinta);border-radius:999px;padding:2px 8px;min-height:32px;cursor:pointer}
 .item .tasks button[aria-pressed="true"],.item .toggle[aria-pressed="true"]{background:var(--faixa);color:#fff}
-.item .toggle[disabled]{opacity:.4;cursor:not-allowed}
-.item .tasks button[disabled]{opacity:.4;cursor:not-allowed}
+.item .toggle[disabled]{opacity:.55;cursor:not-allowed}
+.item .tasks button[disabled]{opacity:.55;cursor:not-allowed}
 .item .next{grid-column:1 / -1;display:grid;gap:1px;background:#fff;border:calc(var(--u)*2) dashed rgba(34,32,28,.35);border-radius:calc(var(--u)*8);padding:calc(var(--u)*4) calc(var(--u)*7)}
 .item .next b{font:800 max(11px,calc(var(--u)*12.5)) var(--fb);color:var(--faixa)}
-.item .next strong{color:var(--ok)}
+.item .next strong{color:var(--okesc)}
 .item .duo{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .item .duo .btn{flex:1 1 auto}
 .livre{font-weight:800}
@@ -359,7 +359,7 @@ table.rank tr.me td{background:#fbe7a8}
 .verlist{list-style:none;margin:calc(var(--u)*8) 0;padding:0;display:grid;gap:calc(var(--u)*8);text-align:left;width:calc(var(--u)*520);max-width:100%}
 .verlist li{background:var(--creme);border:calc(var(--u)*2.5) solid var(--tinta);border-radius:calc(var(--u)*12);padding:calc(var(--u)*8) calc(var(--u)*14);font-size:max(12px,calc(var(--u)*15));line-height:1.35}
 .verlist li b{font-family:var(--fd);font-weight:400;font-size:max(14px,calc(var(--u)*19));color:var(--faixa)}
-.verlist li .cur{font-size:max(10px,calc(var(--u)*12));font-weight:800;background:var(--ok);color:#fff;border-radius:999px;padding:0 calc(var(--u)*8);margin-left:calc(var(--u)*6)}
+.verlist li .cur{font-size:max(10px,calc(var(--u)*12));font-weight:800;background:var(--okesc);color:#fff;border-radius:999px;padding:0 calc(var(--u)*8);margin-left:calc(var(--u)*6)}
 .verlist li a{color:var(--faixa);font-weight:800}
 #rotate{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);background:var(--mostarda);color:var(--tinta);border:2px solid var(--tinta);border-radius:999px;padding:6px 14px;font:600 13px var(--fb);display:none;z-index:5;white-space:nowrap}
 @media (orientation:portrait){#rotate{display:block}.ov{padding-bottom:calc(var(--u)*10 + 44px)}}   /* v12.14.1: em pé, os painéis terminam acima do aviso de girar */
@@ -394,6 +394,8 @@ table.rank tr.me td{background:#fbe7a8}
   #ov-shop .btn{min-height:32px;box-shadow:0 3px 0 var(--tinta)}
   #ov-shop .row .btn{font-size:14px}
   #ov-shop .item{padding:4px 6px}
+  #ov-shop .item b{padding-right:20px;min-height:26px;font-size:11px}
+  #ov-shop .item .qm{top:0;right:0}   /* v12.14.3: a interrogação não cobre o nome nem o Comprar */
   #ov-shop .item span{font-size:10.5px}
   #ov-shop .item .next{padding:2px 5px}
   #ov-shop .item .next b{font-size:10.5px}

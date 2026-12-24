@@ -221,7 +221,7 @@ const DANI_XP = { tarefas:5, curso:2 };
 /* nivel: o ponto de onde o curso aparece (padrão 1); item: o curso traz um item de cardápio (fica no cartão Cardápio, com o rosto dela); pay (v10.5): a diária do degrau da carreira (diariaDani) */
 const DANI_CURSOS = [
   { id:'atend',   nome:'Atendimento ao cliente', preco:120 },
-  { id:'cozinha', nome:'Organização da cozinha', preco:150 },
+  { id:'cozinha', nome:'Organização da cozinha', preco:120 },
   { id:'confCaseira', nome:'Confeitaria caseira', preco:180, nivel:2, item:true, pay:75 },   // v9.2: a geladeirinha de doces (DOCES)
   { id:'confGourmet', nome:'Confeitaria gourmet', preco:350, nivel:3, dep:'confCaseira', item:true, pay:105 },   // v9.3: a vitrine refrigerada e os doces gourmet (só depois da caseira)
   { id:'confAlta', nome:'Alta confeitaria', preco:600, nivel:4, dep:'confGourmet', item:true, pay:145 }   // v10.2: o entremet, o mil-folhas e os macarons do Terraço (DOCES.alta)
@@ -262,7 +262,7 @@ function normDaniCursos(c){ const o = {}; DANI_CURSOS.forEach(x => { if (c && c[
 const JOCA_XP = { tarefas:5, curso:2 };
 const JOCA_CURSOS = [
   { id:'atend',    nome:'Atendimento ao cliente', preco:120, nivel:2 },
-  { id:'cozinha',  nome:'Organização da cozinha', preco:150, nivel:2 },
+  { id:'cozinha',  nome:'Organização da cozinha', preco:120, nivel:2 },
   { id:'espresso', nome:'Barista: espresso',      preco:350, nivel:3, item:true, pay:100 },
   { id:'cafesEsp', nome:'Cafés especiais',        preco:600, nivel:4, dep:'espresso', item:true, pay:125 }   // v10.3: coado, prensa francesa e cold brew (CAFES.metodos)
 ];
@@ -964,9 +964,10 @@ const DANI_PADRAO = ['pratos', 'lavar'], JOCA_PADRAO = ['lixo', 'lavar'], CAMI_P
 function daniTaskDe(t, ponto){
   const n = (ponto || PONTOS[0]).nivel;
   if (t.id !== 'suco' || n < 2) return t;
+  if (n === 4) return Object.assign({}, t, { name:'Levar o coquetel', short:'Coquetel' });   // v12.14.3
   return n === 2 ? Object.assign({}, t, { name:'Levar o suco da espera', short:'Suco' }) : Object.assign({}, t, { name:'Levar a água saborizada', short:'Água' });   // v9.1: pela bebida do ponto
 }
-function daniTaskOk(id, up){ const t = DANI_TASKS.find(d => d.id === id); return !!t && (!t.need || !!(up && up[t.need])) && !(id === 'cafe' && up && up.espresso); }   // v9.3: com o espresso, o cafezinho é do Joca
+function daniTaskOk(id, up, ponto){ const t = DANI_TASKS.find(d => d.id === id); return !!t && !(id === 'marmita' && ponto && ponto.semRetirada) && (!t.need || !!(up && up[t.need])) && !(id === 'cafe' && up && up.espresso); }   // v9.3: com o espresso, o cafezinho é do Joca
 /* prato caprichado (acerto crítico do Tonhão): +1 coração e bônus na entrega */
 const CRIT = { bonus:10, vipBonus:20 };   // pontos (v8.3.8; eram R$)
 const WASH = { base:0.3, perPile:2.5 };               // segundos na pia
@@ -1327,11 +1328,12 @@ const AVAL_DECOR = {
   foto:'Que foto bonita na parede!', giz:'Adorei o quadro de giz!', placa:'"Comida é afeto": é isso mesmo!',
   toalha:'A toalha xadrez dá um charme!',
   violeta:'Que cactos mais simpáticos na janela!', anturio:'Adorei o antúrio na entrada!', pendente:'A jiboia no toldo ficou linda!',
-  tulipa:'Que tulipas lindas na calçada!', copo:'Adorei os copos-de-leite!', orquidea:'Que orquídea mais delicada!',
+  tulipa:'Que tulipas lindas na entrada!', copo:'Adorei os copos-de-leite!', orquidea:'Que orquídea mais delicada!',
   ikebana:'Que ikebana mais elegante!', orqArranjo:'Que bonsai mais caprichado!', campo:'Adorei as flores do campo!',
   pisca:'Que luzinhas mais charmosas!', chita:'Adorei a cortina de chita!', luminaria:'As luminárias dão um charme!', quadros:'Que quadros bonitos!', lustre:'Que lustre maravilhoso!',   // v10.7
   espelho:'Que espelho mais elegante!', palmeira:'As palmeiras na entrada são um luxo!', vinhos:'Que estante de vinhos caprichada!', cortina:'Que cortinas de linho mais finas!', arandela:'As arandelas deixam a luz uma beleza!'   // v12.9
 };
+const AVAL_TERRACO = { 'Fiquei um tempão na calçada.':'Fiquei um tempão na entrada.', 'A espera lá fora não andava.':'A fila da entrada não andava.' };
 function avalComentario(r, bravo, lixo, nivel, decor, fria, semVeg, tipo, pouco){   // v11.16.1: o elogio da toalha é o do enfeite do ponto (pelo nível)
   if (bravo) return pick(AVAL_BRAVO[bravo]);
   const bom = Math.round(avalNota(r) * 10) >= 40;   // pela nota com uma casa (3,96 vira 4,0)
@@ -1347,6 +1349,7 @@ function avalComentario(r, bravo, lixo, nivel, decor, fria, semVeg, tipo, pouco)
   if (!bom && lixo && AVAL_CRIT[k].id === 'amb') return 'Que cheiro de lixo!';
   if (!bom && fria && AVAL_CRIT[k].id === 'prato') return 'Comida meio fria.';   // v8.6.8: o prato esfriou no balcão
   const t = pick(AVAL_CRIT[k][bom ? 'bom' : 'ruim']);
+  if ((nivel || 1) >= 4 && AVAL_TERRACO[t]) return AVAL_TERRACO[t];   // v12.14.3: no alto do prédio não há calçada
   return t === 'O PF estava caprichado!' && (nivel || 1) >= 3 ? 'O prato estava caprichado!' : t;   // v12.7: sem PF na Avenida e no Terraço
 }
 /* banco (v8.3): empréstimo pago em `parcelas` no fim de cada dia (um por vez, até o crédito do ponto).
@@ -1488,7 +1491,7 @@ const HISTORIA = [
       { q:'dani', s:'E guardar dinheiro. Ouvi falar de um terraço lá no alto...' }],
     depois:[
       { q:'bia', e:'alegre', s:'Nota 3,9 e R$ 5.000 guardados!' },
-      { q:'tonhao', nota:'tirando o avental', s:'O Bráulio veio jantar aqui ontem. Pediu PF.' },
+      { q:'tonhao', nota:'tirando o avental', s:'O Bráulio veio jantar aqui ontem. Pediu o executivo.' },
       { q:'bia', e:'firme', s:'Eu vi. Fui eu que servi.' },
       { q:'tonhao', s:'E ele?' },
       { q:'bia', e:'alegre', s:'Não disse nada. Mas raspou o prato.' },
@@ -1661,7 +1664,7 @@ function testeNivelMax(q, nv, cap){
 /* as tarefas que a lojinha mostraria para a pessoa no ponto nv com tudo comprado: a Dani, as de DANI_TASKS; o Joca e a Cami, só as básicas (a máquina vem da jarra ou do curso do Anselmo; o doce, do curso de confeitaria; o espresso, do Joca, tira o cafezinho da Dani) */
 function testeTarefas(q, nv){
   const up = { maquina:true, confCaseira:nv >= 2, espresso:nv >= 3 };
-  return (q === 'dani' ? DANI_TASKS.map(t => t.id) : BASICAS).filter(id => daniTaskOk(id, up));
+  return (q === 'dani' ? DANI_TASKS.map(t => t.id) : BASICAS).filter(id => daniTaskOk(id, up, PONTOS[nv - 1]));
 }
 /* quantas tarefas a pessoa faz ao mesmo tempo no nível máximo do ponto (o café do Joca, com o espresso, ocupa 1 vaga fixa) */
 function testeVagas(q, nv, cap){ return STAFF[q].levels[testeNivelMax(q, nv, cap)].tasks - (q === 'joca' && nv >= 3 ? 1 : 0); }
@@ -1773,14 +1776,14 @@ const HIST_VONTADE_DOCE = {
   falas:[ { q:'bia', s:'Tio, hoje de novo: um monte de mesa pediu sobremesa.' },
           { q:'dani', s:'As famílias saem daqui e vão comer doce na padaria da esquina.' },
           { q:'tonhao', s:'Freguês que vai comer doce em outro lugar um dia não volta.' },
-          { q:'dani', s:'Com o curso de confeitaria, eu resolvo isso!' },
+          { q:'dani', s:'Com o curso de confeitaria, eu resolvo isso!', s2:'Falta alguém aqui que faça o curso de confeitaria.' },
           { q:'bia', s:'Boa, Dani. Vou ver o curso no Cardápio da lojinha.', s2:'Boa ideia. Vou ver o curso no Cardápio da lojinha.' } ],
-  curta:[ { q:'dani', s:'Pediram sobremesa de novo hoje, Bi...' } ] };
+  curta:[ { q:'dani', s:'Pediram sobremesa de novo hoje, Bi...', s2:'Pediram sobremesa de novo hoje, Bia...' } ] };
 const HIST_VONTADE_CAFE = {
   falas:[ { q:'bia', s:'Os executivos pedem um espresso depois do almoço, e a gente só tem o cafezinho.' },
           { q:'joca', s:'No café da esquina tem fila pra cappuccino!' },
           { q:'tonhao', s:'Avenida é assim: o povo quer café de máquina.' },
-          { q:'joca', s:'Se eu fizer o curso de barista... acho que eu tiro um espresso bom.' },
+          { q:'joca', s:'Se eu fizer o curso de barista... acho que eu tiro um espresso bom.', s2:'Com alguém que faça o curso de barista, sai espresso daqui também.' },
           { q:'bia', e:'firme', s:'Fechado, Joca. O curso tá no Cardápio da lojinha.', s2:'Fechado. O curso tá no Cardápio da lojinha.' } ],
   curta:[ { q:'joca', s:'Mais gente pedindo espresso hoje...' } ] };
 /* o dia de vontade no ponto (1 = o 1º) de `qual` ('doce' ou 'cafe') no dia `n` da carreira, ou 0 se ainda não há (ponto baixo, dia cedo ou curso feito) */
@@ -1805,9 +1808,9 @@ function vontadeFalas(qual, sv, curta){
 /* v9.6.2: a conversa dos entregadores, só no Modo História. v9.6.4: fica pendente no fim do dia anterior ao 1º com motoboy (dia 4) e toca antes de todas as outras conversas de cartão. save.convEnt: 'pend' | 1 (vista) */
 const HIST_ENTREGA = { dia:4,
   falas:[ { q:'bia', s:'Tio, que história é essa de motoqueiro no balcão pedindo marmita?' },
-          { q:'tonhao', nota:'mostrando o celular', s:'Pus a gente na Efood, o aplicativo de entrega. O pedido cai direto aqui na cozinha.' },
+          { q:'tonhao', nota:'mostrando o celular', s:'Pus a gente no eFood, o aplicativo de entrega. O pedido cai direto aqui na cozinha.' },
           { q:'bia', s:'E o moço espera em pé no balcão. Se demorar, vai embora bravo...' },
-          { q:'tonhao', s:'Então marmita pronta, leva logo pro balcão. A Efood fica com um pedaço, mas é freguês que nem cabe no salão.' },
+          { q:'tonhao', s:'Então marmita pronta, leva logo pro balcão. O eFood fica com um pedaço, mas é freguês que nem cabe no salão.' },
           { q:'bia', s:'E dá pra deixar umas prontas antes?' },
           { q:'tonhao', s:'Sem estufa, esfria. Por enquanto, só sai na hora.' } ] };
 /* v9.2, doces da Confeitaria caseira (a geladeirinha de doces): cada doce vale R$ 7 na conta (ingrediente R$ 2); ao terminar de comer, o grupo
@@ -1967,7 +1970,7 @@ const ARCO = [
             { q:'bia', e:'alegre', s:'O caderno da mãe!' },
             { q:'tonhao', e:'insegura', nota:'folheando', s:'Letra da Rosa. Pastel, salgado, tudo anotado... e eu achando que sabia.' },
             { q:'tonhao', s:'O povo da estrada quer lanche grande. X-tudo, carne-seca. Isso aqui é novo pra mim, Bia.' },
-            { q:'bia', e:'firme', s:'Na garagem você também não sabia pastel, tio, e aprendeu. Tem curso no Cardápio da lojinha.' },
+            { q:'bia', e:'firme', s:'Na garagem o senhor também não sabia pastel, tio, e aprendeu. Tem curso no Cardápio da lojinha.' },
             { q:'tonhao', e:'alegre', s:'...Panela nova, tempero velho. Bora.' } ] },
   { id:'caderno', nivel:2, quando:(sv, g) => sv.cap >= 5 && g.fimDia.lucro > 0,
     falas:[ { q:'tonhao', s:'Bia, me passa o caderno do caixa pra eu conferir.' },
@@ -1999,7 +2002,7 @@ const ARCO = [
             { q:'tonhao', nota:'folheando o caderno', s:'A Rosa anotou uma de panqueca. Nunca vi ela fazer.' },
             { q:'bia', s:'A gente aprende junto. O curso tá no Cardápio da lojinha.' },
             { q:'tonhao', s:'Até lá, vai sair devagar.' },
-            { q:'bia', e:'alegre', s:'Devagar e sempre. Foi você que me ensinou.' } ] },
+            { q:'bia', e:'alegre', s:'Devagar e sempre. Foi o senhor que me ensinou.' } ] },
   { id:'braulio1', nivel:3, quando:(sv, g) => sv.cap >= 7 && diaNoPonto(sv, g.day.n) >= 6, qualB:(sv) => !(sv.equipe && sv.equipe.anselmo > 0),   // v11.6: o Bráulio na porta; falasB quando o Anselmo não está contratado
     falas:[ { q:'braulio', nota:'de braços cruzados, na porta', s:'Então é esta a lanchonete da garagem. Vim buscar o meu coqueteleiro.' },
             { q:'bia', e:'insegura', s:'Ele... ele não é seu, chef. Pergunta pra ele.' },
@@ -2050,7 +2053,7 @@ const ARCO = [
             { q:'bia', e:'firme', s:'Aprendiz que me trouxe da garagem até aqui.' },
             { q:'bia', s:'Aqui dá pra estudar de manhã e de noite. Tá no Cardápio da lojinha.' },
             { q:'tonhao', nota:'abrindo o caderno no fim', s:'As últimas páginas a Rosa deixou em branco. Só o título: "Quando a gente tiver casa grande".' },
-            { q:'bia', e:'alegre', s:'Então quem escreve é você, tio.' },
+            { q:'bia', e:'alegre', s:'Então quem escreve é o senhor, tio.' },
             { q:'tonhao', e:'alegre', nota:'pegando a caneta, de costas', s:'...Cebola. É a cebola.' } ] },
   { id:'liaPerfeita', nivel:4, quando:(sv, g) => sv.equipe.lia > 0 && !sv.equipe.liaFora && sv.cap >= 11,   // v12.5: depois da cena dos temperos (cap. 10, depois)
     falas:[ { q:'tonhao', s:'Lia, a mesa quatro tá esperando a entrada faz tempo!' },
@@ -2113,7 +2116,7 @@ const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.14.2';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.14.3';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */
@@ -2500,7 +2503,7 @@ function manualOpcao(grupo, id, nome, linha, ico, bolas, o){ return manualItem(i
   }));
   MANUAL.push(...cursos);
   /* os enfeites e os móveis */
-  const DL = { espada:'Protege a entrada, diz a dona Cida.', lata:'Cheirinho de tempero na porta.', samambaia:'Verde pendurado na parede.', violeta:'Cactos que quase não pedem água.', anturio:'Vermelho vivo na calçada.',
+  const DL = { espada:'Protege a entrada, diz a dona Cida.', lata:'Cheirinho de tempero na porta.', samambaia:'Verde pendurado na parede.', violeta:'Cactos que quase não pedem água.', anturio:'Vermelho vivo na entrada.',
     pendente:'Folhas caindo do vaso no alto.', tulipa:'Tulipas coloridas na entrada.', copo:'Flores brancas e elegantes.', orquidea:'Flor delicada para receber bem.', ikebana:'Arranjo japonês, simples e fino.',
     orqArranjo:'Uma árvore inteira num vasinho.', campo:'Um pedaço do campo no alto da cidade.', foto:'A mãe da Bia, de olho em tudo.', giz:'O prato do dia escrito à mão.', placa:'"Comida é afeto", na parede.',
     pisca:'Luzinhas o ano inteiro.', chita:'Pano florido na janela.', luminaria:'Luz de galpão em cima de cada mesa.', quadros:'Arte de verdade na parede.', lustre:'Cristal brilhando no meio do salão.',

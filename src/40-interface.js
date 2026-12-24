@@ -712,10 +712,11 @@ function buildManual(){
   game.manualVista(fichas.map(f => f.id));   // abrir a aba tira o "novo" das fichas dela
   manualBolinha();
 }
+let manualOrigem = null;
 /* abre o Manual na aba da ficha (rolando até ela e destacando por um instante); sem ficha, no Básico (ou na 1ª aba com ficha nova, fora da lojinha).
    volta: de onde veio ('menu', 'pause' ou 'shop'; o Voltar leva para lá) */
 function abrirManual(fichaId, volta){
-  manualVolta = volta || 'menu';
+  manualVolta = volta || 'menu'; manualOrigem = fichaId || null;
   const f = fichaId ? manualFicha(fichaId) : null, sv = game.manualReal;
   if (f) manualAba = f.aba;
   else {
@@ -723,6 +724,7 @@ function abrirManual(fichaId, volta){
     manualAba = nova ? nova.aba : cn ? 'caderno' : 'basico';
   }
   buildManual(); showOnly(['ov-manual']);
+  { const v = $('btn-manual-voltar'); if (v && v.focus) v.focus({ preventScroll:true }); }   // v12.14.3: o foco vai para o Voltar
   const box = $('manual-grid'), card = f ? manualEls[f.id] : null;
   if (box && !card) box.scrollTop = 0;
   if (card){
@@ -735,7 +737,11 @@ function abrirManual(fichaId, volta){
 function fecharManual(){
   if (manualVolta === 'pause') showOnly(['ov-pause']);
   else if (manualVolta === 'desafios'){ buildDesafios(); showOnly(['ov-desafios']); }   // v12
-  else if (manualVolta === 'shop'){ buildShop(); showOnly(['ov-shop']); }
+  else if (manualVolta === 'shop'){
+    buildShop(); showOnly(['ov-shop']);
+    const g = $('shop-grid'), q = manualOrigem && g && g.querySelector ? g.querySelector('.qm[data-ficha="' + manualOrigem + '"]') : null;   // v12.14.3: e volta ao "?" de onde veio
+    if (q) q.focus({ preventScroll:true });
+  }
   else { buildMenu(); showOnly(['ov-menu']); }
 }
 

@@ -948,7 +948,7 @@ class Game {
     this.efood += taxa; this.stats.marmitas++; this.stats.served++;
     g.pratoQ = m.q || 0; if (m.crit) g.capricho = true;
     this.score('marmita', x, y - 76, bruto - taxa + doce, g);
-    this.addText(x, y - 98, 'Efood −' + taxa, PAL.alerta, 13);
+    this.addText(x, y - 98, 'eFood −' + taxa, PAL.alerta, 13);
     this.addCoins(x, y - 30, 3);
     Sfx.coin();
     this.cinco(g);
@@ -1031,7 +1031,7 @@ class Game {
     if (g.retira){
       this.retirada.push(g); g.setState('retirada'); this.reslotRetirada();
       this.marmitaPara(g);
-      this.addText(RETIRADA.fila[0].x, DOOR.y + 4, g.lote ? 'Encomenda: ' + g.lote + ' marmitas!' : 'Pedido na Efood!', PAL.alerta, 16);
+      this.addText(RETIRADA.fila[0].x, DOOR.y + 4, g.lote ? 'Encomenda: ' + g.lote + ' marmitas!' : 'Pedido no eFood!', PAL.alerta, 16);
       Sfx.buzina(); if (g.lote) this.addGlow(g, ENTREGA_CHEGA.brilho); else this.addLetreiro();   // v11.16.1: a buzina da moto; v12.4.2: o entregador acende o letreiro do eFood, a encomenda brilha
       this.stats.spawned++;
       return g;
@@ -1277,7 +1277,7 @@ class Game {
     let txt = avalComentario(s, bravo, this.trashFull, this.ponto.nivel, decor, g.fria, g.semVeg, g.type, !cursoFeito(this.save.cursos)), nota = avalNota(r), f = avalFrac(nota, teto);
     if (!bravo && g.doces && g.doces.length && Math.random() < 0.4) txt = g.perdDoce > 0 ? 'A sobremesa demorou mais que o almoço.' : g.docesFalta ? txt : this.up.confAlta ? 'O entremet da casa é de outro mundo!' : 'A sobremesa da casa é uma delícia!';   // v9.2; v10.2
     if (!bravo && g.cafes && g.cafes.length && !g.cafesFalta && g.cafes.indexOf('cappuccino') >= 0 && Math.random() < 0.4) txt = 'Que cappuccino caprichado!';   // v9.3
-    if (!bravo && g.drinks && g.drinks.length && Math.random() < 0.4) txt = g.perdDrink > 0 ? 'Pedi um drink e ele nunca veio.' : !g.drinksFalta ? 'O drink do balcão é uma obra de arte!' : txt;   // v9.5
+    if (!bravo && g.drinks && g.drinks.length && Math.random() < 0.4) txt = g.perdDrink > 0 ? 'O drink demorou demais.' : !g.drinksFalta ? 'O drink do balcão é uma obra de arte!' : txt;   // v9.5
     if (g.tempos && Math.random() < 0.4){   // v10: os comentários da refeição completa (no lugar do comum)
       if (g.perdTempo[1] > 0) txt = 'Um tempão entre a entrada e o prato.';
       else if (!bravo && g.completa && g.notaComida >= 4) txt = pick(['Do drink à sobremesa, tudo no tempo certo!', 'Refeição completa de verdade!']);
@@ -1286,7 +1286,7 @@ class Game {
     }
     if (!bravo && (vo.doce || vo.cafe) && Math.random() < VONTADE.coment) txt = pick((vo.doce ? ['Pedi sobremesa e não tinha!', 'Queria um docinho depois do almoço...'] : []).concat(vo.cafe ? ['Nem um espresso pra fechar o almoço?', 'Só tem cafezinho de garrafa?'] : []));   // v10.5.3
     if (!bravo && this.aprovado && Math.random() < 0.3) txt = FISCAL.coment;   // v9.4: no dia aprovado
-    if (g.exigente && Math.random() < 0.5) txt = bravo ? 'Inaceitável!' : f >= 0.75 ? pick(['Impecável. Voltarei.', 'Serviço à altura do endereço.']) : f < 0.5 ? pick(['Esperava mais de um terraço.', 'Não é para tanto.']) : txt;   // v10.1
+    if (g.exigente && Math.random() < 0.5) txt = bravo ? 'Inaceitável!' : f >= 0.75 ? pick(['Impecável. Voltarei.', 'Serviço à altura do endereço.']) : f < 0.5 ? pick(['Esperava mais deste lugar.', 'Não é para tanto.']) : txt;   // v10.1
     if (!bravo && g.rosa && s[2] >= 4 && Math.random() < 0.5) txt = ROSA.coment;   // v10.8: o molho da Rosa, em metade dos comentários bons de Qualidade da comida
     if (bravo === 'mesa') this.stats.bravoMesa++;   // v9.0.4: gatilho do cartão da Bia
     this.avals.push({ r, s, txt, k:g.type, v:g.vip, x:g.exigente ? EXIGENTE.peso : g.emprata ? EMPRATA.peso : 1 });
@@ -1786,8 +1786,8 @@ class Game {
   toggleDaniTask(id){
     const eq = this.save.equipe, i = eq.daniTasks.indexOf(id);
     const max = eq.dani ? STAFF.dani.levels[eq.dani].tasks : STAFF.dani.levels[1].tasks;
-    if (i >= 0){ if (this.dani.active && this.dani.tasks.indexOf(id) < 0 && daniTaskOk(id, this.up) && (BASICAS.indexOf(id) < 0 || donoBasico(this) === 'dani')) return false; eq.daniTasks.splice(i, 1); }   // v9.6.3: a guardada além das vagas só vale quando uma vaga abre
-    else if (!daniTaskOk(id, this.up) || (BASICAS.indexOf(id) >= 0 && donoBasico(this) !== 'dani')) return false;   // v9.2: com o Joca, as básicas são dele
+    if (i >= 0){ if (this.dani.active && this.dani.tasks.indexOf(id) < 0 && daniTaskOk(id, this.up, this.ponto) && (BASICAS.indexOf(id) < 0 || donoBasico(this) === 'dani')) return false; eq.daniTasks.splice(i, 1); }   // v9.6.3: a guardada além das vagas só vale quando uma vaga abre
+    else if (!daniTaskOk(id, this.up, this.ponto) || (BASICAS.indexOf(id) >= 0 && donoBasico(this) !== 'dani')) return false;   // v9.2: com o Joca, as básicas são dele
     else if (this.dani.tasks.length < max) eq.daniTasks.push(id);   // v9.6.3: conta as tarefas que ela de fato faz (a lista guardada pode ter mais que as vagas)
     else return false;
     writeSave(this.save); return true;
@@ -1795,9 +1795,9 @@ class Game {
   toggleJocaTask(id){
     const eq = this.save.equipe, i = eq.jocaTasks.indexOf(id);
     const max = eq.joca ? STAFF.joca.levels[eq.joca].tasks : STAFF.joca.levels[2].tasks;
-    if (i >= 0) eq.jocaTasks.splice(i, 1);
-    else if (BASICAS.indexOf(id) < 0 || !daniTaskOk(id, this.up)) return false;
-    else if (eq.jocaTasks.filter(t => daniTaskOk(t, this.up)).length < max) eq.jocaTasks.push(id);
+    if (i >= 0){ if (this.joca.active && donoBasico(this) === 'joca' && this.joca.tasks.indexOf(id) < 0 && daniTaskOk(id, this.up, this.ponto)) return false; eq.jocaTasks.splice(i, 1); }   // v12.14.3: como a Dani na v9.6.3
+    else if (BASICAS.indexOf(id) < 0 || !daniTaskOk(id, this.up, this.ponto)) return false;
+    else if (eq.jocaTasks.filter(t => daniTaskOk(t, this.up, this.ponto)).length < max - (this.up.espresso ? 1 : 0)) eq.jocaTasks.push(id);
     else return false;
     writeSave(this.save); return true;
   }
@@ -1833,8 +1833,8 @@ class Game {
     const eq = this.save.equipe, i = eq.camiTasks.indexOf(id);
     const max = eq.cami ? STAFF.cami.levels[eq.cami].tasks : STAFF.cami.levels[1].tasks;
     if (i >= 0) eq.camiTasks.splice(i, 1);
-    else if (BASICAS.indexOf(id) < 0 || !daniTaskOk(id, this.up)) return false;
-    else if (eq.camiTasks.filter(t => daniTaskOk(t, this.up)).length < max) eq.camiTasks.push(id);
+    else if (BASICAS.indexOf(id) < 0 || !daniTaskOk(id, this.up, this.ponto)) return false;
+    else if (eq.camiTasks.filter(t => daniTaskOk(t, this.up, this.ponto)).length < max) eq.camiTasks.push(id);
     else return false;
     writeSave(this.save); return true;
   }

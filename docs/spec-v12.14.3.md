@@ -1,6 +1,6 @@
 # v12.14.3 — A lojinha e os textos certos (etapa 24d)
 
-**Situação:** aprovada (24/12)
+**Situação:** entregue em 24/12
 **Origem:** revisão completa da v12.14, pedida em 23/12 (`docs/revisao-v12.14/`: LOJA-1, 3, 5 a 11, EQUIPE-7 e 8, DADOS-5 a 8, SALAO-5a, DIA-5, TELAS-13); textos e preços aprovados pelo usuário em 24/12.
 
 ## Objetivo
@@ -67,12 +67,12 @@ As regras de 1 a 4 estão prontas e testadas: `python3 docs/revisao-v12.14/conse
 `src/41-lojinha.js` (`buildShop`, `maisAjuda`), `src/40-interface.js` (`abrirManual`, `fecharManual`), `src/43-telas.js` (o `keydown`) e `src/01-estilo.css` (264, 279, 280, 283, 359, 507 e o `.btn[disabled]`) para as regras 5 e 6. O resto, só conferir.
 
 ## Tarefas
-- [ ] T1 `smoke139` com CA1 a CA11 (falhando).
-- [ ] T2 `aplica.py lojinha` e conferir o `git diff`.
-- [ ] T3 Regra 5 (foco e Esc) e regra 6 (toque e contraste).
-- [ ] T4 Smokes antigos com os textos novos (ver Testes).
-- [ ] T5 `menu_fit.py` e a captura.
-- [ ] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
+- [x] T1 `smoke139` com CA1 a CA11 (falhando).
+- [x] T2 `aplica.py lojinha` e conferir o `git diff`.
+- [x] T3 Regra 5 (foco e Esc) e regra 6 (toque e contraste).
+- [x] T4 Smokes antigos com os textos novos (ver Testes).
+- [x] T5 `menu_fit.py` e a captura.
+- [x] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
 
 ## Avisos para a execução
 - O `docs/ARCO.md` guarda as falas aprovadas: troque lá as três da Bia e a do capítulo 8.
@@ -86,6 +86,12 @@ As regras de 1 a 4 estão prontas e testadas: `python3 docs/revisao-v12.14/conse
 Nenhuma.
 
 ## Desvios
-(No fechamento.)
+- **Toque do "?" (regra 6):** com `inset:-9px` como escrito, a área mede 42 px (e não 44: o inset conta a partir de dentro da borda de 2 px). No celular deitado ela passa 2 a 3 px (1 a 3% da área) por cima do topo do botão em 35 cartões em 568×320 e 95 em 844×390; o desenho não cruza o nome nem o Comprar (CA12).
+- **Foco (regra 5):** o cartão é reconhecido pelo `data-ficha` dele ou, sem ele, pelo do "?"; quando vários cartões têm a mesma ficha, pela ordem. Botão fora de cartão (o Salão), pela posição na grade.
+- **`menu_fit.py`:** a contagem do painel Versões estava em 53 e o `claude/main` já tinha 54 (falhava antes desta versão); passou para 55.
+- **Smokes antigos:** além dos previstos, o `smoke70` perde a 4ª fala do doce da comparação (ela agora muda sem a Dani) e o `run_all.sh` ganha o `smoke139`; o `smoke86` ganha a linha da v12.14.3.
+
+## Números medidos
+`smoke139` 69/69; `run_all.sh --tudo` verde; `shot_v12_14_3.js` 0 falhas em 247 cartões por tamanho; `menu_fit.py` sem falhas.
 
 **Modelo:** Sonnet, esforço médio (quase tudo pronto; o foco e o CSS são localizados)

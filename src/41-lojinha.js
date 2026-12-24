@@ -469,7 +469,7 @@ function buildDani(grid){
   let c, duo;
   // Dani: só mostra as tarefas que ela já pode exercer (e só depois de contratada)
   const lv = eq.dani, sp = D[lv] || D[1];
-  const avail = DANI_TASKS.filter(t => daniTaskOk(t.id, game.up)).map(t => daniTaskDe(t, game.ponto));
+  const avail = DANI_TASKS.filter(t => daniTaskOk(t.id, game.up, game.ponto)).map(t => daniTaskDe(t, game.ponto));
   const dRows = (a, b) => nivRows(D, [['Rapidez', 'speed', 1], ['Tarefas', 'tasks', 1]], a, b);
   const cap2 = game.save.cap >= 2 || devLivre() || lv > 0;   // v8.7: a Dani chega no capítulo 2 (no modo dev, desde o início)
   c = staffCard(upgradeIcon('dani'), lv ? 'Dani · ' + (lv === 1 ? 'aprendiz (' + fmt(D[1].pay) + '/dia)' : 'nível ' + (lv - 1) + ' de 3') : 'Dani (ajudante)',
@@ -514,20 +514,22 @@ function buildDani(grid){
   if (game.daniChegou) buildDaniCursos(grid);
 }
 /* o cartão do Joca (v9.2): o ajudante do básico, níveis 2 a 4 (nível 1 a 3 na tela), com os cursos de atendimento dele */
+/* v12.14.3: o aviso do curso do dia, só na seção de quem foi (no Cardápio, o de todos) */
+function avisoCurso(grid, nome){ if (game.cursoMsg && (!nome || game.cursoMsg.indexOf(nome) >= 0)) grid.appendChild(el('p', 'cursomsg', game.cursoMsg)); }
 function buildJoca(grid){
   const eq = game.save.equipe, sv = game.save, bank = sv.bank, J = STAFF.joca.levels, jMax = J.length - 1;
   const canPay = extra => payroll(eq, cursosPay(game.save)) + extra <= bank;
   const pc = v => Math.round(v*100) + '%', sec = v => String(Math.round(v*10)/10).replace('.', ',') + ' s';
   const lv = eq.joca, sp = J[lv] || J[2];
-  const avail = BASICAS.filter(id => daniTaskOk(id, game.up)).map(id => daniTaskDe(DANI_TASKS.find(d => d.id === id), game.ponto));
+  const avail = BASICAS.filter(id => daniTaskOk(id, game.up, game.ponto)).map(id => daniTaskDe(DANI_TASKS.find(d => d.id === id), game.ponto));
   const jRows = (a, b) => nivRows(J, [['Rapidez', 'speed', 1], ['Tarefas', 'tasks', 1]], a, b);
   const c = staffCard(upgradeIcon('joca'), lv ? 'Joca · nível ' + (lv - 1) + ' de 3' : 'Joca (ajudante)',
     lv ? '' : '');
   if (lv){
     const esp = game.up.espresso ? 1 : 0, cami = donoBasico(game) === 'cami', vagas = sp.tasks - esp;   // v9.3: o café (cafezinho e espresso) ocupa 1 vaga fixa
-    const sel = eq.jocaTasks.filter(id => daniTaskOk(id, game.up)).length, tasks = el('div', 'tasks');
+    const sel = game.joca.tasks.filter(id => id !== 'cafe').length, tasks = el('div', 'tasks');
     avail.forEach(t => {
-      const on = eq.jocaTasks.indexOf(t.id) >= 0;
+      const on = cami ? eq.jocaTasks.indexOf(t.id) >= 0 : game.joca.tasks.indexOf(t.id) >= 0;
       const b = el('button', null, t.short); b.type = 'button'; b.title = t.name; b.setAttribute('aria-pressed', on ? 'true' : 'false');
       if ((!on && sel >= vagas) || cami) b.disabled = true;
       b.addEventListener('click', () => { Sfx.tap(); game.toggleJocaTask(t.id); buildShop(); });
@@ -552,7 +554,7 @@ function buildJoca(grid){
     duo.appendChild(shopBtn(lv ? (dif > 0 ? 'Aumento: +' + fmt(dif) + '/dia' : 'Aumento: sem custo') : 'Contratar', 'btn', pronto && canPay(dif), () => game.setStaff('joca', lv ? lv + 1 : 2)));
   }
   c.appendChild(duo); grid.appendChild(c);
-  if (game.cursoMsg) grid.appendChild(el('p', 'cursomsg', game.cursoMsg));
+  avisoCurso(grid, 'Joca');
   const maxN = jocaNivelXp(sv) === jMax;   // v12.12.2: como a Dani, no nível máximo os cursos sem item (só experiência) que ele não fez somem
   JOCA_CURSOS.filter(q => !q.item && cursoDaniVis(q, game.ponto) && !(maxN && !sv.jocaCursos[q.id])).forEach(q => {
     const feito = !!sv.jocaCursos[q.id], card = el('div', 'item' + (feito ? ' own' : ''));
@@ -572,7 +574,7 @@ function buildCami(grid){
   const canPay = extra => payroll(eq, cursosPay(game.save)) + extra <= bank;
   const pc = v => Math.round(v*100) + '%', sec = v => String(Math.round(v*10)/10).replace('.', ',') + ' s';
   const lv = eq.cami, sp = C[lv] || C[1];
-  const avail = BASICAS.filter(id => daniTaskOk(id, game.up)).map(id => daniTaskDe(DANI_TASKS.find(d => d.id === id), game.ponto));
+  const avail = BASICAS.filter(id => daniTaskOk(id, game.up, game.ponto)).map(id => daniTaskDe(DANI_TASKS.find(d => d.id === id), game.ponto));
   const cRows = (a, b) => nivRows(C, [['Rapidez', 'speed', 1], ['Tarefas', 'tasks', 1]], a, b);
   const c = staffCard(upgradeIcon('cami'), lv ? 'Cami · nível ' + lv + ' de ' + cMax : 'Cami (ajudante)',
     lv ? '' : '');
@@ -600,7 +602,7 @@ function buildCami(grid){
     c.appendChild(fila);
   }
   if (lv && !emMesas && !emTudo){
-    const sel = eq.camiTasks.filter(id => daniTaskOk(id, game.up)).length, tasks = el('div', 'tasks');
+    const sel = eq.camiTasks.filter(id => daniTaskOk(id, game.up, game.ponto)).length, tasks = el('div', 'tasks');
     avail.forEach(t => {
       const on = eq.camiTasks.indexOf(t.id) >= 0;
       const b = el('button', null, t.short); b.type = 'button'; b.title = t.name; b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -615,7 +617,7 @@ function buildCami(grid){
   const duo = el('div', 'duo');
   if (!lv) duo.appendChild(shopBtn('Contratar', 'btn', canPay(C[1].pay), () => game.setStaff('cami', 1)));
   c.appendChild(duo); grid.appendChild(c);
-  if (game.cursoMsg) grid.appendChild(el('p', 'cursomsg', game.cursoMsg));
+  avisoCurso(grid, 'Cami');
   CAMI_CURSOS.filter(q => cursoDaniVis(q, game.ponto) && (!q.cap || devLivre() || sv.cap >= q.cap)).forEach(q => {
     const feito = !!sv.camiCursos[q.id], card = el('div', 'item' + (feito ? ' own' : ''));
     card.setAttribute('data-ficha', q.id === 'gerente' ? 'l-gerente' : 'k-cami-' + q.id);
@@ -640,7 +642,7 @@ function buildAnselmo(grid){
   const duo = el('div', 'duo');
   if (!lv) duo.appendChild(shopBtn('Contratar', 'btn', canPay(A[2].pay), () => game.setStaff('anselmo', 2)));
   c.appendChild(duo); grid.appendChild(c);
-  if (game.cursoMsg) grid.appendChild(el('p', 'cursomsg', game.cursoMsg));
+  avisoCurso(grid, 'Anselmo');
   const sv = game.save;   // v10.3: os cursos do Anselmo no Terraço (o de autor, que traz item, fica no Cardápio)
   ANSELMO_CURSOS.filter(q => !q.item && anselmoCursoVis(q, game.ponto)).forEach(q => {
     const feito = !!sv.anselmoCursos[q.id], pr = anselmoCursoPreco(q, sv), card = el('div', 'item' + (feito ? ' own' : ''));
@@ -667,7 +669,7 @@ function buildLia(grid){
   const duo = el('div', 'duo');
   if (!lv) duo.appendChild(shopBtn('Contratar', 'btn', canPay(cfg.pay), () => game.setStaff('lia', 1)));
   c.appendChild(duo); grid.appendChild(c);
-  if (game.cursoMsg) grid.appendChild(el('p', 'cursomsg', game.cursoMsg));
+  avisoCurso(grid, 'Lia');
   LIA_CURSOS.filter(q => !q.item && game.liaCursoVis(q)).forEach(q => {   // v12.5: o Chefe de praça
     const feito = !!sv.liaCursos[q.id], card = el('div', 'item' + (feito ? ' own' : ''));
     card.setAttribute('data-ficha', 'k-lia-' + q.id);
@@ -681,7 +683,7 @@ function buildLia(grid){
 }
 function buildDaniCursos(grid){
   const sv = game.save, bank = sv.bank;
-  if (game.cursoMsg) grid.appendChild(el('p', 'cursomsg', game.cursoMsg));
+  avisoCurso(grid, 'Dani');
   const maxN = daniNivelXp(sv) === STAFF.dani.levels.length - 1;   // v9.6.10: no nível máximo, cursos sem item (só experiência) somem
   const cs = DANI_CURSOS.filter(c => !c.item && cursoDaniVis(c, game.ponto) && !(maxN && !sv.daniCursos[c.id]));
   cs.forEach(c => {   // v9.2: os cursos de item ficam no Cardápio
@@ -957,7 +959,7 @@ function buildSalao(grid){
   side.appendChild(edBtn('Arrumação automática', 'btn alt', true, () => game.arrumarSalao()));
   side.appendChild(edBtn('Desfazer', 'btn alt', game.salaoUndo.length > 0, () => game.desfazerSalao()));
   side.appendChild(el('span', game.salaoMsg ? 'msg' : 'ed-dica', game.salaoMsg || (tot >= p.lugares ? (nEst ? 'Salão e estoque estão no teto de ' + p.lugares + ' lugares.' : 'O salão está no teto de ' + p.lugares + ' lugares.') + ' Para rearrumar, arraste mesas para o estoque e de volta.' : 'Arraste as mesas. Toque numa mesa para mais opções.')));
-  side.appendChild(el('span', 'ed-contas', 'Luz e gás: ' + fmt(contasDia(game.tables, p)) + ' por dia (' + fmt(CONTAS.mesa) + ' por mesa e ' + fmt(CONTAS.lugar) + ' por lugar).'));
+  side.appendChild(el('span', 'ed-contas', 'Luz e gás: ' + fmt(contasDia(game.tables, p) - (p.aluguel || 0)) + ' por dia (' + fmt(CONTAS.mesa) + ' por mesa e ' + fmt(CONTAS.lugar) + ' por lugar).'));
   const mov = Math.round((movimentoSalao(lug) - 1) * 100);
   side.appendChild(el('span', 'ed-contas', 'Cada lugar acima de ' + MOVIMENTO.kit + ' traz ' + Math.round(MOVIMENTO.porLugar * 100) + '% mais clientes' + (mov > 0 ? ' (hoje, +' + mov + '%).' : '.')));
   side.appendChild(el('span', 'ed-contas', game.linho ? 'As toalhas de linho cobrem todas as mesas.' : enfeiteMesa(game).nome + ': ' + fmt(TOALHA.cost) + ' por mesa; melhora o ambiente no Gúgou para quem senta nela. ' + (todas.length - sem) + ' de ' + todas.length + (todas.length > 1 ? ' mesas têm.' : ' mesa tem.')));
@@ -1089,7 +1091,7 @@ function buildRosa(grid){
   const own = !!game.save.rosa, c = staffCard(upgradeIcon('rosa'), 'O molho da Rosa');
   c.setAttribute('data-ficha', 'l-rosa'); game.manualVer('l-rosa');
   if (own) c.classList.add('own');
-  c.appendChild(own ? shopBtn('Aprendido', 'btn', false, () => false) : shopBtn(devLivre() ? 'Aprender (grátis)' : 'Aprender ' + fmt(ROSA.preco), 'btn', true, () => game.buyRosa(), devLivre() ? 0 : ROSA.preco));
+  c.appendChild(own ? shopBtn('Aprendido', 'btn', false, () => false) : shopBtn(devLivre() ? 'Aprender (grátis)' : 'Aprender ' + fmt(ROSA.preco), 'btn', devLivre() || game.save.bank >= ROSA.preco, () => game.buyRosa(), devLivre() ? 0 : ROSA.preco));
   grid.appendChild(c);
 }
 /* v10.6: a barraca junina (só no dia da festa; v12.7: em todo ponto, com o nome do arraiá): só o nome, o preço e o "?" */
@@ -1098,12 +1100,12 @@ function buildBarraca(grid){
   const c = staffCard(upgradeIcon('barraca'), EVENTOS.junina.nomeBarraca[game.ponto.id] || 'Barraca junina');
   c.setAttribute('data-ficha', 'l-barraca'); game.manualVer('l-barraca');
   if (own) c.classList.add('own');
-  c.appendChild(shopBtn(own ? 'Montada' : devLivre() ? 'Montar (grátis)' : 'Montar ' + fmt(p), 'btn', !own, () => game.buyBarraca(), devLivre() ? 0 : p));
+  c.appendChild(shopBtn(own ? 'Montada' : devLivre() ? 'Montar (grátis)' : 'Montar ' + fmt(p), 'btn', !own && (devLivre() || game.save.bank >= p), () => game.buyBarraca(), devLivre() ? 0 : p));
   grid.appendChild(c);
 }
 function buildCursos(grid){
   const sv = game.save, bank = sv.bank, cur = sv.cursos;
-  if (game.cursoMsg) grid.appendChild(el('p', 'cursomsg', game.cursoMsg));
+  avisoCurso(grid);
   // v8.6.11: o prato que precisa do básico de outro curso (dep) fica apagado até esse curso ser feito
   const falta = k => { const d = CARDAPIO[k].dep; return d && !tecFeita(cur, d, game.ponto) ? cursoOf(d) : null; };
   // v12.10: só os degraus do ponto atual (um cartão por técnica: o básico e, depois dele, o avançado; no PF da área industrial, só o avançado)
@@ -1114,7 +1116,7 @@ function buildCursos(grid){
     card.appendChild(cursoCabeca(cursoIcon(c, av), 'tonhao'));
     card.appendChild(el('b', null, av ? g.av.nome : 'Curso de ' + g.nome));
     const lis = pratosCurso(c.id, game.ponto, av ? 2 : 1);
-    if (c.id === 'veg' && lis.some(falta)) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa do curso de ' + falta(lis.find(falta)).nome + '.'));
+    if (c.id === 'veg' && lis.some(falta)) card.appendChild(el('span', 'cursos-lista apagado', CARDAPIO[lis.find(falta)].nome + ' pede o curso de ' + falta(lis.find(falta)).degraus[game.ponto.id].nome + '.'));
     if (p && game.cursoTrava) card.appendChild(el('span', 'cursos-lista', 'Em curso'));
     card.appendChild(p ? shopBtn('Comprar ' + fmt(p.preco), 'btn', !game.cursoTrava && bank >= p.preco, () => game.buyCurso(c.id), p.preco) : shopBtn('Curso completo', 'btn', false, () => false));
     grid.appendChild(card);
@@ -1182,7 +1184,7 @@ function buildDivulga(grid){
     grid.appendChild(c);
   });
   const p = game.ponto;
-  const c = staffCard(upgradeIcon('contas'), 'Contas do dia ' + n, 'Luz e gás: ' + fmt(contasDia(game.tables, p)) + ' por dia');
+  const c = staffCard(upgradeIcon('contas'), 'Contas do dia ' + n, (p.aluguel ? 'Aluguel ' + fmt(p.aluguel) + ' · luz e gás ' : 'Luz e gás: ') + fmt(contasDia(game.tables, p) - (p.aluguel || 0)) + ' por dia');
   c.setAttribute('data-ficha', 'l-contas'); grid.appendChild(c);
 }
 /* aba Manutenção (v8): o estado de cada equipamento, o risco de quebrar e a revisão (volta a 100%) */
@@ -1332,13 +1334,13 @@ function caixaTotais(cx){
 function caixaResumo(save){
   const cx = save.caixa, eq = save.equipe, sal = save.salao;
   const out = ['Lanchonete Corre-Corre ' + VERSAO + ' · Caixa (valores em R$)'].concat(game.save.guia && (game.save.guia.est || game.save.guia.rec) ? [NOITE.selo[game.save.guia.est]] : []);   // v10.10: o selo do Michelzão
-  cx.forEach(r => out.push(r.int ? 'Dia ' + r.d + ' largado no meio: ' + r.int + (r.int > 1 ? ' grupos foram' : ' grupo foi') + ' embora bravo' + (r.int > 1 ? 's' : '') + ': −' + r.mul + ' · saldo ' + r.saldo : r.dev ? 'Devolução ' + (r.devK === 'maquina' ? 'da máquina de suco' : r.devK === 'decor' ? 'dos enfeites simples' : 'do salão') + ': +' + r.dev + ' · saldo ' + r.saldo : 'Dia ' + r.d + (r.ok ? ' ✓' : ' ✗') + ': fatura ' + r.fat + ' − ingred. ' + r.ingr + ' − contas ' + r.contas + ' − equipe ' + r.folha + (r.div ? ' − divulg. ' + r.div : '') +
+  cx.forEach(r => out.push(r.int ? 'Dia ' + r.d + ' largado no meio: ' + r.int + (r.int > 1 ? ' grupos foram' : ' grupo foi') + ' embora bravo' + (r.int > 1 ? 's' : '') + ': −' + r.mul + ' · saldo ' + r.saldo : r.dev ? 'Devolução ' + (r.devK === 'maquina' ? 'da máquina de suco' : r.devK === 'decor' ? 'dos enfeites simples' : r.devK === 'cursos' ? 'dos cursos do Tonhão' : 'do salão') + ': +' + r.dev + ' · saldo ' + r.saldo : 'Dia ' + r.d + (r.ok ? ' ✓' : ' ✗') + ': fatura ' + r.fat + ' − ingred. ' + r.ingr + ' − contas ' + r.contas + ' − equipe ' + r.folha + (r.div ? ' − divulg. ' + r.div : '') +
     ' = lucro ' + r.lucro + ' (meta ' + r.meta + ')' + (r.perd ? ' · ' + r.perd + (r.perd > 1 ? ' perdidos' : ' perdido') : '') + (r.mel + r.sal ? ' · compras ' + (r.mel + r.sal) : '') + (r.man ? ' · manutenção ' + r.man : '') + (r.emp ? ' · empréstimo +' + r.emp + (r.forc ? ' (à força)' : '') : '') + (r.par ? ' · banco −' + r.par + (r.jur ? ' (juros ' + r.jur + ')' : '') : '') + (r.atr ? ' · parcela atrasada' : '') + (r.tom ? ' · o banco tomou a lanchonete' : '') + (r.av ? ' · Gúgou ' + fmtNota(r.av / 10) : '') + ' · saldo ' + r.saldo));
   const nd = cx.filter(r => !r.dev && !r.int).length;
-  if (nd) out.push('Para onde foi (' + nd + (nd > 1 ? ' dias' : ' dia') + '): ' + caixaTotais(cx).filter(t => t.v).map(t => t.name.toLowerCase() + ' ' + t.v).join(', '));
+  if (nd) out.push('Para onde foi (' + nd + (nd > 1 ? ' dias' : ' dia') + '): ' + caixaTotais(cx).filter(t => t.v > 0).map(t => t.name.toLowerCase() + ' ' + t.v).join(', '));
   const ups = UPGRADES.filter(u => save.up[u.id]).map(u => u.name.toLowerCase() + (u.multi && pratosDe(save.up) > 1 ? ' ×' + pratosDe(save.up) : ''));
   const ga = avalGeral(save.aval);
-  out.push('Agora: dia ' + save.dia + ' · ' + fmt(save.bank) + (save.emp.resto ? ' (banco: faltam ' + save.emp.resto + ')' : '') + ' · lucro acumulado ' + save.lucroTot + ' · Tonhão nível ' + (eq.tonhao + 1) + ', ' + (eq.dani ? 'Dani nível ' + eq.dani : 'sem Dani') + (eq.couvert ? ', couvert' : '') + (eq.tv ? ', TV' : '') + (eq.som ? ', som' : '') +
+  out.push('Agora: dia ' + save.dia + ' · ' + fmt(save.bank) + (save.emp.resto ? ' (banco: faltam ' + save.emp.resto + ')' : '') + ' · lucro acumulado ' + save.lucroTot + ' · Tonhão nível ' + (eq.tonhao + 1) + ', ' + (eq.dani > 1 ? 'Dani nível ' + (eq.dani - 1) : eq.dani ? 'Dani aprendiz' : 'sem Dani') + (eq.joca > 0 ? ', Joca nível ' + (eq.joca - 1) : '') + (eq.cami > 0 ? ', Cami nível ' + eq.cami : '') + (eq.anselmo > 0 ? ', Anselmo nível ' + (eq.anselmo - 1) : '') + (eq.lia > 0 ? ', Lia nível ' + eq.lia : '') + (eq.couvert ? ', couvert' : '') + (eq.tv ? ', TV' : '') + (eq.som ? ', som' : '') +
     ' · ' + divulgaOf(save.divulga).name.toLowerCase() + ' · ' + pontoOf(sal.ponto).nome.replace(/ da .*/, '').toLowerCase() + ' com ' + sal.mesas.length + ' mesas e ' + salaoLugares(sal.mesas) + ' lugares · melhorias: ' + (ups.join(', ') || 'nenhuma') +
     ' · Gúgou ' + (ga ? fmtNota(ga.nota) + ' (' + AVAL_CRIT.map((c, i) => c.nome.toLowerCase() + ' ' + fmtNota(ga.crit[i]) + ' em ' + ga.cnt[i]).join(', ') + ')' : 'sem nota (' + save.aval.length + '/' + AVAL.min + ')'));
   return out.join('\n');
@@ -1459,7 +1461,7 @@ function upgradeCartoes(grid, bia){
     game.manualVer('l-' + u.id);   // v9.6.7: a ficha do Manual abre com o cartão
     const own = !!game.up[u.id], tem = u.multi ? pratosDe(game.up) : 0, fecha = !u.multi && own;   // o Jogo de pratos (v8.3.6) segue à venda
     const card = el('div', 'item' + (own && !u.multi ? ' own' : '')); const pv0 = upgradeDe(u, game.ponto), pv = u.de ? Object.assign({}, pv0, { cost:upPreco(u, game.up) }) : pv0;   // v9: a Água da torneira vira a Jarra de suco; v12.13: a escada cobra só a troca
-    card.appendChild(upgradeIcon(pv0 !== u ? (game.ponto.nivel >= 3 ? 'aguas' : 'jarra') : u.id));
+    card.appendChild(upgradeIcon(u.id === 'maquina' && pv0 !== u ? (game.ponto.nivel >= 3 ? 'aguas' : 'jarra') : u.id));
     card.appendChild(el('b', null, pv.name));
     if (tem) card.appendChild(el('span', null, 'Você tem ' + tem));
     card.setAttribute('data-ficha', 'l-' + u.id);
@@ -1479,7 +1481,25 @@ function manualLoja(){
   SHOP_GRUPOS.forEach(g => shopSecoesVis(g).forEach(id => { if (SEC_FICHA[id]) game.manualVer(SEC_FICHA[id]); }));
   game.manualPontos();
 }
-function buildShop(){ const g = $('shop-grid'), st = shopTopo || !g ? 0 : (g.scrollTop || 0); shopTopo = false; buildShopTela(); if (g) g.scrollTop = st; manualBolinha(); }
+/* v12.14.3: pelo teclado, refazer a grade não joga o foco para o começo da página: guarda o cartão (pela ficha) e o botão, e volta nele (ou no 1º aceso do cartão) */
+function shopFicha(c){ const q = c.querySelector('.qm'); return c.getAttribute('data-ficha') || (q && q.getAttribute('data-ficha')) || ''; }
+function shopFoco(g){
+  const a = document.activeElement;
+  if (!g || !a || a === g || !g.contains || !g.contains(a)) return null;
+  const card = a.closest('.item');
+  if (!card) return { i:Array.prototype.indexOf.call(g.querySelectorAll('button'), a) };
+  const f = shopFicha(card), todos = Array.prototype.slice.call(g.querySelectorAll('.item'));
+  return { f, n:todos.filter(c => shopFicha(c) === f).indexOf(card), c:todos.indexOf(card), i:Array.prototype.indexOf.call(card.querySelectorAll('button'), a) };
+}
+function shopRefoca(g, foco){
+  if (!foco) return;
+  let card = g;
+  if (foco.f !== undefined){ const todos = Array.prototype.slice.call(g.querySelectorAll('.item')); card = todos.filter(c => shopFicha(c) === foco.f)[foco.n] || todos[foco.c] || g; }
+  const bs = Array.prototype.slice.call(card.querySelectorAll('button'));
+  const b = bs[foco.i] && !bs[foco.i].disabled ? bs[foco.i] : bs.find(x => !x.disabled);
+  if (b) b.focus({ preventScroll:true });
+}
+function buildShop(){ const g = $('shop-grid'), st = shopTopo || !g ? 0 : (g.scrollTop || 0), foco = shopFoco(g); shopTopo = false; buildShopTela(); if (g){ g.scrollTop = st; shopRefoca(g, foco); } manualBolinha(); }
 function buildShopTela(){
   const grid = $('shop-grid');
   clearEl(grid);
@@ -1500,11 +1520,11 @@ function buildShopTela(){
     ? ' · faltam ' + fmt(-game.livre) + ' para a folha: o dia ' + game.shopNext + ' abre sem ' + listaE(corte)
     : negFim ? ' · faltam ' + fmt(-game.livre) + ' para a folha: o caixa pode fechar no negativo'
     : ' · livre ' + fmt(game.livre));
-  $('shop-limit').textContent = devLivre() ? 'Modo dev: tudo liberado; melhorias de graça, ligue e desligue à vontade.' : 'Melhorias à vontade, se o dinheiro der. Cursos: 1 por dia.';
+  $('shop-limit').textContent = devLivre() ? 'Modo dev: tudo liberado; melhorias de graça, ligue e desligue à vontade.' : 'Melhorias à vontade, se o dinheiro der. Cursos: ' + CURSO_DIA[game.ponto.nivel] + ' por dia.';
   $('btn-shop-go').textContent = 'Começar o dia ' + game.shopNext;
   const f = payroll(game.save.equipe, cursosPay(game.save)), dv = divulgaAberta(game.shopNext, game.save) ? divulgaOf(game.save.divulga) : null;
   // v9.6.12: a linha diz o que sai no fim do dia, em ordem, sem o "que só rende completo" (a pausa já avisa que dia largado não conta)
-  $('shop-folha').textContent = 'No fim do dia saem: ' + (f ? 'folha ' + fmt(f) + ', ' : '') + (dv && dv.cost ? dv.name.toLowerCase() + ' ' + fmt(dv.cost) + ', ' : '') + 'contas ' + fmt(contasDia(game.tables)) + (sv.emp.resto ? ', parcela do banco ' + fmt(game.devido) + (sv.emp.atr ? ' (com a atrasada)' : '') : '') + ' e os ingredientes. A meta é o lucro.';
+  $('shop-folha').textContent = 'No fim do dia saem: ' + (f ? 'folha ' + fmt(f) + ', ' : '') + (dv && dv.cost ? dv.name.toLowerCase() + ' ' + fmt(dv.cost) + ', ' : '') + 'contas ' + fmt(contasDia(game.tables, game.ponto)) + (sv.emp.resto ? ', parcela do banco ' + fmt(game.devido) + (sv.emp.atr ? ' (com a atrasada)' : '') : '') + ' e os ingredientes. A meta é o lucro.';
   // v8.6.15: sem seção aberta, os cartões do grupo; com ela, o botão Voltar (o Gúgou abre direto, sem cartões)
   const nav = $('shop-nav'), aberta = shopTab ? SHOP_SECOES[shopTab] : null;
   nav.hidden = !aberta || shopGrupo === 'gurugol'; $('shop-sec').textContent = aberta ? aberta.nome : '';

@@ -38,6 +38,8 @@ L0.ARCO.forEach(a=>{ walk('arco.'+a.id,a.falas); if(a.falasB) walk('arco.'+a.id+
   tr('libera.anselmo',3,'Se a senhora me der um balcão, eu faço o drink mais bonito da Avenida.');
   tr('arco.anselmoCopo',0,'Desculpa, senhora, desculpa! Eu pago o copo, pode descontar...');
   E['arco.anselmoRi'].push(['anselmo','alegre','','Pode deixar, Bia.']);
+  tr('cap8.depois',1,'O Bráulio veio jantar aqui ontem. Pediu o executivo.');   // v12.14.3
+  tr('HIST_ENTREGA.falas',1,'Pus a gente no eFood, o aplicativo de entrega. O pedido cai direto aqui na cozinha.'); tr('HIST_ENTREGA.falas',3,'Então marmita pronta, leva logo pro balcão. O eFood fica com um pedaço, mas é freguês que nem cabe no salão.');
   tr('libera.cami',3,'Me mostra onde fica tudo, chefe, que eu dou conta!');
   tr('cap12.depois',2,'Chefe, deixa a porta comigo. Eu organizo a fila e as mesas.');
   tr('cap7.antes',1,'O rapaz do café falou de uma colega do curso dele. Garçonete de rodízio.');
