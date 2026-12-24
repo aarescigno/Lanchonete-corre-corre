@@ -1,22 +1,26 @@
 # v12.14.4 — Tudo no lugar (etapa 24e)
 
 **Situação:** aprovada (24/12)
-**Origem:** revisão completa da v12.14, pedida em 23/12 (`docs/revisao-v12.14/`: HUD-1 a 11, S1 a S7, CENARIO-2, 5 e 6) e a varredura de sobreposições de 17/11 (`docs/VARREDURA.md`); visual aprovado pelo usuário em 24/12 por imagens (A a F), com a ideia dele dos postezinhos.
+**Origem:** revisão completa da v12.14, pedida em 23/12 (`docs/revisao-v12.14/`: HUD-1 a 11, S1 a S7, CENARIO-2, 5 e 6) e a varredura de sobreposições de 17/11 (`docs/VARREDURA.md`); visual aprovado pelo usuário em 24/12 por imagens (A a F), com a ideia dele dos postezinhos e, no mesmo dia, as bolinhas da refeição em cima dos corações.
 
 ## Objetivo
-Nada mais fica em cima de nada: os avisos não se empilham, os corações e balões ficam junto do grupo certo, os enfeites não cobrem placas nem números. Nos dias de festa, dois pares de postezinhos com bandeirinhas enfeitam o salão sem cruzar a tela.
+Nada mais fica em cima de nada: as bolinhas da refeição saem de cima do cabelo, os avisos não se empilham, os corações e balões ficam junto do grupo certo, os enfeites não cobrem placas nem números. Nos dias de festa, dois pares de postezinhos com bandeirinhas enfeitam o salão sem cruzar a tela.
 
 ## Fora do escopo
 - As marcas dos tempos em cima do cabelo e o selo "NOVO!" atrás da Bia (S8), e a jiboia da área industrial (A1): ficam como estão.
+- Nos dias de festa, a plaquinha da refeição pode passar na frente do pé de um postezinho: aceito.
 - O Ar e a Climatização encostando de leve nos quadros e na arandela do Terraço: aceito.
 
 ## Regras (decisões tomadas)
-O código está pronto e testado: `python3 docs/revisao-v12.14/consertos/aplica.py lugar` (72 trocas exatas; depois da v12.14.3).
+O código está pronto e testado: `python3 docs/revisao-v12.14/consertos/aplica.py lugar` (78 trocas exatas; depois da v12.14.3).
 - **Textos que sobem:** começam no máximo em y 191 e cada um procura lugar 20 px abaixo do anterior (até 7). A subida não depende mais dos quadros por segundo.
 - **Espera com 5 ou 6 lugares:** relógio, bebida e balão ao lado do próprio grupo, corações embaixo deles, VIP no pé; o contador da jarra e das garrafas vai para a esquerda da mesinha.
 - **Avisos:** o balão da avaliação nunca sobe acima de y 108 (não cobre o relógio nem o cardápio); "Lotado!" sai embaixo da fila; "Mãos cheias!" fica do lado do salão.
 - **Balões da mesa de baixo:** a pilha de pendentes não passa do HUD nem da parede da cozinha. O balão da mesa e o da espera continuam à vista quando quem leva é a Cami.
 - **Mãos no HUD:** com a Bandeja grande, o rótulo é "BANDEJA · MÃO", como na comum.
+- **Refeição completa, no Terraço (escolha do usuário, 24/12):** as 4 bolinhas (bebida, entrada, prato, sobremesa) saem de cima do cabelo e vão para uma plaquinha clara em cima dos corações (70×19, y da mesa menos 88), que só aparece depois do pedido. Na mesa perto do balcão de drinks, a plaquinha chega para o lado dele (`trilhaX`). O tamanho, os desenhos e as cores das bolinhas não mudam.
+- **Plaquinha VIP larga** (exigente, crítico, Bráulio): um pouco menor na mesa (0,86) e 6 px para a esquerda; não cobre o primeiro coração.
+- **Lustre:** pende no vão entre as mesas de cima (`LUSTRE_VAOS`, `lustreX`), e não atrás dos corações.
 - **Campainha do passe:** aparece na cozinha, em (790,238) (duas funções tinham o mesmo nome; a dela virou `drawCampainhaPasse`).
 - **Conversa:** o balão conta a largura da nota entre parênteses.
 - **Festa (ideia do usuário):** dois pares de postezinhos de madeira na faixa entre a parede e as mesas, cada um com um fio curto de 6 bandeirinhas (`BAND_POSTES`, `drawPostesFesta`). Saem as bandeirinhas que cruzavam o salão. Festa junina: nos 4 pontos. Jogo do Brasil e feriado: só no Terraço, no lugar do fio que cruzava o letreiro. Nos outros três, o fio da rua continua, mais raso.
@@ -42,17 +46,18 @@ O código está pronto e testado: `python3 docs/revisao-v12.14/consertos/aplica.
 - **CA9** Em toda arrumação automática (`salaoAuto`, de 2 mesas ao teto, nos 4 pontos) com vão livre, `camiCasa` não cruza nenhuma mesa de baixo → `smoke140` (9)
 - **CA10** Cinco toques em cada um do trio (y 328 a 398) e no músico (x 250) disparam o floreio → `smoke140` (10)
 - **CA11** `drawDish` de todo prato com `veg` chega ao `drawVegSelo` → `smoke140` (11)
-- **CA12** O equilíbrio não muda → `EQUIPE=auto node balance.js 60`: 56 a 60 passes nos dias 1 a 7; `PONTO=avenida EQUIPE=auto node balance.js 40`: 36 ou mais nos dias 8 a 10. Fora disso, pare e avise o usuário
-- **CA13** O que se vê → captura `shot_v12_14_4.js`: os 4 pontos na festa junina com tudo comprado e a equipe toda; o Terraço em jogo e em feriado; a espera cheia de cada ponto; a chuva na Garagem
+- **CA12** Refeição completa: em `reading` e `wantOrder`, `drawTempoTrilha` não desenha nada; depois do pedido, desenha a plaquinha com 4 marcas. Nas arrumações automáticas do Terraço (`salaoAuto`), com o Anselmo: nenhuma plaquinha encosta na vizinha (71 px ou mais entre os centros), e `lustreX` fica a 68 px ou mais de toda mesa de cima, menos nos 2 salões sem vão (190/300/410/520/630 e 200/330/460/590) → `smoke140` (12)
+- **CA13** O equilíbrio não muda → `EQUIPE=auto node balance.js 60`: 56 a 60 passes nos dias 1 a 7; `PONTO=avenida EQUIPE=auto node balance.js 40`: 36 ou mais nos dias 8 a 10. Fora disso, pare e avise o usuário
+- **CA14** O que se vê → captura `shot_v12_14_4.js`: o Terraço com mesas em todos os tempos da refeição, uma delas exigente e uma perto do balcão de drinks; os 4 pontos na festa junina com tudo comprado e a equipe toda; o Terraço em jogo e em feriado; a espera cheia de cada ponto; a chuva na Garagem
 
 ## Partes
 Só para conferir o que o script trocou: `src/21-cenario.js`, `src/22-salao-hud.js`, `src/23-render.js`, `src/20-desenho-base.js`, `src/16-jogo.js` (`addText`, `updateFx`, `bounce`), `src/10-constantes.js` (casas, `EGG`), `src/15-dani.js`, `src/14-bia.js`, `src/26-conversa.js`.
 
 ## Tarefas
-- [ ] T1 `smoke140` com CA1 a CA11 (falhando).
+- [ ] T1 `smoke140` com CA1 a CA12 (falhando).
 - [ ] T2 `aplica.py lugar` e conferir o `git diff`. Tirar a exceção da `drawCampainha` do `ferramentas/confere.py`.
 - [ ] T3 `smoke55`, `smoke85` e `smoke129` com as posições novas (ver Testes).
-- [ ] T4 `balance` (CA12) e a captura (CA13), olhada em recorte ampliado.
+- [ ] T4 `balance` (CA13) e a captura (CA14), olhada em recorte ampliado.
 - [ ] T5 `docs/VARREDURA.md`: no alto, uma linha dizendo que os achados saíram na v12.14.4, menos a A1 (jiboia da industrial).
 - [ ] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
 

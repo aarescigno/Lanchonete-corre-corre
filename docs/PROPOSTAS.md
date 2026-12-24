@@ -11,6 +11,10 @@ Registro das ideias e dos retornos de quem jogou, com o texto original, e de ond
 
 Decidido em 24/12: quem comeu e sai bravo deixa a mesa suja; os quatro cursos de R$ 120 e R$ 150 ficam a R$ 120; saem os links das versões antigas; o som é lembrado e ganha botão no menu e na pausa; o voltar do Android pausa o dia ou fecha o painel; textos e visual aprovados.
 
+> (24/12, sobre as bolinhas da refeição completa em cima do cabelo e o fiscal na Noite da estrela) "Das bolinhas não gostaria de sobreposições, sugira melhorias para tal, e o fiscal não vem nessa noite"
+
+Escolhido entre três imagens: as bolinhas numa plaquinha em cima dos corações, só depois do pedido (v12.14.4). O fiscal não vem na Noite da estrela (v12.14.2).
+
 **Destino:** etapas 24a a 24f do `docs/PLANO.md` (v12.14.1 a v12.14.5); os postezinhos, na v12.14.4.
 
 ---

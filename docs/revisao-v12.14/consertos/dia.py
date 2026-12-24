@@ -36,7 +36,7 @@ T(J,"const amanha = MANUT.on ? eventoSemana(sv, d.n + 1) : '';","const v1 = this
 T(J,"if (g.exigente && !g.disfarce) this.save.exigBravo = this.day.n;","if (g.exigente && !g.disfarce) this.stats.exigBravo = 1;")
 T(J,"    if (this.aprovado) sv.selo = d.n + FISCAL.selo - 1;","    if (this.stats.exigBravo) sv.exigBravo = d.n;   // v12.14.2: só com o dia terminado\n    if (this.aprovado) sv.selo = d.n + FISCAL.selo - 1;")
 # a noite da estrela não herda chuva nem quebra (DIA-4)
-T(J,"if (m.sorteio && m.sorteio.d === n){ if (","if (m.sorteio && m.sorteio.d === n){ if (this.noiteDia(n)) Object.assign(m.sorteio, { clima:'', ev:'', quebra:[] }); if (")
+T(J,"if (m.sorteio && m.sorteio.d === n){ if (","if (m.sorteio && m.sorteio.d === n){ if (this.noiteDia(n)) Object.assign(m.sorteio, { clima:'', ev:'', quebra:[], fiscal:null }); if (")
 # o segundo dedo (TOQUE-2)
 T(S,"  const p = toLogical(e); game.onDown(p.x, p.y, touchPad(e));","  const p = toLogical(e), a0 = game.drag; game.onDown(p.x, p.y, touchPad(e)); if (game.drag !== a0) dedoArrasto = e.pointerId;")
 T(S,"canvas.addEventListener('pointermove', e => { const p = toLogical(e); game.onMove(p.x, p.y); });\ncanvas.addEventListener('pointerup', e => { const p = toLogical(e); game.onUp(p.x, p.y); });\ncanvas.addEventListener('pointercancel', e => { game.drag = null; game.hover = null; });","let dedoArrasto = null;   // v12.14.2: o arrasto é só do dedo que o começou; o outro segue tocando\nconst outroDedo = e => !!game.drag && e.pointerId !== dedoArrasto;\ncanvas.addEventListener('pointermove', e => { if (outroDedo(e)) return; const p = toLogical(e); game.onMove(p.x, p.y); });\ncanvas.addEventListener('pointerup', e => { if (outroDedo(e)) return; const p = toLogical(e); game.onUp(p.x, p.y); });\ncanvas.addEventListener('pointercancel', e => { if (outroDedo(e)) return; game.drag = null; game.hover = null; });")
@@ -73,3 +73,6 @@ for i,l in enumerate(linhas):
 assert q==3; P[K]='\n'.join(linhas)
 # a nota da sobremesa conta só a espera do doce (SALAO-5b)
 T(C,"if (this.esperaSuco && (this.docesFalta > 0 || this.cafesFalta > 0)) this.perdDoce++;","if (this.esperaSuco && this.docesFalta > 0) this.perdDoce++;")
+# o fiscal não vem na Noite da estrela (decisão do usuário, 24/12), nem forçado no modo dev
+T(J,"if (this.ponto.nivel >= FISCAL.nivel && diaNoPonto(this.save, n) >= FISCAL.dia && Math.random()","if (!noite && this.ponto.nivel >= FISCAL.nivel && diaNoPonto(this.save, n) >= FISCAL.dia && Math.random()")
+T(J,"if (this.noiteDia(so.d)){ so.clima = ''; so.ev = ''; so.quebra = []; }","if (this.noiteDia(so.d)){ so.clima = ''; so.ev = ''; so.quebra = []; delete so.fiscal; }")

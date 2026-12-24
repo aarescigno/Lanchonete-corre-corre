@@ -7,11 +7,10 @@
 O dia deixa de travar em casos raros: o gol sai em todo dia de jogo, ninguém fica preso com um copo na mão, nenhum prato some ou fica preso no balcão, e dois dedos na tela não se atrapalham.
 
 ## Fora do escopo
-- O fiscal na Noite da estrela: continua podendo vir (ideia guardada no `docs/PLANO.md`).
 - A visita surpresa do crítico sorteada de novo ao refazer o dia: fica como está.
 
 ## Regras (decisões tomadas)
-O código está pronto e testado: `python3 docs/revisao-v12.14/consertos/aplica.py dia` (38 trocas exatas; depois da v12.14.1).
+O código está pronto e testado: `python3 docs/revisao-v12.14/consertos/aplica.py dia` (40 trocas exatas; depois da v12.14.1).
 - **O gol** volta a sair em todo dia de jogo do Brasil. A linha que o preparava tinha sido engolida por um comentário, e só o 1º jogo com a página aberta tinha gol.
 - **Quem comeu e sai bravo** (decisão do usuário): a mesa fica suja, e o prato volta depois de recolhido e lavado. Antes a cozinha perdia o prato pelo resto do dia.
 - **Entrada no Terraço:** não usa prato. Quando a mesa desiste, a entrada some e não vira louça.
@@ -25,7 +24,7 @@ O código está pronto e testado: `python3 docs/revisao-v12.14/consertos/aplica.
 - **Grupo que senta** deixa de ser o escolhido ou o arrastado, quem quer que o tenha levado.
 - **Barraca junina:** não é vendida para o dia da Noite da estrela nem para o do boato; se a noite for marcada depois, o dinheiro volta. Nesses dias não há festa.
 - **Exigente bravo:** o castigo do dia seguinte só vale se o dia terminou.
-- **Noite da estrela:** não herda chuva, evento nem quebra sorteados antes.
+- **Noite da estrela:** não herda chuva, evento nem quebra sorteados antes. O fiscal da vigilância não vem nessa noite, nem forçado no modo dev (decisão do usuário, 24/12).
 - **Dois dedos:** o arrasto é do dedo que o começou, no salão e no editor de mesas.
 - **Mesa e logo o Tonhão:** com um pedido a caminho, tocar na cozinha leva a comanda (não conta para o segredo dos 5 toques).
 - **Turno sem fim:** não corta a equipe da campanha.
@@ -46,7 +45,7 @@ O código está pronto e testado: `python3 docs/revisao-v12.14/consertos/aplica.
 - **CA10** Grupo em `g.sel` sentado por `seatGroup(g, t, true)`: `g.sel === null` → `smoke138` (10)
 - **CA11** Semana de festa junina com noite marcada ou boato: `barracaVisivel` é falso; barraca comprada e noite marcada depois: o caixa volta ao de antes → `smoke138` (11)
 - **CA12** Exigente bravo em dia largado: fator 1 no dia seguinte; em dia terminado, 0,9 → `smoke138` (12)
-- **CA13** Sorteio com chuva e quebra guardado e noite marcada: `clima` e `quebras` vazios → `smoke138` (13)
+- **CA13** Sorteio com chuva e quebra guardado e noite marcada: `clima` e `quebras` vazios. Fiscal: em 300 sorteios da noite no Terraço, nenhum; já guardado antes de a noite ser marcada, some; forçado no modo dev, não vem; num dia comum, segue vindo → `smoke138` (13)
 - **CA14** Com o dedo 1 arrastando, `pointerdown` e `pointerup` do dedo 2 não mudam `g.drag`; mesa em `wantOrder` e toque em (930,150) põem `table` e `order` na fila da Bia → `smoke138` (14)
 - **CA15** `startEndless(); begin()` com caixa 100 deixa `save.equipe` igual → `smoke138` (15)
 - **CA16** Modo dev: com o dia pausado, depois de `devNivel('dani',1)`, `devLuxoTudo()` e `devPonto('avenida')`, toda mesa tem `open` e nenhum grupo aponta para mesa fora de `g.tables`; `devMelhorias(true)` mantém os três itens; nos `DEV_CAPS`, `equipe.cami` é `camiNivelCursos` → `smoke138` (16)
