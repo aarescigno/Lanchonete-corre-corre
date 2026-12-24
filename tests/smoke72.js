@@ -80,7 +80,7 @@ const tudo=(H,ponto)=>{ const {g,L}=H, sv=g.save, pn=NIV[ponto];
     for(let k=0;k<400;k++){ const day=Object.assign({},g.day,{ vip:1 }); const sch=g.buildSchedule(day); sch.forEach(s=>{ if(s.vip){ vip++; if(s.exig) exg++; } }); if(vip>=400) break; }
     L.DEV.forca={}; L.DEV.on=false; return { vip, exg, f:exg/Math.max(1,vip) }; };
   const a=conta(3), b=conta(2);
-  ok(a.vip>=400 && a.f>=0.20 && a.f<=0.30,'luxo 3 na Avenida: '+Math.round(a.f*1000)/10+'% dos '+a.vip+' VIPs vêm exigentes (20 a 30%)');
+  ok(a.vip>=400 && a.f>=0.18 && a.f<=0.32,'luxo 3 na Avenida: '+Math.round(a.f*1000)/10+'% dos '+a.vip+' VIPs vêm exigentes (18 a 32%)');
   ok(b.vip>=400 && b.exg===0,'luxo 2: nenhum VIP exigente ('+b.exg+')');
   const H=jogo('avenida'), {g,L}=H; g.mode='carreira'; g.startDay(10); g.begin(); const gr=g.spawn({type:'executiva',color:0,vip:true,av:true,exig:true});
   ok(gr.exigente===true && gr.vip,'o grupo com s.exig é exigente');

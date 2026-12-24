@@ -5,6 +5,7 @@
 #  CA2: os painéis Ranking, Instalar no celular, Atualização (v11.16.1), fim do Turno sem fim, falência, abertura do dia, pausa e fim da Missão zero cabem inteiros;
 #  v12: o menu com o botão Desafios (no Fim da história), a tela de Desafios e o cartão do fim do desafio cabem inteiros (python3 menu_fit.py desafios);
 #  v12.3.1: o menu com o modo dev ligado (Desafios e Teste) e a tela do Teste (python3 menu_fit.py paineis); v12.4: e a tela da fase do Teste (equipe);
+#  24a: os tamanhos em pé (EM_PE), só o menu e a lojinha, avisam sem falhar;
 #  CA3: o painel Versões não rola (a lista rola por dentro) e o Fechar está à vista.
 from playwright.sync_api import sync_playwright
 import pathlib, os, sys
@@ -12,6 +13,7 @@ HERE=pathlib.Path(__file__).resolve().parent
 html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>'+open(str(HERE.parent/'lanchonete.html'),encoding='utf8').read()+'</body></html>'
 W=str(HERE/'wrapped.html'); open(W,'w').write(html)
 VPS=[(1920,1080),(1366,768),(1280,720),(960,600),(1024,768),(800,600),(640,400),(932,430),(915,412),(844,390),(812,375),(740,360),(667,375),(568,320)]
+EM_PE=[(390,844),(360,740)]   # em pé: só o menu e a lojinha, e só avisa (a 24b passa os dois para VPS)
 exe='/opt/pw-browsers/chromium' if os.path.exists('/opt/pw-browsers/chromium') else None
 SOLO=sys.argv[1] if len(sys.argv)>1 else ''   # filtro opcional: menu, loja, paineis, versoes, abertura
 
@@ -29,17 +31,17 @@ MEDE="""(a)=>{const [ps,bs]=a;const p=document.querySelector(ps);if(!p)return {e
  bs.forEach(s=>{const e=document.querySelector(s);if(!e||!dentro(e))out.push(s)});
  return {sh:p.scrollHeight,ch:p.clientHeight,sw:p.scrollWidth,cw:p.clientWidth,fora:out,pb:r.bottom,pt:r.top,vh:vh}}"""
 
-fails=0; total=0
+fails=0; total=0; avisos=0; RUIM='FAIL'
 def conf(pg,rotulo,ps,bs,extra=None):
     global fails,total
     total+=1
     r=pg.evaluate(MEDE,[ps,bs])
     if 'erro' in r:
-        fails+=1; print('FAIL: '+rotulo+' '+r['erro']); return
+        fails+=1; print(RUIM+': '+rotulo+' '+r['erro']); return
     bad=r['sh']>r['ch']+1 or r['sw']>r['cw']+1 or r['fora'] or r['pb']>r['vh']+1 or r['pt']<-1
     if extra: bad=bad or not extra(r)
     fails+=bool(bad)
-    if bad or os.environ.get('V'): print(('FAIL' if bad else 'ok  ')+f': {rotulo} altura {r["sh"]}/{r["ch"]} largura {r["sw"]}/{r["cw"]} fora={r["fora"]}')
+    if bad or os.environ.get('V'): print((RUIM if bad else 'ok  ')+f': {rotulo} altura {r["sh"]}/{r["ch"]} largura {r["sw"]}/{r["cw"]} fora={r["fora"]}')
 def run(pg,js,limpa=True):
     e=pg.evaluate("()=>{try{"+(LIMPA if limpa else "const g=window.__game,L=window.__lcc;")+js+"}catch(e){return String(e.stack)}}")
     if e: print('ERRO no preparo:',e[:300]); raise SystemExit(2)
@@ -47,21 +49,22 @@ def run(pg,js,limpa=True):
 
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=exe)
-    for w,h in VPS:
+    for w,h in VPS+EM_PE:
+        em_pe=(w,h) in EM_PE; antes=fails; RUIM='AVISO' if em_pe else 'FAIL'
         pg=b.new_page(viewport={'width':w,'height':h}); pg.add_init_script("try{localStorage.setItem('lcc2_abertura','1')}catch(e){}"); pg.goto('file://'+W); pg.wait_for_timeout(300)
         tag=f'{w}x{h}'
         # ---- CA4: o menu principal ----
         if SOLO in ('','menu'):
             r=pg.evaluate("()=>{const p=document.querySelector('.menu-panel');return [p.scrollHeight,p.clientHeight,p.scrollWidth,p.clientWidth]}")
             bad=r[0]>r[1]+1 or r[2]>r[3]+1; fails+=bad; total+=1
-            print(('FAIL' if bad else 'ok  ')+f': {tag} menu altura {r[0]}/{r[1]} largura {r[2]}/{r[3]}')
+            print((RUIM if bad else 'ok  ')+f': {tag} menu altura {r[0]}/{r[1]} largura {r[2]}/{r[3]}')
         # ---- v12: o menu com o botão Desafios, a tela de Desafios e o cartão do fim ----
         if SOLO in ('','menu','desafios'):
             run(pg,FIMSV+"g.setState('menu');")
             r=pg.evaluate("()=>{const p=document.querySelector('.menu-panel'),b=document.getElementById('btn-desafios'),t=new Set([...document.querySelectorAll('.menu-btns .btn')].filter(x=>x.getBoundingClientRect().width>0).map(x=>Math.round(x.getBoundingClientRect().top/6)));return [p.scrollHeight,p.clientHeight,p.scrollWidth,p.clientWidth,b.getBoundingClientRect().width>0,t.size]}")
             bad=r[0]>r[1]+1 or r[2]>r[3]+1 or not r[4] or r[5]>2; fails+=bad; total+=1   # v12: depois do Fim (Missão zero vira link), os botões ficam em no máximo duas fileiras
-            print(('FAIL' if bad else 'ok  ')+f': {tag} menu com o botão Desafios altura {r[0]}/{r[1]} largura {r[2]}/{r[3]} visível={r[4]} fileiras={r[5]}')
-        if SOLO in ('','paineis','desafios'):
+            print((RUIM if bad else 'ok  ')+f': {tag} menu com o botão Desafios altura {r[0]}/{r[1]} largura {r[2]}/{r[3]} visível={r[4]} fileiras={r[5]}')
+        if not em_pe and SOLO in ('','paineis','desafios'):
             run(pg,FIMSV+"g.save.desafios=L.normDesafios({soBia:1,semBravo:2,efood:3});g.setState('desafios');")
             conf(pg,f'{tag} Desafios','#ov-desafios .panel',['#btn-desafios-voltar','#desafios-grid .dcard:first-child .dbtn','#desafios-grid .dcard:last-child .dbtn','#desafios-grid .dcard:last-child .qm'])
             run(pg,FIMSV+"g.startDesafio('semBravo');g.begin();g.schedule=[];g.nextIdx=0;g.groups=[];g.custo=0;g.money=g.fixo+g.day.expert;g.stats.lost=0;g.finishDay();")
@@ -84,7 +87,7 @@ with sync_playwright() as p:
                         run(pg,"L.setShopTab('"+sec+"');",False)
                         conf(pg,f'{tag} loja[{nome}] {gid}/{sec}','#ov-shop .panel',['#btn-shop-go','#btn-shop-menu','#shop-tabs','#btn-shop-voltar'])
         # ---- CA2: os sete painéis ----
-        if SOLO in ('','paineis','manual'):   # v12.10.2: o Manual com a aba Caderno (as 25 páginas do Terraço, com o modo dev) e uma aba comum
+        if not em_pe and SOLO in ('','paineis','manual'):   # v12.10.2: o Manual com a aba Caderno (as 25 páginas do Terraço, com o modo dev) e uma aba comum
             run(pg,"g.save=L.normSave({dia:70,bank:90000,cap:14,histV:1,capV:2,maxDay:70,v10:1,tonDeg:1,salao:{ponto:'terraco'},pontoDia:50,cursos:L.cursosAte()});g.up=g.save.up;g.tablesKey='';g.buildTables();g.setState('menu');"
                   "document.getElementById('btn-manual').click();Array.from(document.querySelectorAll('#manual-abas button')).find(b=>b.textContent==='Caderno').click();")
             conf(pg,f'{tag} Manual, aba Caderno','#ov-manual .panel',['#btn-manual-voltar','#manual-abas'])
@@ -93,7 +96,7 @@ with sync_playwright() as p:
             for aba in ('Cursos','Luxo'):   # v12.14: as 10 abas (com o modo dev, as duas novas cheias)
                 run(pg,"L.DEV.on=true;document.getElementById('btn-manual').click();Array.from(document.querySelectorAll('#manual-abas button')).find(b=>b.textContent==='%s').click();"%aba)
                 conf(pg,f'{tag} Manual, aba {aba}','#ov-manual .panel',['#btn-manual-voltar','#manual-abas'])
-        if SOLO in ('','paineis'):
+        if not em_pe and SOLO in ('','paineis'):
             rank=("L.Rank.saveLocal('carreira',{nome:'NomeComDezesseis',pontos:9000,dia:30});"
                   "for(let i=0;i<50;i++) L.Rank.saveLocal('carreira',{nome:'Jogador '+i,pontos:100+i*37,dia:3+i%20});"
                   "L.lsSet(L.LS.name,'NomeComDezesseis');L.rk.tab='carreira';L.openRank('ov-menu');")
@@ -133,14 +136,14 @@ with sync_playwright() as p:
                 conf(pg,f'{tag} tela da fase ({fase})','#ov-teste-fase .panel',['#btn-teste-fase-jogar','#btn-teste-fase-padrao','#btn-teste-fase-volta','#teste-fase-lista [data-quem=dani] [data-vem]'])
             run(pg,"g.setDev(false);")
         # ---- CA3: as Versões ----
-        if SOLO in ('','versoes'):
+        if not em_pe and SOLO in ('','versoes'):
             run(pg,"document.getElementById('ov-ver').classList.add('show');")
             conf(pg,f'{tag} Versões','#ov-ver .panel',['#btn-ver-close'])
             r=pg.evaluate("()=>{const l=document.querySelector('.verlist');return [l.scrollHeight,l.clientHeight,l.querySelectorAll('li').length]}")
             total+=1
             if r[2]!=52: fails+=1; print(f'FAIL: {tag} a lista das Versões tem {r[2]} linhas (esperado 52: as menores da série v12 e as cheias v1 a v11)')
         # ---- v11.15: a abertura (os botões Voltar e Pular, por cima do quadro cheio, à vista e sem se cobrir) ----
-        if SOLO in ('','abertura'):
+        if not em_pe and SOLO in ('','abertura'):
             run(pg,"g.setState('menu');document.getElementById('btn-historia').click();")
             r=pg.evaluate("""()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),a=q('#btn-ab-voltar'),b=q('#btn-ab-pular'),vw=innerWidth,vh=innerHeight;
               const dentro=e=>e.width>0&&e.height>=43&&e.left>=-1&&e.top>=-1&&e.right<=vw+1&&e.bottom<=vh+1;
@@ -149,7 +152,8 @@ with sync_playwright() as p:
             if not r['ok'] or r['cenas']!=11: fails+=1; print(f"FAIL: {tag} abertura: Voltar {r['a']} e Pular {r['b']} fora da tela, pequenos ou um sobre o outro (cenas: {r['cenas']})")
             elif os.environ.get('V'): print(f"ok  : {tag} abertura: Voltar {r['a']} e Pular {r['b']}")
             run(pg,"document.getElementById('btn-ab-pular').click();")
+        if em_pe: avisos+=fails-antes; fails=antes
         pg.close()
     b.close()
 os.remove(W)
-print(f'conferências={total} fails={fails}'); sys.exit(1 if fails else 0)
+print(f'conferências={total} avisos(em pé)={avisos} fails={fails}'); sys.exit(1 if fails else 0)
