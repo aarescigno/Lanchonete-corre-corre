@@ -23,6 +23,7 @@ Origem: retorno do Renan Martorelli (beta-tester) e conversa com o Arthur (15/10
 | 24d | A lojinha e os textos certos | v12.14.3 | spec aprovada (`docs/spec-v12.14.3.md`) |
 | 24e | Tudo no lugar | v12.14.4 | spec aprovada (`docs/spec-v12.14.4.md`) |
 | 24f | As cenas e a leveza | v12.14.5 | spec aprovada (`docs/spec-v12.14.5.md`) |
+| 24g | Só deitado, e as avaliações que faltavam | v12.14.6 | spec aprovada (`docs/spec-v12.14.6.md`) |
 
 ---
 
@@ -98,15 +99,15 @@ Pedido do usuário em 17/11: o bot joga "bem demais, melhor do que gente". Os al
 
   **Modelo:** Sonnet, esforço alto (calibração por tentativa, em 4 fases e 2 perfis)
 
-## Etapa 24 — A revisão completa da v12.14 (24a, testes; 24b a 24f, v12.14.1 a v12.14.5)
-Pedido do usuário em 23/12: revisar todo o código atrás de bugs e melhoras. Dez áreas lidas e conferidas; decisões fechadas com ele em 24/12. Os consertos estão quase todos prontos e testados juntos em `docs/revisao-v12.14/consertos/` (um conjunto por versão, aplicado pelo `aplica.py`). **Ordem fixa:** 24a, 24b, 24c, 24d, 24e, 24f, uma por sessão; cada conjunto conta com o anterior já aplicado.
+## Etapa 24 — A revisão completa da v12.14 (24a, testes; 24b a 24g, v12.14.1 a v12.14.6)
+Pedido do usuário em 23/12: revisar todo o código atrás de bugs e melhoras. Dez áreas lidas e conferidas; decisões fechadas com ele em 24/12. Os consertos estão quase todos prontos e testados juntos em `docs/revisao-v12.14/consertos/` (um conjunto por versão, aplicado pelo `aplica.py`). **Ordem fixa:** 24a, 24b, 24c, 24d, 24e, 24f, 24g, uma por sessão; cada conjunto conta com o anterior já aplicado.
 
-### 24d a 24f
+### 24d a 24g
 - **24d, v12.14.3** (`docs/spec-v12.14.3.md`): preços, contas, avisos e falas certos; o "?" mais fácil de tocar. **Modelo:** Sonnet, esforço médio.
 - **24e, v12.14.4** (`docs/spec-v12.14.4.md`): sobreposições, enfeites e os postezinhos de festa. **Modelo:** Sonnet, esforço médio.
 - **24f, v12.14.5** (`docs/spec-v12.14.5.md`): abertura e final sem defeitos, menos trabalho por quadro, limpeza. **Modelo:** Sonnet, esforço médio.
+- **24g, v12.14.6** (`docs/spec-v12.14.6.md`): com o celular ou o tablet em pé, o jogo para e pede para virar a tela (no Android, com um botão que vira); e o conserto das avaliações em dia com poucos clientes. **Modelo:** Sonnet, esforço médio.
 
 ## Ideias guardadas (sem etapa ainda)
-- **Bug: menos avaliações em dia com poucos clientes comuns** (achado na 24a, em 24/12): em `buildSchedule` (`src/16-jogo.js`, o laço do `AVAL.porDia`), o limite `Math.min(AVAL.porDia, idx.length)` é recalculado enquanto `idx` encolhe; com 6 ou 5 comuns avaliam 3, com 4 ou 3 avaliam 2. O conserto é guardar o limite antes do laço e tirar o corte dos 7 do `smoke61`. Precisa de spec, porque mexe no jogo.
 - **Ranking compartilhado** (saiu da Etapa 7 em 15/11: "fica offline"): o código continua no jogo, desligado (`Rank.online = false`, `src/30-ranking.js`), e as chamadas ainda batem com o `db` do artifact (conferido em 15/11). Religar pede `Rank.online = true`, declarar nas capacidades a leitura da coleção `ranking-campanha` e decidir a ordem (lucro acumulado, ou estrelas do Michelzão com o lucro no desempate, a ideia adiada na v10.10).
 - **Revisão geral de equilíbrio com o retorno dos jogadores** (saiu da Etapa 7 em 15/11): medido na v11.8 com os bots, a Garagem passa 54% das metas sem equipe e 96% com; a área industrial 92%, a Avenida 82% e o Terraço 88% (20 rodadas por dia); a história fecha no dia 63 em 6 de 6 carreiras, sem banco tomar a casa, sempre com 2 estrelas e nunca com 3. Só mexer quando houver retorno de jogador (o "Copiar resumo" do Caixa) ou depois das conferências pendentes do `docs/RESUMO.md`.
