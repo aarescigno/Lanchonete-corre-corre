@@ -53,6 +53,7 @@ class Kitchen {
     // o prato pronto de quem foi embora não some: vai sozinho para a pia, para ser lavado
     this.plates  = this.plates.map(p => {
       if (!p || p.group !== group) return p;
+      if (p.tempo === 0) return null;   // v12.14.2: a entrada não gasta prato limpo
       this.sinkN++;
       this.game.addText(PLATE_SLOTS[p.slot].x, PLATE_SLOTS[p.slot].y - 34, 'Pra pia!', PAL.faixa, 14);
       return null;

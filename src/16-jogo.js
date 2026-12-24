@@ -64,6 +64,7 @@ class Game {
   eventoDe(n){
     if (this.mode !== 'carreira' || !MANUT.on) return '';
     const f = DEV.on && DEV.forca.evento; if (f) return f === 'nada' ? '' : f;
+    const v = this.criticoDia(n); if (this.noiteDia(n) || (v && v.boato)) return '';   // v12.14.2: nesses dias não há festa
     return eventoSemana(this.save, n);
   }
   get barracaVisivel(){ return this.eventoDe(this.shopNext) === 'junina'; }   // v12.7: a barraca vale em todo ponto (no Terraço, o Arraiá do Terraço)
@@ -133,7 +134,8 @@ class Game {
     const so = n && this.save.manut.sorteio && this.save.manut.sorteio.d === n ? this.save.manut.sorteio : null;
     this.clima = so ? so.clima : '';
     this.evento = so && so.ev ? so.ev : this.desafio && this.desafio.mod.evento ? this.desafio.mod.evento : '';   // v10.6: o evento de bairro do dia ('junina', 'jogo' ou ''); v12.1: o Desafio força o dele (mod.evento), sem sorteio
-    this.gol = this.evento === 'jogo' ? rand(EVENTOS.jogo.gol[0], EVENTOS.jogo.gol[1]) * this.day.speed * this.day.time : 0;   // v10.6: a fração é da janela de chegadas (speed × turno), como as fases this.golFeito = false; this.golT = 0;   // o gol do jogo: o segundo do turno em que sai
+    this.gol = this.evento === 'jogo' ? rand(EVENTOS.jogo.gol[0], EVENTOS.jogo.gol[1]) * this.day.speed * this.day.time : 0;   // v10.6: a fração é da janela de chegadas (speed × turno), como as fases
+    this.golFeito = false; this.golT = 0;   // o gol do jogo: o segundo do turno em que sai
     this.quebras = so ? so.quebra.map(q => ({ id:q.id, t:q.f * this.day.time, on:false, fixed:false })) : [];
     this.usos = { fogao:0, geladeira:0, cafeteira:0 };
     this.fiscal = so && so.fiscal && !treino && (this.ponto.nivel >= FISCAL.nivel || (so.fiscal.dev && devLivre())) ? new Fiscal(this, so.fiscal.f) : null;   // v9.4
@@ -250,7 +252,9 @@ class Game {
   marcaNoite(){
     const sv = this.save;
     if (!this.noiteVisivel || this.noiteFalta(this.shopNext) > 0) return false;
-    const g = this.guiaSave(); g.noite = g.noite === this.shopNext ? 0 : this.shopNext; this.manualVer('l-noite'); writeSave(sv); Sfx.ok(); return true;
+    const g = this.guiaSave(); g.noite = g.noite === this.shopNext ? 0 : this.shopNext;
+    if (g.noite && sv.barraca === g.noite){ const p = this.barracaPreco(); if (!devLivre()){ sv.bank += p; caixaGasto(sv, 'mel', -p); } delete sv.barraca; }   // v12.14.2: a barraca do mesmo dia é devolvida
+    this.manualVer('l-noite'); writeSave(sv); Sfx.ok(); return true;
   }
   /* a ficha da visita (fechada quando o grupo do crítico sai, pago ou bravo): 5 itens de 0 a 2 garfos, na ordem de CRITICO.itens; bravo (0 corações) zera tudo */
   fechaFicha(g, bravo){
@@ -350,7 +354,7 @@ class Game {
   sortear(n){
     const m = this.save.manut;
     if (!MANUT.on || !n){ delete m.sorteio; return; }
-    if (m.sorteio && m.sorteio.d === n){ if (this.devForcaSorteio(m.sorteio)) writeSave(this.save); return; }
+    if (m.sorteio && m.sorteio.d === n){ if (this.noiteDia(n)) Object.assign(m.sorteio, { clima:'', ev:'', quebra:[], fiscal:null }); if (this.devForcaSorteio(m.sorteio)) writeSave(this.save); return; }
     let clima = '';
     const vis = this.criticoDia(n), boato = !!(vis && vis.boato);   // v10.9: o dia do boato não tem clima nem evento de bairro (e não mexe no save.evento)
     const noite = this.noiteDia(n), evd = boato || noite ? '' : eventoSemana(this.save, n);   // v10.6: no dia do evento de bairro não há chuva nem feriado (v10.10: nem na noite da estrela)
@@ -358,7 +362,7 @@ class Game {
     const quebra = n >= MANUT.dia && !noite ? MANUT.equip.filter(q => Math.random() < manutChance(m[q.id])).map(q => ({ id:q.id, f:rand(MANUT.quando[0], MANUT.quando[1]) })) : [];
     m.sorteio = { d:n, clima, ev:evd, quebra };
     // v9.4: o fiscal da vigilância (só na Avenida, do 2º dia no ponto em diante), sorteado junto e guardado até o dia acabar
-    if (this.ponto.nivel >= FISCAL.nivel && diaNoPonto(this.save, n) >= FISCAL.dia && Math.random() < FISCAL.chance) m.sorteio.fiscal = { f:rand(FISCAL.quando[0], FISCAL.quando[1]) };
+    if (!noite && this.ponto.nivel >= FISCAL.nivel && diaNoPonto(this.save, n) >= FISCAL.dia && Math.random() < FISCAL.chance) m.sorteio.fiscal = { f:rand(FISCAL.quando[0], FISCAL.quando[1]) };
     this.devForcaSorteio(m.sorteio);
     writeSave(this.save);
   }
@@ -371,7 +375,7 @@ class Game {
     if (f.quebra) so.quebra = f.quebra === 'nada' ? [] : [{ id:f.quebra, f:0.4 }];
     if (f.fiscal === 'vem') so.fiscal = { f:0.4, dev:true }; else if (f.fiscal === 'nao') delete so.fiscal;
     if (f.critico === 'boato'){ so.clima = ''; so.ev = ''; }   // v10.9: o dia do boato (forçado) não tem clima nem evento
-    if (this.noiteDia(so.d)){ so.clima = ''; so.ev = ''; so.quebra = []; }   // v10.10: a noite da estrela, nem forçando
+    if (this.noiteDia(so.d)){ so.clima = ''; so.ev = ''; so.quebra = []; delete so.fiscal; }   // v10.10: a noite da estrela, nem forçando
     return JSON.stringify(so) !== antes;
   }
   /* equipamento quebrado agora (e sem conserto) */
@@ -551,7 +555,7 @@ class Game {
   payDay(){
     const eq = this.save.equipe; this.unpaid = []; eq.jocaFora = false; eq.camiFora = false; eq.anselmoFora = false; eq.liaFora = false;   // v9.2: "não vem" vale só no dia em que a folha corta
     const divCost = () => this.div ? this.div.cost : 0;
-    while (this.save.corta && payroll(eq, cursosPay(this.save)) + divCost() > this.save.bank){
+    while (this.mode === 'carreira' && this.save.corta && payroll(eq, cursosPay(this.save)) + divCost() > this.save.bank){
       if (divCost()){
         this.unpaid.push(this.div.name); this.save.divulga = 'boca';
         this.div = divulgaOf('boca'); this.divF = rand(this.div.groups[0], this.div.groups[1]);
@@ -1168,6 +1172,8 @@ class Game {
     if (t.seats < g.size) return this.fail(g, 'Não cabe!');
     if (this.treino && t !== this.treino.mesa) return this.fail(g, 'Procure as cadeiras ' + TREINO_COR[g.color] + '!');
     this.queue.splice(this.queue.indexOf(g), 1);
+    if (this.sel === g) this.sel = null;
+    if (this.drag && this.drag.g === g) this.drag = null;
     this.reslot();
     this.maqCancela(g);
     t.group = g; g.table = t;
@@ -1192,9 +1198,12 @@ class Game {
     } else Sfx.blip();
     return true;
   }
+  /* v12.14.2: o prato que é da Cami; com o molho da Rosa, o prato da casa é sempre da Bia */
+  daCami(p){ return !!(p.camiVai || (p.group && p.group.cami && !(p.casa && this.save.rosa))); }
   salaoBagunca(){ return this.tables.some(x => x.open && x.dirty && x.sujaT > EXIGENTE.sujaT); }   // v10.1
   leaveCommon(g){
     if (g.table){
+      if (this.mode !== 'treino' && !this.ending && (g.tempos ? g.principalDado : g.state === 'eating' || g.state === 'wantBill')){ g.table.dirty = true; g.table.dirtyN = g.size; g.table.sujaT = 0; }   // v12.14.2: já comeu: a mesa fica suja, e o prato volta depois de lavado
       g.x = tableApproach(g.table)[0].x; g.y = tableApproach(g.table)[0].y;
       g.table.group = null;
       g.table = null;
@@ -1206,7 +1215,7 @@ class Game {
     if (g.retira){ this.descartaMarmitas(g); this.soltaMarmitas(g); }
     this.kitchen.purge(g);
     this.bia.purgeGroup(g);
-    this.ajud.forEach(a => { a.hands.filter(h => h.kind === 'dish' && h.group === g).forEach(() => { this.kitchen.sinkN++; }); a.hands = a.hands.filter(h => h.group !== g); });   // v9.6: o prato na mão da Cami vai para a pia
+    this.ajud.forEach(a => { a.hands.filter(h => h.kind === 'dish' && h.group === g && h.tempo !== 0).forEach(() => { this.kitchen.sinkN++; }); a.hands = a.hands.filter(h => h.group !== g); });   // v9.6: o prato na mão da Cami vai para a pia
     this.maqCancela(g); this.drinkCancela(g);
     this.releaseCmd(g);
     if (this.sel === g) this.sel = null;
@@ -1229,7 +1238,7 @@ class Game {
     this.addMoney(-fine);
     this.addText(g.x, g.y - 78, '-' + fine, PAL.perigo, 18);
     if (g.vip && !g.disfarce) this.stats.vipLost++;
-    if (g.exigente && !g.disfarce) this.save.exigBravo = this.day.n;   // v10.1: o dia seguinte vem com menos gente (v10.9: não vale para o crítico)
+    if (g.exigente && !g.disfarce) this.stats.exigBravo = 1;   // v10.1: o dia seguinte vem com menos gente (v10.9: não vale para o crítico)
     if (g.critico) this.fechaFicha(g, true);   // v10.9: sai bravo: a ficha inteira é 0
     g.angry = true;
     this.avaliar(g, g.x, g.y - 120);
@@ -1257,7 +1266,7 @@ class Game {
     const ve = g.retira ? [1, 1, !bravo, 0, 0] : !bravo || comeu ? [1, 1, 1, 1, 1] : st === 'queue' || st === 'toTable' ? [1, 0, 0, 0, 0] : st === 'wantOrder' ? [1, 1, 0, 0, 1] : [1, 1, 0, 1, 1];
     // v10, a refeição completa: a comida é a média das notas dos tempos servidos; o cardápio perde TEMPOS.semSobremesa sem a confeitaria e TEMPOS.semBar sem o Anselmo no dia
     const vo = g.vontade || {};
-    const comida = g.tempos ? (g.notaComida || 1) : (g.pratoQ || 1), menos = g.tempos ? (this.up.confCaseira ? 0 : TEMPOS.semSobremesa) + (this.anselmoAtivo ? 0 : TEMPOS.semBar) : 0 + (vo.doce ? VONTADE.menos : 0) + (vo.cafe ? VONTADE.menos : 0);   // v10.5.3: a vontade que ficou sem resposta
+    const comida = g.tempos ? (g.notaComida || 1) : (g.pratoQ || 1), menos = (g.tempos ? (this.up.confCaseira ? 0 : TEMPOS.semSobremesa) + (this.anselmoAtivo ? 0 : TEMPOS.semBar) : 0) + (vo.doce ? VONTADE.menos : 0) + (vo.cafe ? VONTADE.menos : 0);   // v10.5.3: a vontade que ficou sem resposta
     const s = [5 - A.porCoracao * (g.retira ? g.perdMesa : g.perdFila), bravo ? 1 : 5 - A.porCoracao * g.perdMesa, comida, g.semVeg ? 1 : avalMenu(this.cursos, cursosItem(this.save), this.ponto) - menos, amb]
       .map((v, i) => ve[i] ? clamp(Math.round(v * 10) / 10, 1, 5) : null);
     // v8.6.4: a nota no Gúgou fica na escala do ponto (o serviço 5 vale o teto), mais o humor de quem avalia; v8.6.7: o humor
@@ -1431,6 +1440,7 @@ class Game {
     // v8.3: tudo sai mesmo sem dinheiro (o caixa pode ficar negativo), junto com a parcela do empréstimo
     const income = fat - Math.round(this.custo) - this.contas - this.paid - this.paidDiv - this.multaVig;
     sv.bank += income;
+    if (this.stats.exigBravo) sv.exigBravo = d.n;   // v12.14.2: só com o dia terminado
     if (this.aprovado) sv.selo = d.n + FISCAL.selo - 1;   // v9.4: o selo vale por FISCAL.selo dias, contando hoje
     sv.daniTar += this.dani.feitas;   // v8.9: o trabalho da Dani vira experiência (só o dia completo)
     sv.jocaTar += this.joca.feitas;   // v9.2: e o do Joca
@@ -1549,7 +1559,7 @@ class Game {
     if (forcado) row.forc = 1;
     if (atrasou) row.atr = 1;
     if (tomou) row.tom = 1;
-    const amanha = MANUT.on ? eventoSemana(sv, d.n + 1) : '';   // v10.6: o evento de amanhã (sorteado agora, para avisar na véspera)
+    const v1 = this.criticoDia(d.n + 1), amanha = MANUT.on && !(v1 && v1.boato) ? eventoSemana(sv, d.n + 1) : '';   // v10.6: o evento de amanhã (sorteado agora, para avisar na véspera)
     caixaAdd(sv, row);
     writeSave(sv);
     this.result = { daniFeitas:this.dani.feitas, jocaFeitas:this.joca.feitas, camiFeitas:this.cami.feitas, cafesEsp:this.stats.cafesEsp, drinks:this.stats.drinks, doces:this.stats.doces, docesMarm:this.stats.docesMarm, day:d.n, money:m, fat, pontos:Math.round(this.pontos), custo:Math.round(this.custo), contas:this.contas, aluguel:this.ponto.aluguel, div:this.paidDiv, divName:this.div ? this.div.name : '', meta:d.meta, bom:bomGoal(d), expert:d.expert, passed, stars, served:this.stats.served, lost:this.stats.lost, lostBy:this.stats.lostBy, lotadoT:Math.round(this.stats.lotadoT), atraso:Math.round(this.atraso), full:this.stats.full, chain:this.stats.chain, vip:this.stats.vip, vipLost:this.stats.vipLost, marmitas:this.stats.marmitas, completas:this.stats.completas, efood:this.efood, esfriou:this.stats.esfriou, jogadas:this.stats.jogadas, sobra:this.marmitas().filter(o => o.onde !== 'fogao').length, juice:this.stats.juice, juiceMiss:this.stats.juiceMiss, sucoEsp:this.stats.sucoEsp, bebida:this.bebida.id, trash:this.stats.trash, washed:this.stats.washed, income, paid:this.paid, reason:this.reason, conserto:this.conserto, consertos:this.stats.consertos, quebras:this.quebras.filter(q => q.on).map(q => ({ id:q.id, fixed:q.fixed })), clima:this.clima, manut:Object.assign({}, this.manut), par, forcado, neg:sv.neg, emp:Object.assign({}, sv.emp), atrasou, tomou, socorro, devido, cap, aval:{ dia:avDia, geral:avalGeral(sv.aval), n:sv.aval.length, coment, comentK, teto:avalTeto(this.ponto) } };
@@ -1573,6 +1583,7 @@ class Game {
   goShop(n){
     this.shopNext = Math.max(1, n || this.day.n + 1);
     if (devLivre() && this.save.bank < DEV.bank){ this.save.bank = DEV.bank; writeSave(this.save); }   // modo dev: o dinheiro não acaba
+    { const e = this.save.equipe; e.jocaFora = e.camiFora = e.anselmoFora = e.liaFora = false; }   // v12.14.2: quem não veio hoje já conta na folha de amanhã
     this.salaoSel = -1; this.estoqueSel = -1; this.salaoUndo = []; this.salaoMsg = ''; this.cursoMsg = '';
     if (this.save.cursoAviso > 0){ this.cursoMsg = 'Os cursos do Tonhão mudaram: agora cada ponto tem os seus. ' + fmt(this.save.cursoAviso) + ' dos cursos de outros pontos voltaram para o caixa.'; this.save.cursoAviso = 0; writeSave(this.save); }   // v12.10: o aviso da conversão, uma vez só
     this.resetDay(this.shopNext);   // o salão ao fundo já mostra o dia que vem
@@ -2238,7 +2249,7 @@ class Game {
     DEV.real = DEV.on && lsGet(LS.devReal) === '1'; DEV.vel = 1; DEV.forca = {};   // v10.2.1: o jeito De verdade fica gravado
   }
   /* ---------- v9.2.1: ações do painel do modo dev (só com DEV.on; gravam no save do dev) ---------- */
-  devRecarrega(){ this.tablesKey = ''; this.buildTables(); this.kitchen.reset(); this.dani.reset(); this.joca.reset(); this.cami.reset(); if (this.state === 'shop') this.resetDay(this.shopNext); }
+  devRecarrega(){ this.tablesKey = ''; this.buildTables(); this.kitchen.reset(); this.dani.reset(); this.joca.reset(); this.cami.reset(); if (this.state === 'shop') this.resetDay(this.shopNext); else if (this.mode === 'carreira' && (this.state === 'playing' || this.state === 'paused')) this.resetDay(this.day.n); }
   devDia(n){
     if (!DEV.on) return false;
     n = clamp(Math.round(+n) || 1, 1, 99);
@@ -2252,7 +2263,7 @@ class Game {
     if (!DEV.on || !para) return false;
     this.trocaPonto(para);
     Object.keys(this.save.decor).forEach(id => { const d = decorOf(id); if (d && !decorCombina(d, para)) delete this.save.decor[id]; });   // v12.9.1: só ficam os enfeites que combinam com o ponto
-    this.devRecarrega();
+    writeSave(this.save); this.devRecarrega();
     return true;
   }
   devNota(v){
@@ -2274,9 +2285,9 @@ class Game {
     if (modo === 'max'){
       e.tonhao = STAFF.tonhao.levels.length - 1; e.dani = STAFF.dani.levels.length - 1; e.joca = STAFF.joca.levels.length - 1;
       e.daniTasks = ['pratos', 'lavar', 'suco']; e.jocaTasks = ['lixo', 'lavar', 'pratos']; e.cami = STAFF.cami.levels.length - 1; e.camiTasks = ['lixo', 'lavar', 'pratos', 'suco'];
-      e.lia = STAFF.lia.levels.length - 1;   // v12.5: a Lia no nível 3 (com os dois cursos, em cursosTodos); fora do Terraço o normEquipe a tira
+      e.anselmo = STAFF.anselmo.levels.length - 1; e.lia = STAFF.lia.levels.length - 1;   // v12.5: a Lia no nível 3 (com os dois cursos, em cursosTodos); fora do Terraço o normEquipe a tira
     } else {
-      e.tonhao = 0; e.dani = 1; e.joca = 0; e.daniTasks = DANI_PADRAO.slice(); e.jocaTasks = JOCA_PADRAO.slice(); e.cami = 0; e.camiTasks = CAMI_PADRAO.slice(); e.lia = 0;
+      e.tonhao = 0; e.dani = 1; e.joca = 0; e.daniTasks = DANI_PADRAO.slice(); e.jocaTasks = JOCA_PADRAO.slice(); e.cami = 0; e.camiTasks = CAMI_PADRAO.slice(); e.anselmo = 0; e.lia = 0;
     }
     sv.equipe = normEquipe(e, this.ponto);
     sv.rosa = modo === 'max' ? 1 : 0;   // v10.8: o molho da Rosa vem com o "Tudo no máximo"
@@ -2327,7 +2338,8 @@ class Game {
     return this.melhoriasTodas(on);
   }
   melhoriasTodas(on){   // v12: o miolo (sem a trava do modo dev), usado também pela montaCap
-    Object.keys(this.up).forEach(k => { if (['confCaseira', 'confGourmet', 'confAlta', 'espresso', 'cafesEsp', 'coqFesta', 'coqClassica', 'coqAutor'].indexOf(k) < 0 && !(k === 'maquina' && this.up.coqAutor)) delete this.up[k]; });
+    Object.keys(this.up).forEach(k => { if (['confCaseira', 'confGourmet', 'confAlta', 'espresso', 'cafesEsp', 'coqFesta', 'coqClassica', 'coqAutor'].indexOf(k) < 0 && !(k === 'maquina' && this.up.coqAutor) && !(on && ['tvs', 'fogaoInd', 'assento'].indexOf(k) >= 0)) delete this.up[k]; });
+    if (!on) this.save.equipe.tvs = 0;
     if (on) UPGRADES.forEach(u => { this.up[u.id] = u.multi ? 1 : true; });
     this.kitchen.slots = cozinhaSlots(this);
     writeSave(this.save); return true;
@@ -2389,7 +2401,7 @@ class Game {
     MOVEIS.forEach(m => { if (m.nivel <= this.ponto.nivel) mv[m.id] = 1; });
     sv.moveis = normMoveis(mv);
     sv.salao.mesas.concat(this.estoque).forEach(m => { m.t = 1; });
-    this.salaoSaved();
+    writeSave(sv); this.devRecarrega();
     return true;
   }
   /* v10.2.1: manutenção de tudo "nova" (1) ou "gasta" (0,2: para testar as quebras) */
@@ -2402,6 +2414,7 @@ class Game {
   devCapitulo(n){
     const D = DEV_CAPS[clamp(Math.round(+n) || 1, 1, DEV_CAPS.length) - 1];
     if (!DEV.on || !D) return false;
+    this.sairTreino();   // v12.14.2: num Desafio, volta antes ao save dev
     this.devReal(true);
     lsSet(LS.devBak, JSON.stringify(this.save));
     const sv = this.montaCap(D.n);
@@ -2457,7 +2470,7 @@ class Game {
       sv.pontoDia = D.pdia; sv.conversa = ativo ? 'antes' : null; sv.capDia = D.dia;
       const r = REFORMA, resto = n === 1 ? r.valor : n === 2 ? 700 : n === 3 ? 400 : 0;
       sv.emp = normEmprestimo(resto ? { resto, amort:r.amort, j:r.juros, ini:r.ini, ref:true } : {});
-      sv.convPlanta = D.dia > HIST_PLANTA.dia ? 1 : 0; if (sv.convPlanta) sv.decor = normDecor({ espada:1 });
+      sv.convPlanta = D.dia > HIST_PLANTA.dia ? 1 : 0; if (sv.convPlanta && PONTOS.find(p => p.id === D.ponto).nivel <= 2) sv.decor = normDecor({ espada:1 });
       sv.convCard = D.dia > HIST_CARDAPIO.dia ? 1 : 0; sv.convDiv = D.dia >= DIVULGA_DIA ? 1 : 0; sv.convEnt = D.dia >= HIST_ENTREGA.dia ? 1 : 0;
       sv.vontDoce = sv.vontCafe = sv.vontDoceV = sv.vontCafeV = 0;   // v10.5.3: a vontade recomeça no capítulo
       sv.convCrit = n > CRITICO.cap ? 1 : 0; if (n === CRITICO.cap) this.comecaCritico(); else if (n > CRITICO.cap) sv.guia = normGuia({ n:2, prox:0, v:[{ d:D.dia - 8, it:[2, 2, 2, 1, 1] }, { d:D.dia - 4, it:[2, 2, 2, 1, 1] }] });   // v10.10: do 14 em diante, duas fichas de 8   // v10.9: o capítulo 13 começa com o sorteio da 1ª visita
@@ -2506,7 +2519,7 @@ class Game {
     const bak = lsGet(LS.devBak);
     if (!DEV.on || !bak) return false;
     lsSet(LS.devSave, bak); lsSet(LS.devBak, '');
-    this.save = loadSave(); this.up = this.save.up;
+    this.save = loadSave(); this.up = this.save.up; if (this.state === 'shop') this.shopNext = this.proxDia;
     this.devRecarrega(); return true;
   }
   /* ---------- v10.2.2: a aba História (cumprir, revelar, conversas soltas) e a aba Hoje (forçar o imprevisto do próximo dia) ---------- */
@@ -2733,10 +2746,10 @@ class Game {
     if (k === 'plates'){
       // o toque na janela pega o prato pronto há mais tempo
       const k2 = this.kitchen, livre = p => p && !this.bia.acts.some(a => a.type === 'plate' && a.pid === p.id);
-      const velho = (l, nome) => l.filter(livre).filter(p => !(p.group && p.group.cami) && !p.camiVai).sort((a, b) => b.age - a.age)[0];
+      const velho = (l, nome) => l.filter(livre).filter(p => !this.daCami(p)).sort((a, b) => b.age - a.age)[0];
       let p = velho(k2.plates);
       if (!p){
-        const cami = k2.plates.find(q => livre(q) && ((q.group && q.group.cami) || q.camiVai));
+        const cami = k2.plates.find(q => livre(q) && this.daCami(q));
         if (cami){ const s = PLATE_SLOTS[cami.slot]; this.addText(s.x, s.y - 34, 'É da Cami!', PAL.alerta, 14); Sfx.boing(); }
         return false;
       }
@@ -2769,7 +2782,7 @@ class Game {
     const cab = this.eggAt(x, y), adi = STATIONS.adiantar.rect;
     if (cab === 'campainha'){ this.eggTap('campainha'); return; }   // v12.12.1: a campainha do balcão, antes de tudo (é pequena e fica fora das estações)
     if ((cab === 'tonhao' || cab === 'lia') && !(this.estacaoOn('adiantar') && x >= adi.x && x <= adi.x + adi.w && y >= adi.y && y <= adi.y + adi.h)){
-      if (!this.bia.hands.some(h => h.kind === 'ticket') && !this.bia.acts.some(a => a.type === 'order')){ this.eggTap(cab); return; }
+      if (!this.bia.hands.some(h => h.kind === 'ticket') && !this.bia.acts.some(a => a.type === 'order' || (a.type === 'table' && (t => t && t.group && t.group.state === 'wantOrder')(this.tables[a.id - 1])))){ this.eggTap(cab); return; }
       if (this.eggs[cab]) this.eggs[cab].n = 0;
     }
     const folga = pad ? this.pickAt(x, y, pad) : null;

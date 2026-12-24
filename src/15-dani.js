@@ -94,7 +94,7 @@ class Helper {
     if (dish){
       const grp = dish.group, t = grp && grp.table;
       if (t && (tudo || t.cami) && grp.state === 'ordered'){ marca(grp); return this.go(this.nearestAp(t), { type:'entrega', t }); }
-      hs.splice(hs.indexOf(dish), 1); k.sinkN++; return;   // sem destino: o prato vai para a pia
+      hs.splice(hs.indexOf(dish), 1); if (dish.tempo !== 0) k.sinkN++; return;   // sem destino: o prato vai para a pia
     }
     const tks = hs.filter(h => h.kind === 'ticket');
     const pedido = mine.filter(t => t.group && t.group.state === 'wantOrder' && espera(t.group.stateT) && semBia(t)).sort((a, b) => a.group.hearts - b.group.hearts)[0];
@@ -159,6 +159,7 @@ class Helper {
     if (coffee && !dirty){
       const t = (coffee.table && coffee.table.group === coffee.group && coffee.group && coffee.group.seated && !coffee.group.coffee) ? coffee.table : this.coffeeTarget();
       if (t){ coffee.table = t; coffee.group = t.group; t.group.daniCoffee = true; return this.go(this.nearestAp(t), { type:'serve', t }); }
+      if (g.quebrado('cafeteira')){ this.hands.splice(this.hands.indexOf(coffee), 1); return; }   // v12.14.2: ninguém para servir e a cafeteira quebrada: larga o café
     }
     // com louça na pia, lavar vem antes de recolher mais mesas (retorno de 01/11)
     if (this.canWash() && k.sinkN > 0 && !coffee) return this.go(STATIONS.sink.ap, { type:'sink' });
@@ -279,7 +280,7 @@ class Helper {
       this.hands = this.hands.filter(h => !(h.kind === 'suco' && h.group === grp));
       if (n && g.sucoAp(grp, this)){ g.entregaSuco(grp, n, this.x, this.y); this.feitas++; }
     } else if (st.type === 'coffee'){
-      if (this.hands.length < DANI_HANDS) this.hands.push({ kind:'coffee' });
+      if (this.hands.length < DANI_HANDS && !this.g.quebrado('cafeteira')) this.hands.push({ kind:'coffee' });
     } else if (st.type === 'serve'){
       const t = st.t, h = this.hands.find(x => x.kind === 'coffee'), grp = t.group;
       if (grp) grp.daniCoffee = false;

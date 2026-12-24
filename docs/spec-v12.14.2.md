@@ -1,6 +1,6 @@
 # v12.14.2 — O dia sem tropeços (etapa 24c)
 
-**Situação:** aprovada (24/12)
+**Situação:** entregue em 24/12
 **Origem:** revisão completa da v12.14, pedida em 23/12 (`docs/revisao-v12.14/`: EQUIPE-2 a 6, 9 e 10, SALAO-1 a 4 e 5b, DIA-2 a 4, TOQUE-2 a 7, DADOS-9); decisões do usuário em 24/12.
 
 ## Objetivo
@@ -55,11 +55,11 @@ O código está pronto e testado: `python3 docs/revisao-v12.14/consertos/aplica.
 Só para conferir o que o script trocou: `src/16-jogo.js`, `src/12-clientes.js` (`tick`), `src/13-cozinha.js`, `src/14-bia.js`, `src/15-dani.js`, `src/43-telas.js` (os ponteiros), `src/41-lojinha.js` (o editor), `src/10-constantes.js` (`DEV_CAPS`).
 
 ## Tarefas
-- [ ] T1 `smoke138` com CA1 a CA16 (falhando).
-- [ ] T2 `aplica.py dia` e conferir o `git diff`. Tirar a exceção do gol do `ferramentas/confere.py`.
-- [ ] T3 `smoke45`, `smoke61` e `smoke69` com o comportamento novo (ver Testes).
-- [ ] T4 `balance` (CA17).
-- [ ] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
+- [x] T1 `smoke138` com CA1 a CA16 (falhando).
+- [x] T2 `aplica.py dia` e conferir o `git diff`. Tirar a exceção do gol do `ferramentas/confere.py`.
+- [x] T3 `smoke45`, `smoke61` e `smoke69` com o comportamento novo (ver Testes).
+- [x] T4 `balance` (CA17).
+- [x] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
 
 ## Avisos para a execução
 - Se o `aplica.py` parar, algo mudou em `src/` depois de 24/12: ele diz o trecho e não grava nada. Faça aquela troca à mão, com o mesmo sentido.
@@ -67,12 +67,17 @@ Só para conferir o que o script trocou: `src/16-jogo.js`, `src/12-clientes.js` 
 
 ## Testes
 - Novo: `smoke138`. Mudam: `smoke45` (linha 94: esperar só o café perde coração, mas não soma `perdDoce`), `smoke61` (duas checagens leem `save.exigBravo` sem terminar o dia), `smoke69` (`DEV_CAPS` 10: Cami `['agil']`, Anselmo 2).
-- Medido em 24/12 com tudo aplicado: sem equipe, dias 1 a 7 (100 rodadas) 92, 100, 59, 73, 66, 61, 56; com equipe (60) 58, 60, 59, 60, 60, 58, 56; área industrial (40) 39, 35, 36; Avenida (40) 40, 37, 39.
+- `smoke138`: 59 checagens (CA1 a CA16), 41 falhando antes do conserto. `run_all.sh` verde.
+- CA17, medido no fechamento: com equipe (60 rodadas), dias 1 a 7 passam 59, 60, 60, 60, 59, 60 e 57; Avenida (40), dias 8 a 10 passam 40, 39 e 39.
+- Medido em 24/12 (planejamento) com tudo aplicado: sem equipe, dias 1 a 7 (100 rodadas) 92, 100, 59, 73, 66, 61, 56; com equipe (60) 58, 60, 59, 60, 60, 58, 56; área industrial (40) 39, 35, 36; Avenida (40) 40, 37, 39.
 
 ## Decisões em aberto
 Nenhuma.
 
 ## Desvios
-(No fechamento.)
+Nenhum no jogo: as 40 trocas do `aplica.py dia` entraram como estavam. Nos testes:
+- CA16: "`equipe.cami` é `camiNivelCursos`" vale nos capítulos em que a Cami está contratada (sem ela, o nível é 0 e a conta dos cursos dá 1).
+- CA13: para forçar o fiscal na noite pelo modo dev livre, o smoke força também a noite (no modo livre a História fica desligada).
+- `smoke61`: além das duas checagens, a dos 10% de movimento passou a comparar os dois sorteios depois de o dia terminar.
 
 **Modelo:** Sonnet, esforço médio (código pronto; o smoke tem 16 cenários montados pelo relatório)

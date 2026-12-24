@@ -91,7 +91,7 @@ const AV={ daniCursos:{ confCaseira:1 } }, ESP={ daniCursos:{ confCaseira:1 }, j
   m.update(0.05); ok(m.state==='wantBill','com todos os cafés, pede a conta');
   const bill=m.bill; g.money=0; g.collectBill(m,t); ok(g.money>=bill+20,'a conta paga os R$ 20');
   const m2=mesa(H,['cappuccino']); g.bia.hands=[]; g.bia.perform({ type:'espresso', item:'cappuccino' }); g.bia.doTable(t); ok(m2.bebConta===12,'só o cappuccino: R$ 12');
-  m2.cafes=['espresso']; m2.cafesDados=0; m2.state='eating'; m2.esperaSuco=true; m2.patLeft=0.01; const hh=m2.hearts, pd=m2.perdDoce; m2.tick(0.05); ok(m2.hearts===hh-1 && m2.perdDoce===pd+1,'esperando o café, perde coração');
+  m2.cafes=['espresso']; m2.cafesDados=0; m2.state='eating'; m2.esperaSuco=true; m2.patLeft=0.01; const hh=m2.hearts, pd=m2.perdDoce; m2.tick(0.05); ok(m2.hearts===hh-1 && m2.perdDoce===pd,'esperando o café, perde coração (v12.14.2: sem mexer na nota da sobremesa)');
   g.bia.hands=[{ kind:'cafeesp', id:'espresso' }]; g.trash=0; g.money=100; g.bia.perform({ type:'trash' }); ok(g.money===96,'no lixo, o espresso custa metade (R$ 4)');
   ok(g.bia.canTake('cafeesp') && L.trayOk([{kind:'cafeesp'},{kind:'cafeesp'},{kind:'cafeesp'}]),'o café conta como bebida nas mãos (bandeja de 3)'); }
 

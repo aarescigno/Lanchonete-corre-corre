@@ -404,7 +404,7 @@ canvas.addEventListener('pointerdown', e => {
   if (abertura){ Sfx.tap(); abertura.seguir(); return; }   // abertura: o toque passa para a próxima cena
   if (game.conversa){ Sfx.tap(); game.conversa.seguir(); return; }   // conversa (v8.7): o toque passa para a próxima fala
   try { canvas.setPointerCapture(e.pointerId); } catch(err) {}
-  const p = toLogical(e); game.onDown(p.x, p.y, touchPad(e));
+  const p = toLogical(e), a0 = game.drag; game.onDown(p.x, p.y, touchPad(e)); if (game.drag !== a0) dedoArrasto = e.pointerId;
 });
 /* v12.12.1: no menu a Bia grande responde aos 5 toques; o #ov-menu cobre o canvas, então o toque chega nele (só quando o alvo é ele mesmo, não um botão nem um cartão) */
 $('ov-menu').addEventListener('pointerdown', e => {
@@ -412,9 +412,11 @@ $('ov-menu').addEventListener('pointerdown', e => {
   Sfx.init(); Sfx.resume();
   const p = toLogical(e); game.menuToque(p.x, p.y);
 });
-canvas.addEventListener('pointermove', e => { const p = toLogical(e); game.onMove(p.x, p.y); });
-canvas.addEventListener('pointerup', e => { const p = toLogical(e); game.onUp(p.x, p.y); });
-canvas.addEventListener('pointercancel', e => { game.drag = null; game.hover = null; });
+let dedoArrasto = null;   // v12.14.2: o arrasto é só do dedo que o começou; o outro segue tocando
+const outroDedo = e => !!game.drag && e.pointerId !== dedoArrasto;
+canvas.addEventListener('pointermove', e => { if (outroDedo(e)) return; const p = toLogical(e); game.onMove(p.x, p.y); });
+canvas.addEventListener('pointerup', e => { if (outroDedo(e)) return; const p = toLogical(e); game.onUp(p.x, p.y); });
+canvas.addEventListener('pointercancel', e => { if (outroDedo(e)) return; game.drag = null; game.hover = null; });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('keydown', e => {
   const k = e.key;
