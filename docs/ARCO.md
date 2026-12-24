@@ -195,7 +195,7 @@ Só texto, como a 8a. O cap. 14 `depois` desta versão ainda não tem o Bráulio
 
 **Cap. 8, depois**
 - bia [alegre]: Nota 3,9 e R$ 5.000 guardados!
-- tonhao (tirando o avental): O Bráulio veio jantar aqui ontem. Pediu PF.
+- tonhao (tirando o avental): O Bráulio veio jantar aqui ontem. Pediu o executivo.
 - bia [firme]: Eu vi. Fui eu que servi.
 - tonhao: E ele?
 - bia [alegre]: Não disse nada. Mas raspou o prato.
@@ -523,7 +523,7 @@ Três conversas de chegada (a 1ª da lista do `nivel`, no fim do 1º dia no pont
 2. Bia (alegre): O caderno da mãe!
 3. Tonhão (insegura, folheando): Letra da Rosa. Pastel, salgado, tudo anotado... e eu achando que sabia.
 4. Tonhão: O povo da estrada quer lanche grande. X-tudo, carne-seca. Isso aqui é novo pra mim, Bia.
-5. Bia (firme): Na garagem você também não sabia pastel, tio, e aprendeu. Tem curso no Cardápio da lojinha.
+5. Bia (firme): Na garagem o senhor também não sabia pastel, tio, e aprendeu. Tem curso no Cardápio da lojinha.
 6. Tonhão (alegre): ...Panela nova, tempero velho. Bora.
 
 ### `cozinhaNova3` (nivel 3)
@@ -532,14 +532,14 @@ Três conversas de chegada (a 1ª da lista do `nivel`, no fim do 1º dia no pont
 3. Tonhão (folheando o caderno): A Rosa anotou uma de panqueca. Nunca vi ela fazer.
 4. Bia: A gente aprende junto. O curso tá no Cardápio da lojinha.
 5. Tonhão: Até lá, vai sair devagar.
-6. Bia (alegre): Devagar e sempre. Foi você que me ensinou.
+6. Bia (alegre): Devagar e sempre. Foi o senhor que me ensinou.
 
 ### `cozinhaNova4` (nivel 4)
 1. Tonhão (insegura, de avental limpo demais): Molho de vinho, folhado, croquete de costela... Aqui eu sou aprendiz de novo, Bia.
 2. Bia (firme): Aprendiz que me trouxe da garagem até aqui.
 3. Bia: Aqui dá pra estudar de manhã e de noite. Tá no Cardápio da lojinha.
 4. Tonhão (abrindo o caderno no fim): As últimas páginas a Rosa deixou em branco. Só o título: "Quando a gente tiver casa grande".
-5. Bia (alegre): Então quem escreve é você, tio.
+5. Bia (alegre): Então quem escreve é o senhor, tio.
 6. Tonhão (alegre, pegando a caneta, de costas): ...Cebola. É a cebola.
 
 ### O Caderno (aba do Manual, da área industrial em diante)

@@ -17,10 +17,9 @@ Origem: retorno do Renan Martorelli (beta-tester) e conversa com o Arthur (15/10
 |---|---|---|---|
 | 5 | ~~Modo História, parte 1~~: juntou-se à 2f e aos capítulos da 3a, 3b e 4a (28/10) | — | — |
 | 14b | O bot humano, calibrado pelos relatórios | — (testes) | depois dos relatórios dos testers |
-| 24a | A bateria de testes mais rápida e mais atenta | — (testes) | feita em 24/12 (`smoke3`, `42`, `72`; `run_all.sh` em paralelo, `ferramentas/confere.py`) |
 | 24b | A campanha que não se perde | v12.14.1 | feita em 24/12 (`docs/spec-v12.14.1.md`; `smoke137`; `seguraToque`, `somTroca`, `voltaAparelho`) |
 | 24c | O dia sem tropeços | v12.14.2 | feita em 24/12 (`docs/spec-v12.14.2.md`; `smoke138`; `daCami`, `outroDedo`) |
-| 24d | A lojinha e os textos certos | v12.14.3 | spec aprovada (`docs/spec-v12.14.3.md`) |
+| 24d | A lojinha e os textos certos | v12.14.3 | feita em 24/12 (`docs/spec-v12.14.3.md`; `smoke139`; `shopFoco`, `avisoCurso`) |
 | 24e | Tudo no lugar | v12.14.4 | spec aprovada (`docs/spec-v12.14.4.md`) |
 | 24f | As cenas e a leveza | v12.14.5 | spec aprovada (`docs/spec-v12.14.5.md`) |
 
@@ -101,8 +100,7 @@ Pedido do usuário em 17/11: o bot joga "bem demais, melhor do que gente". Os al
 ## Etapa 24 — A revisão completa da v12.14 (24a, testes; 24b a 24f, v12.14.1 a v12.14.5)
 Pedido do usuário em 23/12: revisar todo o código atrás de bugs e melhoras. Dez áreas lidas e conferidas; decisões fechadas com ele em 24/12. Os consertos estão quase todos prontos e testados juntos em `docs/revisao-v12.14/consertos/` (um conjunto por versão, aplicado pelo `aplica.py`). **Ordem fixa:** 24a, 24b, 24c, 24d, 24e, 24f, uma por sessão; cada conjunto conta com o anterior já aplicado.
 
-### 24d a 24f
-- **24d, v12.14.3** (`docs/spec-v12.14.3.md`): preços, contas, avisos e falas certos; o "?" mais fácil de tocar. **Modelo:** Sonnet, esforço médio.
+### 24e e 24f
 - **24e, v12.14.4** (`docs/spec-v12.14.4.md`): sobreposições, enfeites e os postezinhos de festa. **Modelo:** Sonnet, esforço médio.
 - **24f, v12.14.5** (`docs/spec-v12.14.5.md`): abertura e final sem defeitos, menos trabalho por quadro, limpeza. **Modelo:** Sonnet, esforço médio.
 

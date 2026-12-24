@@ -18,7 +18,7 @@ for (const ponto of ['garagem','industrial','avenida']){
     L.setShopGrupo(sec==='banco'||sec==='mudanca'?'dinheiro':['tonhao','dani','joca','cami','anselmo','bia'].includes(sec)?'equipe':'lanchonete'); L.setShopTab(sec);
     todos(grid(H),ehItem).forEach(c=>{
       itens++;
-      if(sec!=='banco') todos(c,e=>e.tagName==='SPAN'&&(e.textContent||'').length>40).forEach(e=>longos.push(sec+': '+e.textContent));
+      if(sec!=='banco') todos(c,e=>e.tagName==='SPAN'&&(e.textContent||'').length>40&&!/pede o curso de /.test(e.textContent)).forEach(e=>longos.push(sec+': '+e.textContent));
       const q=c.children.find(x=>/qm/.test(x.className||''));
       if(!q || !/^No Manual: /.test(q.getAttribute('aria-label')||'') || q.textContent!=='?') semQm.push(sec+': '+txt(c).slice(0,30));
       else if(!L.MANUAL.some(f=>f.id===q.getAttribute('data-ficha'))) fichaRuim.push(sec+': '+q.getAttribute('data-ficha'));

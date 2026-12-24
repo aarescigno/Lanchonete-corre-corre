@@ -423,6 +423,7 @@ window.addEventListener('keydown', e => {
   if (e.repeat) return;   // v12.14.1
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   if (retratosTela){ if (k === 'Escape' || k === 'Enter' || k === ' ' || k === 'Spacebar'){ fechaRetratos(); e.preventDefault(); } return; }
+  if (k === 'Escape' && $('ov-manual').classList.contains('show')){ fecharManual(); e.preventDefault(); return; }   // v12.14.3: Esc no Manual é o mesmo que Voltar
   // abertura: Esc pula; a seta para a esquerda volta; Enter, espaço e a seta para a direita seguem
   if (abertura){
     if (k === 'Escape'){ abertura.pular(); e.preventDefault(); }

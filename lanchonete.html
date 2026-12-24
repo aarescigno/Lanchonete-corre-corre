@@ -7,7 +7,7 @@
   color-scheme: light;
   --piso1:#CFE8D6; --piso2:#F4EBD6; --azulejo:#FBFAF5; --faixa:#1F4FA3;
   --formica:#D8432F; --cromo:#B9C2CC; --mostarda:#F2B33D; --tinta:#22201C; --caneta:#1F4FA3;
-  --ok:#3E9B5A; --alerta:#E26A2C; --perigo:#C2362B; --creme:#F7EFD8;
+  --ok:#3E9B5A; --okesc:#2A7843; --alerta:#E26A2C; --perigo:#C2362B; --creme:#F7EFD8;
   --u:1px;
   --fd:"Bagel Fat One","Arial Black",system-ui,sans-serif;
   --fb:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -44,7 +44,7 @@ p{margin:calc(var(--u)*6) 0;font-size:max(12px,calc(var(--u)*16));line-height:1.
 .btn.alt:hover{background:#fff}
 .btn.go{background:var(--ok);color:#fff;text-shadow:calc(var(--u)*1.5) calc(var(--u)*1.5) 0 var(--tinta)}
 .btn.go:hover{background:#49ab67}
-.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:0 calc(var(--u)*2) 0 var(--tinta)}
+.btn[disabled]{opacity:.62;cursor:not-allowed;box-shadow:0 calc(var(--u)*2) 0 var(--tinta)}
 .btn:focus-visible,.chip:focus-visible,.link:focus-visible{outline:3px solid var(--faixa);outline-offset:3px;box-shadow:0 0 0 6px #fff,0 calc(var(--u)*5) 0 var(--tinta)}
 .link{background:none;border:0;font:600 max(12px,calc(var(--u)*14)) var(--fb);color:var(--faixa);text-decoration:underline;cursor:pointer;margin-top:calc(var(--u)*10);padding:8px 4px;min-height:44px}
 .chips{display:flex;flex-wrap:wrap;gap:calc(var(--u)*8);margin:calc(var(--u)*6) 0 calc(var(--u)*4)}
@@ -166,7 +166,6 @@ p{margin:calc(var(--u)*6) 0;font-size:max(12px,calc(var(--u)*16));line-height:1.
 @keyframes guruBrilho{0%,100%{opacity:0;transform:scale(.3) rotate(0)}45%{opacity:1;transform:scale(1.15) rotate(45deg)}70%{opacity:.6;transform:scale(.8) rotate(80deg)}}
 @media (prefers-reduced-motion:reduce){.guru-num.pronto.bronze,.guru-num.pronto.prata,.guru-num.pronto.ouro,.guru-num.pronto.diamante{animation:none;background-position:30% 0}.guru-brilho{animation:none;opacity:.9}}
 .stats .tot{border-top:2px solid var(--tinta);padding-top:2px}
-.cx-aval{display:flex;flex-direction:column;gap:2px;margin-top:calc(var(--u)*6)}
 .aval{display:block}
 .stats b{font-family:var(--fd);font-weight:400;text-align:right;font-size:max(13px,calc(var(--u)*18))}
 .shopgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*8);width:calc(var(--u)*760);max-width:100%;margin:calc(var(--u)*6) 0}
@@ -268,6 +267,7 @@ table.cx .rs{font-size:inherit}
 .item{position:relative}
 .item .qm{position:absolute;top:calc(var(--u)*4);right:calc(var(--u)*4);width:26px;height:26px;min-height:0;padding:0;border-radius:50%;border:calc(var(--u)*2) solid var(--tinta);background:#fff;color:var(--tinta);font:800 14px/1 var(--fb);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:1}   /* v9.6.8: o "?" que abre a ficha no Manual */
 .item .qm:hover,.item .qm:focus-visible{background:var(--faixa);color:#fff}
+.item .qm::after,.dcard .qm::after{content:'';position:absolute;inset:-9px}   /* v12.14.3: 26 px no desenho, 44 no toque */
 .item > b{padding-right:30px}
 .item .dgrupo{grid-column:1 / -1;font:700 max(10px,calc(var(--u)*11)) var(--fb);font-style:normal;text-transform:uppercase;letter-spacing:.04em;color:var(--faixa)}   /* v8.6.5: o grupo do enfeite */
 .item.atr{background:#F6D7D3}   /* v8.3.1: empréstimo com parcela atrasada */
@@ -281,11 +281,11 @@ table.cx .rs{font-size:inherit}
 .item .tasks{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}
 .item .tasks button,.item .toggle{font:700 max(11px,calc(var(--u)*12)) var(--fb);color:var(--tinta);background:#fff;border:calc(var(--u)*2) solid var(--tinta);border-radius:999px;padding:2px 8px;min-height:32px;cursor:pointer}
 .item .tasks button[aria-pressed="true"],.item .toggle[aria-pressed="true"]{background:var(--faixa);color:#fff}
-.item .toggle[disabled]{opacity:.4;cursor:not-allowed}
-.item .tasks button[disabled]{opacity:.4;cursor:not-allowed}
+.item .toggle[disabled]{opacity:.55;cursor:not-allowed}
+.item .tasks button[disabled]{opacity:.55;cursor:not-allowed}
 .item .next{grid-column:1 / -1;display:grid;gap:1px;background:#fff;border:calc(var(--u)*2) dashed rgba(34,32,28,.35);border-radius:calc(var(--u)*8);padding:calc(var(--u)*4) calc(var(--u)*7)}
 .item .next b{font:800 max(11px,calc(var(--u)*12.5)) var(--fb);color:var(--faixa)}
-.item .next strong{color:var(--ok)}
+.item .next strong{color:var(--okesc)}
 .item .duo{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .item .duo .btn{flex:1 1 auto}
 .livre{font-weight:800}
@@ -364,7 +364,7 @@ table.rank tr.me td{background:#fbe7a8}
 .verlist{list-style:none;margin:calc(var(--u)*8) 0;padding:0;display:grid;gap:calc(var(--u)*8);text-align:left;width:calc(var(--u)*520);max-width:100%}
 .verlist li{background:var(--creme);border:calc(var(--u)*2.5) solid var(--tinta);border-radius:calc(var(--u)*12);padding:calc(var(--u)*8) calc(var(--u)*14);font-size:max(12px,calc(var(--u)*15));line-height:1.35}
 .verlist li b{font-family:var(--fd);font-weight:400;font-size:max(14px,calc(var(--u)*19));color:var(--faixa)}
-.verlist li .cur{font-size:max(10px,calc(var(--u)*12));font-weight:800;background:var(--ok);color:#fff;border-radius:999px;padding:0 calc(var(--u)*8);margin-left:calc(var(--u)*6)}
+.verlist li .cur{font-size:max(10px,calc(var(--u)*12));font-weight:800;background:var(--okesc);color:#fff;border-radius:999px;padding:0 calc(var(--u)*8);margin-left:calc(var(--u)*6)}
 .verlist li a{color:var(--faixa);font-weight:800}
 #rotate{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);background:var(--mostarda);color:var(--tinta);border:2px solid var(--tinta);border-radius:999px;padding:6px 14px;font:600 13px var(--fb);display:none;z-index:5;white-space:nowrap}
 @media (orientation:portrait){#rotate{display:block}.ov{padding-bottom:calc(var(--u)*10 + 44px)}}   /* v12.14.1: em pé, os painéis terminam acima do aviso de girar */
@@ -399,6 +399,8 @@ table.rank tr.me td{background:#fbe7a8}
   #ov-shop .btn{min-height:32px;box-shadow:0 3px 0 var(--tinta)}
   #ov-shop .row .btn{font-size:14px}
   #ov-shop .item{padding:4px 6px}
+  #ov-shop .item b{padding-right:20px;min-height:26px;font-size:11px}
+  #ov-shop .item .qm{top:0;right:0}   /* v12.14.3: a interrogação não cobre o nome nem o Comprar */
   #ov-shop .item span{font-size:10.5px}
   #ov-shop .item .next{padding:2px 5px}
   #ov-shop .item .next b{font-size:10.5px}
@@ -539,7 +541,7 @@ table.rank tr.me td{background:#fbe7a8}
 
     <div class="ov show" id="ov-menu">
       <div class="panel menu-panel">
-        <span class="vtag" id="vtag" aria-label="Versão 12.14.2">v12.14.2</span>
+        <span class="vtag" id="vtag" aria-label="Versão 12.14.3">v12.14.3</span>
         <h1 class="title">Lanchonete <br>Corre-Corre</h1>
         <p class="tag">Ajude a Bia a atender a freguesia da esquina antes que o cafezinho esfrie!</p>
         <div class="lbl" id="menu-dia">História</div>
@@ -843,7 +845,8 @@ table.rank tr.me td{background:#fbe7a8}
       <div class="panel">
         <h2>Versões</h2>
         <ul class="verlist">
-          <li><b>v12.14.2</b><span class="cur">versão atual</span><br>24/12/2026 &mdash; O dia sem tropeços: o gol do Brasil sai em todo dia de jogo, nenhum prato ou drink se perde, ninguém fica preso com um café na mão e dois dedos na tela não se atrapalham.</li>
+          <li><b>v12.14.3</b><span class="cur">versão atual</span><br>24/12/2026 &mdash; A lojinha diz a verdade: contas com o aluguel, preços e cursos certos, quem faz o quê, e o &quot;?&quot; mais fácil de tocar.</li>
+          <li><b>v12.14.2</b><br>24/12/2026 &mdash; O dia sem tropeços: o gol do Brasil sai em todo dia de jogo, nenhum prato ou drink se perde, ninguém fica preso com um café na mão e dois dedos na tela não se atrapalham.</li>
           <li><b>v12.14.1</b><br>24/12/2026 &mdash; A campanha não se perde mais: o jogo lembra o som, o botão voltar do celular pausa o dia e a equipe não perde tarefas.</li>
           <li><b>v12.14</b><br>23/12/2026 &mdash; Cada item da lojinha ganha a própria ficha no Manual, com bolinhas para comparar.</li>
           <li><b>v12.13.4</b><br>23/12/2026 &mdash; Quem espera sentado tem pernas, o Bráulio e o crítico chegam com aviso e nome, e o "?" da lojinha sempre mostra a explicação.</li>
@@ -1142,7 +1145,7 @@ const DANI_XP = { tarefas:5, curso:2 };
 /* nivel: o ponto de onde o curso aparece (padrão 1); item: o curso traz um item de cardápio (fica no cartão Cardápio, com o rosto dela); pay (v10.5): a diária do degrau da carreira (diariaDani) */
 const DANI_CURSOS = [
   { id:'atend',   nome:'Atendimento ao cliente', preco:120 },
-  { id:'cozinha', nome:'Organização da cozinha', preco:150 },
+  { id:'cozinha', nome:'Organização da cozinha', preco:120 },
   { id:'confCaseira', nome:'Confeitaria caseira', preco:180, nivel:2, item:true, pay:75 },   // v9.2: a geladeirinha de doces (DOCES)
   { id:'confGourmet', nome:'Confeitaria gourmet', preco:350, nivel:3, dep:'confCaseira', item:true, pay:105 },   // v9.3: a vitrine refrigerada e os doces gourmet (só depois da caseira)
   { id:'confAlta', nome:'Alta confeitaria', preco:600, nivel:4, dep:'confGourmet', item:true, pay:145 }   // v10.2: o entremet, o mil-folhas e os macarons do Terraço (DOCES.alta)
@@ -1183,7 +1186,7 @@ function normDaniCursos(c){ const o = {}; DANI_CURSOS.forEach(x => { if (c && c[
 const JOCA_XP = { tarefas:5, curso:2 };
 const JOCA_CURSOS = [
   { id:'atend',    nome:'Atendimento ao cliente', preco:120, nivel:2 },
-  { id:'cozinha',  nome:'Organização da cozinha', preco:150, nivel:2 },
+  { id:'cozinha',  nome:'Organização da cozinha', preco:120, nivel:2 },
   { id:'espresso', nome:'Barista: espresso',      preco:350, nivel:3, item:true, pay:100 },
   { id:'cafesEsp', nome:'Cafés especiais',        preco:600, nivel:4, dep:'espresso', item:true, pay:125 }   // v10.3: coado, prensa francesa e cold brew (CAFES.metodos)
 ];
@@ -1885,9 +1888,10 @@ const DANI_PADRAO = ['pratos', 'lavar'], JOCA_PADRAO = ['lixo', 'lavar'], CAMI_P
 function daniTaskDe(t, ponto){
   const n = (ponto || PONTOS[0]).nivel;
   if (t.id !== 'suco' || n < 2) return t;
+  if (n === 4) return Object.assign({}, t, { name:'Levar o coquetel', short:'Coquetel' });   // v12.14.3
   return n === 2 ? Object.assign({}, t, { name:'Levar o suco da espera', short:'Suco' }) : Object.assign({}, t, { name:'Levar a água saborizada', short:'Água' });   // v9.1: pela bebida do ponto
 }
-function daniTaskOk(id, up){ const t = DANI_TASKS.find(d => d.id === id); return !!t && (!t.need || !!(up && up[t.need])) && !(id === 'cafe' && up && up.espresso); }   // v9.3: com o espresso, o cafezinho é do Joca
+function daniTaskOk(id, up, ponto){ const t = DANI_TASKS.find(d => d.id === id); return !!t && !(id === 'marmita' && ponto && ponto.semRetirada) && (!t.need || !!(up && up[t.need])) && !(id === 'cafe' && up && up.espresso); }   // v9.3: com o espresso, o cafezinho é do Joca
 /* prato caprichado (acerto crítico do Tonhão): +1 coração e bônus na entrega */
 const CRIT = { bonus:10, vipBonus:20 };   // pontos (v8.3.8; eram R$)
 const WASH = { base:0.3, perPile:2.5 };               // segundos na pia
@@ -2248,11 +2252,12 @@ const AVAL_DECOR = {
   foto:'Que foto bonita na parede!', giz:'Adorei o quadro de giz!', placa:'"Comida é afeto": é isso mesmo!',
   toalha:'A toalha xadrez dá um charme!',
   violeta:'Que cactos mais simpáticos na janela!', anturio:'Adorei o antúrio na entrada!', pendente:'A jiboia no toldo ficou linda!',
-  tulipa:'Que tulipas lindas na calçada!', copo:'Adorei os copos-de-leite!', orquidea:'Que orquídea mais delicada!',
+  tulipa:'Que tulipas lindas na entrada!', copo:'Adorei os copos-de-leite!', orquidea:'Que orquídea mais delicada!',
   ikebana:'Que ikebana mais elegante!', orqArranjo:'Que bonsai mais caprichado!', campo:'Adorei as flores do campo!',
   pisca:'Que luzinhas mais charmosas!', chita:'Adorei a cortina de chita!', luminaria:'As luminárias dão um charme!', quadros:'Que quadros bonitos!', lustre:'Que lustre maravilhoso!',   // v10.7
   espelho:'Que espelho mais elegante!', palmeira:'As palmeiras na entrada são um luxo!', vinhos:'Que estante de vinhos caprichada!', cortina:'Que cortinas de linho mais finas!', arandela:'As arandelas deixam a luz uma beleza!'   // v12.9
 };
+const AVAL_TERRACO = { 'Fiquei um tempão na calçada.':'Fiquei um tempão na entrada.', 'A espera lá fora não andava.':'A fila da entrada não andava.' };
 function avalComentario(r, bravo, lixo, nivel, decor, fria, semVeg, tipo, pouco){   // v11.16.1: o elogio da toalha é o do enfeite do ponto (pelo nível)
   if (bravo) return pick(AVAL_BRAVO[bravo]);
   const bom = Math.round(avalNota(r) * 10) >= 40;   // pela nota com uma casa (3,96 vira 4,0)
@@ -2268,6 +2273,7 @@ function avalComentario(r, bravo, lixo, nivel, decor, fria, semVeg, tipo, pouco)
   if (!bom && lixo && AVAL_CRIT[k].id === 'amb') return 'Que cheiro de lixo!';
   if (!bom && fria && AVAL_CRIT[k].id === 'prato') return 'Comida meio fria.';   // v8.6.8: o prato esfriou no balcão
   const t = pick(AVAL_CRIT[k][bom ? 'bom' : 'ruim']);
+  if ((nivel || 1) >= 4 && AVAL_TERRACO[t]) return AVAL_TERRACO[t];   // v12.14.3: no alto do prédio não há calçada
   return t === 'O PF estava caprichado!' && (nivel || 1) >= 3 ? 'O prato estava caprichado!' : t;   // v12.7: sem PF na Avenida e no Terraço
 }
 /* banco (v8.3): empréstimo pago em `parcelas` no fim de cada dia (um por vez, até o crédito do ponto).
@@ -2409,7 +2415,7 @@ const HISTORIA = [
       { q:'dani', s:'E guardar dinheiro. Ouvi falar de um terraço lá no alto...' }],
     depois:[
       { q:'bia', e:'alegre', s:'Nota 3,9 e R$ 5.000 guardados!' },
-      { q:'tonhao', nota:'tirando o avental', s:'O Bráulio veio jantar aqui ontem. Pediu PF.' },
+      { q:'tonhao', nota:'tirando o avental', s:'O Bráulio veio jantar aqui ontem. Pediu o executivo.' },
       { q:'bia', e:'firme', s:'Eu vi. Fui eu que servi.' },
       { q:'tonhao', s:'E ele?' },
       { q:'bia', e:'alegre', s:'Não disse nada. Mas raspou o prato.' },
@@ -2582,7 +2588,7 @@ function testeNivelMax(q, nv, cap){
 /* as tarefas que a lojinha mostraria para a pessoa no ponto nv com tudo comprado: a Dani, as de DANI_TASKS; o Joca e a Cami, só as básicas (a máquina vem da jarra ou do curso do Anselmo; o doce, do curso de confeitaria; o espresso, do Joca, tira o cafezinho da Dani) */
 function testeTarefas(q, nv){
   const up = { maquina:true, confCaseira:nv >= 2, espresso:nv >= 3 };
-  return (q === 'dani' ? DANI_TASKS.map(t => t.id) : BASICAS).filter(id => daniTaskOk(id, up));
+  return (q === 'dani' ? DANI_TASKS.map(t => t.id) : BASICAS).filter(id => daniTaskOk(id, up, PONTOS[nv - 1]));
 }
 /* quantas tarefas a pessoa faz ao mesmo tempo no nível máximo do ponto (o café do Joca, com o espresso, ocupa 1 vaga fixa) */
 function testeVagas(q, nv, cap){ return STAFF[q].levels[testeNivelMax(q, nv, cap)].tasks - (q === 'joca' && nv >= 3 ? 1 : 0); }
@@ -2694,14 +2700,14 @@ const HIST_VONTADE_DOCE = {
   falas:[ { q:'bia', s:'Tio, hoje de novo: um monte de mesa pediu sobremesa.' },
           { q:'dani', s:'As famílias saem daqui e vão comer doce na padaria da esquina.' },
           { q:'tonhao', s:'Freguês que vai comer doce em outro lugar um dia não volta.' },
-          { q:'dani', s:'Com o curso de confeitaria, eu resolvo isso!' },
+          { q:'dani', s:'Com o curso de confeitaria, eu resolvo isso!', s2:'Falta alguém aqui que faça o curso de confeitaria.' },
           { q:'bia', s:'Boa, Dani. Vou ver o curso no Cardápio da lojinha.', s2:'Boa ideia. Vou ver o curso no Cardápio da lojinha.' } ],
-  curta:[ { q:'dani', s:'Pediram sobremesa de novo hoje, Bi...' } ] };
+  curta:[ { q:'dani', s:'Pediram sobremesa de novo hoje, Bi...', s2:'Pediram sobremesa de novo hoje, Bia...' } ] };
 const HIST_VONTADE_CAFE = {
   falas:[ { q:'bia', s:'Os executivos pedem um espresso depois do almoço, e a gente só tem o cafezinho.' },
           { q:'joca', s:'No café da esquina tem fila pra cappuccino!' },
           { q:'tonhao', s:'Avenida é assim: o povo quer café de máquina.' },
-          { q:'joca', s:'Se eu fizer o curso de barista... acho que eu tiro um espresso bom.' },
+          { q:'joca', s:'Se eu fizer o curso de barista... acho que eu tiro um espresso bom.', s2:'Com alguém que faça o curso de barista, sai espresso daqui também.' },
           { q:'bia', e:'firme', s:'Fechado, Joca. O curso tá no Cardápio da lojinha.', s2:'Fechado. O curso tá no Cardápio da lojinha.' } ],
   curta:[ { q:'joca', s:'Mais gente pedindo espresso hoje...' } ] };
 /* o dia de vontade no ponto (1 = o 1º) de `qual` ('doce' ou 'cafe') no dia `n` da carreira, ou 0 se ainda não há (ponto baixo, dia cedo ou curso feito) */
@@ -2726,9 +2732,9 @@ function vontadeFalas(qual, sv, curta){
 /* v9.6.2: a conversa dos entregadores, só no Modo História. v9.6.4: fica pendente no fim do dia anterior ao 1º com motoboy (dia 4) e toca antes de todas as outras conversas de cartão. save.convEnt: 'pend' | 1 (vista) */
 const HIST_ENTREGA = { dia:4,
   falas:[ { q:'bia', s:'Tio, que história é essa de motoqueiro no balcão pedindo marmita?' },
-          { q:'tonhao', nota:'mostrando o celular', s:'Pus a gente na Efood, o aplicativo de entrega. O pedido cai direto aqui na cozinha.' },
+          { q:'tonhao', nota:'mostrando o celular', s:'Pus a gente no eFood, o aplicativo de entrega. O pedido cai direto aqui na cozinha.' },
           { q:'bia', s:'E o moço espera em pé no balcão. Se demorar, vai embora bravo...' },
-          { q:'tonhao', s:'Então marmita pronta, leva logo pro balcão. A Efood fica com um pedaço, mas é freguês que nem cabe no salão.' },
+          { q:'tonhao', s:'Então marmita pronta, leva logo pro balcão. O eFood fica com um pedaço, mas é freguês que nem cabe no salão.' },
           { q:'bia', s:'E dá pra deixar umas prontas antes?' },
           { q:'tonhao', s:'Sem estufa, esfria. Por enquanto, só sai na hora.' } ] };
 /* v9.2, doces da Confeitaria caseira (a geladeirinha de doces): cada doce vale R$ 7 na conta (ingrediente R$ 2); ao terminar de comer, o grupo
@@ -2888,7 +2894,7 @@ const ARCO = [
             { q:'bia', e:'alegre', s:'O caderno da mãe!' },
             { q:'tonhao', e:'insegura', nota:'folheando', s:'Letra da Rosa. Pastel, salgado, tudo anotado... e eu achando que sabia.' },
             { q:'tonhao', s:'O povo da estrada quer lanche grande. X-tudo, carne-seca. Isso aqui é novo pra mim, Bia.' },
-            { q:'bia', e:'firme', s:'Na garagem você também não sabia pastel, tio, e aprendeu. Tem curso no Cardápio da lojinha.' },
+            { q:'bia', e:'firme', s:'Na garagem o senhor também não sabia pastel, tio, e aprendeu. Tem curso no Cardápio da lojinha.' },
             { q:'tonhao', e:'alegre', s:'...Panela nova, tempero velho. Bora.' } ] },
   { id:'caderno', nivel:2, quando:(sv, g) => sv.cap >= 5 && g.fimDia.lucro > 0,
     falas:[ { q:'tonhao', s:'Bia, me passa o caderno do caixa pra eu conferir.' },
@@ -2920,7 +2926,7 @@ const ARCO = [
             { q:'tonhao', nota:'folheando o caderno', s:'A Rosa anotou uma de panqueca. Nunca vi ela fazer.' },
             { q:'bia', s:'A gente aprende junto. O curso tá no Cardápio da lojinha.' },
             { q:'tonhao', s:'Até lá, vai sair devagar.' },
-            { q:'bia', e:'alegre', s:'Devagar e sempre. Foi você que me ensinou.' } ] },
+            { q:'bia', e:'alegre', s:'Devagar e sempre. Foi o senhor que me ensinou.' } ] },
   { id:'braulio1', nivel:3, quando:(sv, g) => sv.cap >= 7 && diaNoPonto(sv, g.day.n) >= 6, qualB:(sv) => !(sv.equipe && sv.equipe.anselmo > 0),   // v11.6: o Bráulio na porta; falasB quando o Anselmo não está contratado
     falas:[ { q:'braulio', nota:'de braços cruzados, na porta', s:'Então é esta a lanchonete da garagem. Vim buscar o meu coqueteleiro.' },
             { q:'bia', e:'insegura', s:'Ele... ele não é seu, chef. Pergunta pra ele.' },
@@ -2971,7 +2977,7 @@ const ARCO = [
             { q:'bia', e:'firme', s:'Aprendiz que me trouxe da garagem até aqui.' },
             { q:'bia', s:'Aqui dá pra estudar de manhã e de noite. Tá no Cardápio da lojinha.' },
             { q:'tonhao', nota:'abrindo o caderno no fim', s:'As últimas páginas a Rosa deixou em branco. Só o título: "Quando a gente tiver casa grande".' },
-            { q:'bia', e:'alegre', s:'Então quem escreve é você, tio.' },
+            { q:'bia', e:'alegre', s:'Então quem escreve é o senhor, tio.' },
             { q:'tonhao', e:'alegre', nota:'pegando a caneta, de costas', s:'...Cebola. É a cebola.' } ] },
   { id:'liaPerfeita', nivel:4, quando:(sv, g) => sv.equipe.lia > 0 && !sv.equipe.liaFora && sv.cap >= 11,   // v12.5: depois da cena dos temperos (cap. 10, depois)
     falas:[ { q:'tonhao', s:'Lia, a mesa quatro tá esperando a entrada faz tempo!' },
@@ -3034,7 +3040,7 @@ const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.14.2';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.14.3';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */
@@ -3421,7 +3427,7 @@ function manualOpcao(grupo, id, nome, linha, ico, bolas, o){ return manualItem(i
   }));
   MANUAL.push(...cursos);
   /* os enfeites e os móveis */
-  const DL = { espada:'Protege a entrada, diz a dona Cida.', lata:'Cheirinho de tempero na porta.', samambaia:'Verde pendurado na parede.', violeta:'Cactos que quase não pedem água.', anturio:'Vermelho vivo na calçada.',
+  const DL = { espada:'Protege a entrada, diz a dona Cida.', lata:'Cheirinho de tempero na porta.', samambaia:'Verde pendurado na parede.', violeta:'Cactos que quase não pedem água.', anturio:'Vermelho vivo na entrada.',
     pendente:'Folhas caindo do vaso no alto.', tulipa:'Tulipas coloridas na entrada.', copo:'Flores brancas e elegantes.', orquidea:'Flor delicada para receber bem.', ikebana:'Arranjo japonês, simples e fino.',
     orqArranjo:'Uma árvore inteira num vasinho.', campo:'Um pedaço do campo no alto da cidade.', foto:'A mãe da Bia, de olho em tudo.', giz:'O prato do dia escrito à mão.', placa:'"Comida é afeto", na parede.',
     pisca:'Luzinhas o ano inteiro.', chita:'Pano florido na janela.', luminaria:'Luz de galpão em cima de cada mesa.', quadros:'Arte de verdade na parede.', lustre:'Cristal brilhando no meio do salão.',
@@ -5014,12 +5020,12 @@ class Helper {
   get tasks(){
     if (!this.active) return [];
     const eq = this.g.save.equipe, up = this.g.up, dono = donoBasico(this.g), basica = t => BASICAS.indexOf(t) >= 0;
-    if (this.quem === 'cami') return camiModoMesas(this.g.save) || camiModoTudo(this.g.save) ? [] : eq.camiTasks.filter(t => daniTaskOk(t, up) && basica(t)).slice(0, this.spec.tasks);
+    if (this.quem === 'cami') return camiModoMesas(this.g.save) || camiModoTudo(this.g.save) ? [] : eq.camiTasks.filter(t => daniTaskOk(t, up, this.g.ponto) && basica(t)).slice(0, this.spec.tasks);
     if (this.quem === 'joca'){   // v9.3: com o espresso, o café (cafezinho e espresso) é dele, fixo na 1ª vaga; sem a Cami, o básico nas vagas que sobram
       const cafe = up.espresso ? ['cafe'] : [];
-      return dono !== 'joca' ? cafe : cafe.concat(eq.jocaTasks.filter(t => daniTaskOk(t, up) && basica(t))).slice(0, this.spec.tasks);
+      return dono !== 'joca' ? cafe : cafe.concat(eq.jocaTasks.filter(t => daniTaskOk(t, up, this.g.ponto) && basica(t))).slice(0, this.spec.tasks);
     }
-    let l = eq.daniTasks.filter(t => daniTaskOk(t, up));
+    let l = eq.daniTasks.filter(t => daniTaskOk(t, up, this.g.ponto));
     if (dono !== 'dani') l = l.filter(t => !basica(t));   // as básicas ficam com o ajudante mais novo e não ocupam vaga dela
     return l.slice(0, this.spec.tasks);
   }
@@ -6322,7 +6328,7 @@ class Game {
     this.efood += taxa; this.stats.marmitas++; this.stats.served++;
     g.pratoQ = m.q || 0; if (m.crit) g.capricho = true;
     this.score('marmita', x, y - 76, bruto - taxa + doce, g);
-    this.addText(x, y - 98, 'Efood −' + taxa, PAL.alerta, 13);
+    this.addText(x, y - 98, 'eFood −' + taxa, PAL.alerta, 13);
     this.addCoins(x, y - 30, 3);
     Sfx.coin();
     this.cinco(g);
@@ -6405,7 +6411,7 @@ class Game {
     if (g.retira){
       this.retirada.push(g); g.setState('retirada'); this.reslotRetirada();
       this.marmitaPara(g);
-      this.addText(RETIRADA.fila[0].x, DOOR.y + 4, g.lote ? 'Encomenda: ' + g.lote + ' marmitas!' : 'Pedido na Efood!', PAL.alerta, 16);
+      this.addText(RETIRADA.fila[0].x, DOOR.y + 4, g.lote ? 'Encomenda: ' + g.lote + ' marmitas!' : 'Pedido no eFood!', PAL.alerta, 16);
       Sfx.buzina(); if (g.lote) this.addGlow(g, ENTREGA_CHEGA.brilho); else this.addLetreiro();   // v11.16.1: a buzina da moto; v12.4.2: o entregador acende o letreiro do eFood, a encomenda brilha
       this.stats.spawned++;
       return g;
@@ -6651,7 +6657,7 @@ class Game {
     let txt = avalComentario(s, bravo, this.trashFull, this.ponto.nivel, decor, g.fria, g.semVeg, g.type, !cursoFeito(this.save.cursos)), nota = avalNota(r), f = avalFrac(nota, teto);
     if (!bravo && g.doces && g.doces.length && Math.random() < 0.4) txt = g.perdDoce > 0 ? 'A sobremesa demorou mais que o almoço.' : g.docesFalta ? txt : this.up.confAlta ? 'O entremet da casa é de outro mundo!' : 'A sobremesa da casa é uma delícia!';   // v9.2; v10.2
     if (!bravo && g.cafes && g.cafes.length && !g.cafesFalta && g.cafes.indexOf('cappuccino') >= 0 && Math.random() < 0.4) txt = 'Que cappuccino caprichado!';   // v9.3
-    if (!bravo && g.drinks && g.drinks.length && Math.random() < 0.4) txt = g.perdDrink > 0 ? 'Pedi um drink e ele nunca veio.' : !g.drinksFalta ? 'O drink do balcão é uma obra de arte!' : txt;   // v9.5
+    if (!bravo && g.drinks && g.drinks.length && Math.random() < 0.4) txt = g.perdDrink > 0 ? 'O drink demorou demais.' : !g.drinksFalta ? 'O drink do balcão é uma obra de arte!' : txt;   // v9.5
     if (g.tempos && Math.random() < 0.4){   // v10: os comentários da refeição completa (no lugar do comum)
       if (g.perdTempo[1] > 0) txt = 'Um tempão entre a entrada e o prato.';
       else if (!bravo && g.completa && g.notaComida >= 4) txt = pick(['Do drink à sobremesa, tudo no tempo certo!', 'Refeição completa de verdade!']);
@@ -6660,7 +6666,7 @@ class Game {
     }
     if (!bravo && (vo.doce || vo.cafe) && Math.random() < VONTADE.coment) txt = pick((vo.doce ? ['Pedi sobremesa e não tinha!', 'Queria um docinho depois do almoço...'] : []).concat(vo.cafe ? ['Nem um espresso pra fechar o almoço?', 'Só tem cafezinho de garrafa?'] : []));   // v10.5.3
     if (!bravo && this.aprovado && Math.random() < 0.3) txt = FISCAL.coment;   // v9.4: no dia aprovado
-    if (g.exigente && Math.random() < 0.5) txt = bravo ? 'Inaceitável!' : f >= 0.75 ? pick(['Impecável. Voltarei.', 'Serviço à altura do endereço.']) : f < 0.5 ? pick(['Esperava mais de um terraço.', 'Não é para tanto.']) : txt;   // v10.1
+    if (g.exigente && Math.random() < 0.5) txt = bravo ? 'Inaceitável!' : f >= 0.75 ? pick(['Impecável. Voltarei.', 'Serviço à altura do endereço.']) : f < 0.5 ? pick(['Esperava mais deste lugar.', 'Não é para tanto.']) : txt;   // v10.1
     if (!bravo && g.rosa && s[2] >= 4 && Math.random() < 0.5) txt = ROSA.coment;   // v10.8: o molho da Rosa, em metade dos comentários bons de Qualidade da comida
     if (bravo === 'mesa') this.stats.bravoMesa++;   // v9.0.4: gatilho do cartão da Bia
     this.avals.push({ r, s, txt, k:g.type, v:g.vip, x:g.exigente ? EXIGENTE.peso : g.emprata ? EMPRATA.peso : 1 });
@@ -7160,8 +7166,8 @@ class Game {
   toggleDaniTask(id){
     const eq = this.save.equipe, i = eq.daniTasks.indexOf(id);
     const max = eq.dani ? STAFF.dani.levels[eq.dani].tasks : STAFF.dani.levels[1].tasks;
-    if (i >= 0){ if (this.dani.active && this.dani.tasks.indexOf(id) < 0 && daniTaskOk(id, this.up) && (BASICAS.indexOf(id) < 0 || donoBasico(this) === 'dani')) return false; eq.daniTasks.splice(i, 1); }   // v9.6.3: a guardada além das vagas só vale quando uma vaga abre
-    else if (!daniTaskOk(id, this.up) || (BASICAS.indexOf(id) >= 0 && donoBasico(this) !== 'dani')) return false;   // v9.2: com o Joca, as básicas são dele
+    if (i >= 0){ if (this.dani.active && this.dani.tasks.indexOf(id) < 0 && daniTaskOk(id, this.up, this.ponto) && (BASICAS.indexOf(id) < 0 || donoBasico(this) === 'dani')) return false; eq.daniTasks.splice(i, 1); }   // v9.6.3: a guardada além das vagas só vale quando uma vaga abre
+    else if (!daniTaskOk(id, this.up, this.ponto) || (BASICAS.indexOf(id) >= 0 && donoBasico(this) !== 'dani')) return false;   // v9.2: com o Joca, as básicas são dele
     else if (this.dani.tasks.length < max) eq.daniTasks.push(id);   // v9.6.3: conta as tarefas que ela de fato faz (a lista guardada pode ter mais que as vagas)
     else return false;
     writeSave(this.save); return true;
@@ -7169,9 +7175,9 @@ class Game {
   toggleJocaTask(id){
     const eq = this.save.equipe, i = eq.jocaTasks.indexOf(id);
     const max = eq.joca ? STAFF.joca.levels[eq.joca].tasks : STAFF.joca.levels[2].tasks;
-    if (i >= 0) eq.jocaTasks.splice(i, 1);
-    else if (BASICAS.indexOf(id) < 0 || !daniTaskOk(id, this.up)) return false;
-    else if (eq.jocaTasks.filter(t => daniTaskOk(t, this.up)).length < max) eq.jocaTasks.push(id);
+    if (i >= 0){ if (this.joca.active && donoBasico(this) === 'joca' && this.joca.tasks.indexOf(id) < 0 && daniTaskOk(id, this.up, this.ponto)) return false; eq.jocaTasks.splice(i, 1); }   // v12.14.3: como a Dani na v9.6.3
+    else if (BASICAS.indexOf(id) < 0 || !daniTaskOk(id, this.up, this.ponto)) return false;
+    else if (eq.jocaTasks.filter(t => daniTaskOk(t, this.up, this.ponto)).length < max - (this.up.espresso ? 1 : 0)) eq.jocaTasks.push(id);
     else return false;
     writeSave(this.save); return true;
   }
@@ -7207,8 +7213,8 @@ class Game {
     const eq = this.save.equipe, i = eq.camiTasks.indexOf(id);
     const max = eq.cami ? STAFF.cami.levels[eq.cami].tasks : STAFF.cami.levels[1].tasks;
     if (i >= 0) eq.camiTasks.splice(i, 1);
-    else if (BASICAS.indexOf(id) < 0 || !daniTaskOk(id, this.up)) return false;
-    else if (eq.camiTasks.filter(t => daniTaskOk(t, this.up)).length < max) eq.camiTasks.push(id);
+    else if (BASICAS.indexOf(id) < 0 || !daniTaskOk(id, this.up, this.ponto)) return false;
+    else if (eq.camiTasks.filter(t => daniTaskOk(t, this.up, this.ponto)).length < max) eq.camiTasks.push(id);
     else return false;
     writeSave(this.save); return true;
   }
@@ -17409,10 +17415,11 @@ function buildManual(){
   game.manualVista(fichas.map(f => f.id));   // abrir a aba tira o "novo" das fichas dela
   manualBolinha();
 }
+let manualOrigem = null;
 /* abre o Manual na aba da ficha (rolando até ela e destacando por um instante); sem ficha, no Básico (ou na 1ª aba com ficha nova, fora da lojinha).
    volta: de onde veio ('menu', 'pause' ou 'shop'; o Voltar leva para lá) */
 function abrirManual(fichaId, volta){
-  manualVolta = volta || 'menu';
+  manualVolta = volta || 'menu'; manualOrigem = fichaId || null;
   const f = fichaId ? manualFicha(fichaId) : null, sv = game.manualReal;
   if (f) manualAba = f.aba;
   else {
@@ -17420,6 +17427,7 @@ function abrirManual(fichaId, volta){
     manualAba = nova ? nova.aba : cn ? 'caderno' : 'basico';
   }
   buildManual(); showOnly(['ov-manual']);
+  { const v = $('btn-manual-voltar'); if (v && v.focus) v.focus({ preventScroll:true }); }   // v12.14.3: o foco vai para o Voltar
   const box = $('manual-grid'), card = f ? manualEls[f.id] : null;
   if (box && !card) box.scrollTop = 0;
   if (card){
@@ -17432,7 +17440,11 @@ function abrirManual(fichaId, volta){
 function fecharManual(){
   if (manualVolta === 'pause') showOnly(['ov-pause']);
   else if (manualVolta === 'desafios'){ buildDesafios(); showOnly(['ov-desafios']); }   // v12
-  else if (manualVolta === 'shop'){ buildShop(); showOnly(['ov-shop']); }
+  else if (manualVolta === 'shop'){
+    buildShop(); showOnly(['ov-shop']);
+    const g = $('shop-grid'), q = manualOrigem && g && g.querySelector ? g.querySelector('.qm[data-ficha="' + manualOrigem + '"]') : null;   // v12.14.3: e volta ao "?" de onde veio
+    if (q) q.focus({ preventScroll:true });
+  }
   else { buildMenu(); showOnly(['ov-menu']); }
 }
 
@@ -17907,7 +17919,7 @@ function buildDani(grid){
   let c, duo;
   // Dani: só mostra as tarefas que ela já pode exercer (e só depois de contratada)
   const lv = eq.dani, sp = D[lv] || D[1];
-  const avail = DANI_TASKS.filter(t => daniTaskOk(t.id, game.up)).map(t => daniTaskDe(t, game.ponto));
+  const avail = DANI_TASKS.filter(t => daniTaskOk(t.id, game.up, game.ponto)).map(t => daniTaskDe(t, game.ponto));
   const dRows = (a, b) => nivRows(D, [['Rapidez', 'speed', 1], ['Tarefas', 'tasks', 1]], a, b);
   const cap2 = game.save.cap >= 2 || devLivre() || lv > 0;   // v8.7: a Dani chega no capítulo 2 (no modo dev, desde o início)
   c = staffCard(upgradeIcon('dani'), lv ? 'Dani · ' + (lv === 1 ? 'aprendiz (' + fmt(D[1].pay) + '/dia)' : 'nível ' + (lv - 1) + ' de 3') : 'Dani (ajudante)',
@@ -17952,20 +17964,22 @@ function buildDani(grid){
   if (game.daniChegou) buildDaniCursos(grid);
 }
 /* o cartão do Joca (v9.2): o ajudante do básico, níveis 2 a 4 (nível 1 a 3 na tela), com os cursos de atendimento dele */
+/* v12.14.3: o aviso do curso do dia, só na seção de quem foi (no Cardápio, o de todos) */
+function avisoCurso(grid, nome){ if (game.cursoMsg && (!nome || game.cursoMsg.indexOf(nome) >= 0)) grid.appendChild(el('p', 'cursomsg', game.cursoMsg)); }
 function buildJoca(grid){
   const eq = game.save.equipe, sv = game.save, bank = sv.bank, J = STAFF.joca.levels, jMax = J.length - 1;
   const canPay = extra => payroll(eq, cursosPay(game.save)) + extra <= bank;
   const pc = v => Math.round(v*100) + '%', sec = v => String(Math.round(v*10)/10).replace('.', ',') + ' s';
   const lv = eq.joca, sp = J[lv] || J[2];
-  const avail = BASICAS.filter(id => daniTaskOk(id, game.up)).map(id => daniTaskDe(DANI_TASKS.find(d => d.id === id), game.ponto));
+  const avail = BASICAS.filter(id => daniTaskOk(id, game.up, game.ponto)).map(id => daniTaskDe(DANI_TASKS.find(d => d.id === id), game.ponto));
   const jRows = (a, b) => nivRows(J, [['Rapidez', 'speed', 1], ['Tarefas', 'tasks', 1]], a, b);
   const c = staffCard(upgradeIcon('joca'), lv ? 'Joca · nível ' + (lv - 1) + ' de 3' : 'Joca (ajudante)',
     lv ? '' : '');
   if (lv){
     const esp = game.up.espresso ? 1 : 0, cami = donoBasico(game) === 'cami', vagas = sp.tasks - esp;   // v9.3: o café (cafezinho e espresso) ocupa 1 vaga fixa
-    const sel = eq.jocaTasks.filter(id => daniTaskOk(id, game.up)).length, tasks = el('div', 'tasks');
+    const sel = game.joca.tasks.filter(id => id !== 'cafe').length, tasks = el('div', 'tasks');
     avail.forEach(t => {
-      const on = eq.jocaTasks.indexOf(t.id) >= 0;
+      const on = cami ? eq.jocaTasks.indexOf(t.id) >= 0 : game.joca.tasks.indexOf(t.id) >= 0;
       const b = el('button', null, t.short); b.type = 'button'; b.title = t.name; b.setAttribute('aria-pressed', on ? 'true' : 'false');
       if ((!on && sel >= vagas) || cami) b.disabled = true;
       b.addEventListener('click', () => { Sfx.tap(); game.toggleJocaTask(t.id); buildShop(); });
@@ -17990,7 +18004,7 @@ function buildJoca(grid){
     duo.appendChild(shopBtn(lv ? (dif > 0 ? 'Aumento: +' + fmt(dif) + '/dia' : 'Aumento: sem custo') : 'Contratar', 'btn', pronto && canPay(dif), () => game.setStaff('joca', lv ? lv + 1 : 2)));
   }
   c.appendChild(duo); grid.appendChild(c);
-  if (game.cursoMsg) grid.appendChild(el('p', 'cursomsg', game.cursoMsg));
+  avisoCurso(grid, 'Joca');
   const maxN = jocaNivelXp(sv) === jMax;   // v12.12.2: como a Dani, no nível máximo os cursos sem item (só experiência) que ele não fez somem
   JOCA_CURSOS.filter(q => !q.item && cursoDaniVis(q, game.ponto) && !(maxN && !sv.jocaCursos[q.id])).forEach(q => {
     const feito = !!sv.jocaCursos[q.id], card = el('div', 'item' + (feito ? ' own' : ''));
@@ -18010,7 +18024,7 @@ function buildCami(grid){
   const canPay = extra => payroll(eq, cursosPay(game.save)) + extra <= bank;
   const pc = v => Math.round(v*100) + '%', sec = v => String(Math.round(v*10)/10).replace('.', ',') + ' s';
   const lv = eq.cami, sp = C[lv] || C[1];
-  const avail = BASICAS.filter(id => daniTaskOk(id, game.up)).map(id => daniTaskDe(DANI_TASKS.find(d => d.id === id), game.ponto));
+  const avail = BASICAS.filter(id => daniTaskOk(id, game.up, game.ponto)).map(id => daniTaskDe(DANI_TASKS.find(d => d.id === id), game.ponto));
   const cRows = (a, b) => nivRows(C, [['Rapidez', 'speed', 1], ['Tarefas', 'tasks', 1]], a, b);
   const c = staffCard(upgradeIcon('cami'), lv ? 'Cami · nível ' + lv + ' de ' + cMax : 'Cami (ajudante)',
     lv ? '' : '');
@@ -18038,7 +18052,7 @@ function buildCami(grid){
     c.appendChild(fila);
   }
   if (lv && !emMesas && !emTudo){
-    const sel = eq.camiTasks.filter(id => daniTaskOk(id, game.up)).length, tasks = el('div', 'tasks');
+    const sel = eq.camiTasks.filter(id => daniTaskOk(id, game.up, game.ponto)).length, tasks = el('div', 'tasks');
     avail.forEach(t => {
       const on = eq.camiTasks.indexOf(t.id) >= 0;
       const b = el('button', null, t.short); b.type = 'button'; b.title = t.name; b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -18053,7 +18067,7 @@ function buildCami(grid){
   const duo = el('div', 'duo');
   if (!lv) duo.appendChild(shopBtn('Contratar', 'btn', canPay(C[1].pay), () => game.setStaff('cami', 1)));
   c.appendChild(duo); grid.appendChild(c);
-  if (game.cursoMsg) grid.appendChild(el('p', 'cursomsg', game.cursoMsg));
+  avisoCurso(grid, 'Cami');
   CAMI_CURSOS.filter(q => cursoDaniVis(q, game.ponto) && (!q.cap || devLivre() || sv.cap >= q.cap)).forEach(q => {
     const feito = !!sv.camiCursos[q.id], card = el('div', 'item' + (feito ? ' own' : ''));
     card.setAttribute('data-ficha', q.id === 'gerente' ? 'l-gerente' : 'k-cami-' + q.id);
@@ -18078,7 +18092,7 @@ function buildAnselmo(grid){
   const duo = el('div', 'duo');
   if (!lv) duo.appendChild(shopBtn('Contratar', 'btn', canPay(A[2].pay), () => game.setStaff('anselmo', 2)));
   c.appendChild(duo); grid.appendChild(c);
-  if (game.cursoMsg) grid.appendChild(el('p', 'cursomsg', game.cursoMsg));
+  avisoCurso(grid, 'Anselmo');
   const sv = game.save;   // v10.3: os cursos do Anselmo no Terraço (o de autor, que traz item, fica no Cardápio)
   ANSELMO_CURSOS.filter(q => !q.item && anselmoCursoVis(q, game.ponto)).forEach(q => {
     const feito = !!sv.anselmoCursos[q.id], pr = anselmoCursoPreco(q, sv), card = el('div', 'item' + (feito ? ' own' : ''));
@@ -18105,7 +18119,7 @@ function buildLia(grid){
   const duo = el('div', 'duo');
   if (!lv) duo.appendChild(shopBtn('Contratar', 'btn', canPay(cfg.pay), () => game.setStaff('lia', 1)));
   c.appendChild(duo); grid.appendChild(c);
-  if (game.cursoMsg) grid.appendChild(el('p', 'cursomsg', game.cursoMsg));
+  avisoCurso(grid, 'Lia');
   LIA_CURSOS.filter(q => !q.item && game.liaCursoVis(q)).forEach(q => {   // v12.5: o Chefe de praça
     const feito = !!sv.liaCursos[q.id], card = el('div', 'item' + (feito ? ' own' : ''));
     card.setAttribute('data-ficha', 'k-lia-' + q.id);
@@ -18119,7 +18133,7 @@ function buildLia(grid){
 }
 function buildDaniCursos(grid){
   const sv = game.save, bank = sv.bank;
-  if (game.cursoMsg) grid.appendChild(el('p', 'cursomsg', game.cursoMsg));
+  avisoCurso(grid, 'Dani');
   const maxN = daniNivelXp(sv) === STAFF.dani.levels.length - 1;   // v9.6.10: no nível máximo, cursos sem item (só experiência) somem
   const cs = DANI_CURSOS.filter(c => !c.item && cursoDaniVis(c, game.ponto) && !(maxN && !sv.daniCursos[c.id]));
   cs.forEach(c => {   // v9.2: os cursos de item ficam no Cardápio
@@ -18395,7 +18409,7 @@ function buildSalao(grid){
   side.appendChild(edBtn('Arrumação automática', 'btn alt', true, () => game.arrumarSalao()));
   side.appendChild(edBtn('Desfazer', 'btn alt', game.salaoUndo.length > 0, () => game.desfazerSalao()));
   side.appendChild(el('span', game.salaoMsg ? 'msg' : 'ed-dica', game.salaoMsg || (tot >= p.lugares ? (nEst ? 'Salão e estoque estão no teto de ' + p.lugares + ' lugares.' : 'O salão está no teto de ' + p.lugares + ' lugares.') + ' Para rearrumar, arraste mesas para o estoque e de volta.' : 'Arraste as mesas. Toque numa mesa para mais opções.')));
-  side.appendChild(el('span', 'ed-contas', 'Luz e gás: ' + fmt(contasDia(game.tables, p)) + ' por dia (' + fmt(CONTAS.mesa) + ' por mesa e ' + fmt(CONTAS.lugar) + ' por lugar).'));
+  side.appendChild(el('span', 'ed-contas', 'Luz e gás: ' + fmt(contasDia(game.tables, p) - (p.aluguel || 0)) + ' por dia (' + fmt(CONTAS.mesa) + ' por mesa e ' + fmt(CONTAS.lugar) + ' por lugar).'));
   const mov = Math.round((movimentoSalao(lug) - 1) * 100);
   side.appendChild(el('span', 'ed-contas', 'Cada lugar acima de ' + MOVIMENTO.kit + ' traz ' + Math.round(MOVIMENTO.porLugar * 100) + '% mais clientes' + (mov > 0 ? ' (hoje, +' + mov + '%).' : '.')));
   side.appendChild(el('span', 'ed-contas', game.linho ? 'As toalhas de linho cobrem todas as mesas.' : enfeiteMesa(game).nome + ': ' + fmt(TOALHA.cost) + ' por mesa; melhora o ambiente no Gúgou para quem senta nela. ' + (todas.length - sem) + ' de ' + todas.length + (todas.length > 1 ? ' mesas têm.' : ' mesa tem.')));
@@ -18527,7 +18541,7 @@ function buildRosa(grid){
   const own = !!game.save.rosa, c = staffCard(upgradeIcon('rosa'), 'O molho da Rosa');
   c.setAttribute('data-ficha', 'l-rosa'); game.manualVer('l-rosa');
   if (own) c.classList.add('own');
-  c.appendChild(own ? shopBtn('Aprendido', 'btn', false, () => false) : shopBtn(devLivre() ? 'Aprender (grátis)' : 'Aprender ' + fmt(ROSA.preco), 'btn', true, () => game.buyRosa(), devLivre() ? 0 : ROSA.preco));
+  c.appendChild(own ? shopBtn('Aprendido', 'btn', false, () => false) : shopBtn(devLivre() ? 'Aprender (grátis)' : 'Aprender ' + fmt(ROSA.preco), 'btn', devLivre() || game.save.bank >= ROSA.preco, () => game.buyRosa(), devLivre() ? 0 : ROSA.preco));
   grid.appendChild(c);
 }
 /* v10.6: a barraca junina (só no dia da festa; v12.7: em todo ponto, com o nome do arraiá): só o nome, o preço e o "?" */
@@ -18536,12 +18550,12 @@ function buildBarraca(grid){
   const c = staffCard(upgradeIcon('barraca'), EVENTOS.junina.nomeBarraca[game.ponto.id] || 'Barraca junina');
   c.setAttribute('data-ficha', 'l-barraca'); game.manualVer('l-barraca');
   if (own) c.classList.add('own');
-  c.appendChild(shopBtn(own ? 'Montada' : devLivre() ? 'Montar (grátis)' : 'Montar ' + fmt(p), 'btn', !own, () => game.buyBarraca(), devLivre() ? 0 : p));
+  c.appendChild(shopBtn(own ? 'Montada' : devLivre() ? 'Montar (grátis)' : 'Montar ' + fmt(p), 'btn', !own && (devLivre() || game.save.bank >= p), () => game.buyBarraca(), devLivre() ? 0 : p));
   grid.appendChild(c);
 }
 function buildCursos(grid){
   const sv = game.save, bank = sv.bank, cur = sv.cursos;
-  if (game.cursoMsg) grid.appendChild(el('p', 'cursomsg', game.cursoMsg));
+  avisoCurso(grid);
   // v8.6.11: o prato que precisa do básico de outro curso (dep) fica apagado até esse curso ser feito
   const falta = k => { const d = CARDAPIO[k].dep; return d && !tecFeita(cur, d, game.ponto) ? cursoOf(d) : null; };
   // v12.10: só os degraus do ponto atual (um cartão por técnica: o básico e, depois dele, o avançado; no PF da área industrial, só o avançado)
@@ -18552,7 +18566,7 @@ function buildCursos(grid){
     card.appendChild(cursoCabeca(cursoIcon(c, av), 'tonhao'));
     card.appendChild(el('b', null, av ? g.av.nome : 'Curso de ' + g.nome));
     const lis = pratosCurso(c.id, game.ponto, av ? 2 : 1);
-    if (c.id === 'veg' && lis.some(falta)) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa do curso de ' + falta(lis.find(falta)).nome + '.'));
+    if (c.id === 'veg' && lis.some(falta)) card.appendChild(el('span', 'cursos-lista apagado', CARDAPIO[lis.find(falta)].nome + ' pede o curso de ' + falta(lis.find(falta)).degraus[game.ponto.id].nome + '.'));
     if (p && game.cursoTrava) card.appendChild(el('span', 'cursos-lista', 'Em curso'));
     card.appendChild(p ? shopBtn('Comprar ' + fmt(p.preco), 'btn', !game.cursoTrava && bank >= p.preco, () => game.buyCurso(c.id), p.preco) : shopBtn('Curso completo', 'btn', false, () => false));
     grid.appendChild(card);
@@ -18620,7 +18634,7 @@ function buildDivulga(grid){
     grid.appendChild(c);
   });
   const p = game.ponto;
-  const c = staffCard(upgradeIcon('contas'), 'Contas do dia ' + n, 'Luz e gás: ' + fmt(contasDia(game.tables, p)) + ' por dia');
+  const c = staffCard(upgradeIcon('contas'), 'Contas do dia ' + n, (p.aluguel ? 'Aluguel ' + fmt(p.aluguel) + ' · luz e gás ' : 'Luz e gás: ') + fmt(contasDia(game.tables, p) - (p.aluguel || 0)) + ' por dia');
   c.setAttribute('data-ficha', 'l-contas'); grid.appendChild(c);
 }
 /* aba Manutenção (v8): o estado de cada equipamento, o risco de quebrar e a revisão (volta a 100%) */
@@ -18770,13 +18784,13 @@ function caixaTotais(cx){
 function caixaResumo(save){
   const cx = save.caixa, eq = save.equipe, sal = save.salao;
   const out = ['Lanchonete Corre-Corre ' + VERSAO + ' · Caixa (valores em R$)'].concat(game.save.guia && (game.save.guia.est || game.save.guia.rec) ? [NOITE.selo[game.save.guia.est]] : []);   // v10.10: o selo do Michelzão
-  cx.forEach(r => out.push(r.int ? 'Dia ' + r.d + ' largado no meio: ' + r.int + (r.int > 1 ? ' grupos foram' : ' grupo foi') + ' embora bravo' + (r.int > 1 ? 's' : '') + ': −' + r.mul + ' · saldo ' + r.saldo : r.dev ? 'Devolução ' + (r.devK === 'maquina' ? 'da máquina de suco' : r.devK === 'decor' ? 'dos enfeites simples' : 'do salão') + ': +' + r.dev + ' · saldo ' + r.saldo : 'Dia ' + r.d + (r.ok ? ' ✓' : ' ✗') + ': fatura ' + r.fat + ' − ingred. ' + r.ingr + ' − contas ' + r.contas + ' − equipe ' + r.folha + (r.div ? ' − divulg. ' + r.div : '') +
+  cx.forEach(r => out.push(r.int ? 'Dia ' + r.d + ' largado no meio: ' + r.int + (r.int > 1 ? ' grupos foram' : ' grupo foi') + ' embora bravo' + (r.int > 1 ? 's' : '') + ': −' + r.mul + ' · saldo ' + r.saldo : r.dev ? 'Devolução ' + (r.devK === 'maquina' ? 'da máquina de suco' : r.devK === 'decor' ? 'dos enfeites simples' : r.devK === 'cursos' ? 'dos cursos do Tonhão' : 'do salão') + ': +' + r.dev + ' · saldo ' + r.saldo : 'Dia ' + r.d + (r.ok ? ' ✓' : ' ✗') + ': fatura ' + r.fat + ' − ingred. ' + r.ingr + ' − contas ' + r.contas + ' − equipe ' + r.folha + (r.div ? ' − divulg. ' + r.div : '') +
     ' = lucro ' + r.lucro + ' (meta ' + r.meta + ')' + (r.perd ? ' · ' + r.perd + (r.perd > 1 ? ' perdidos' : ' perdido') : '') + (r.mel + r.sal ? ' · compras ' + (r.mel + r.sal) : '') + (r.man ? ' · manutenção ' + r.man : '') + (r.emp ? ' · empréstimo +' + r.emp + (r.forc ? ' (à força)' : '') : '') + (r.par ? ' · banco −' + r.par + (r.jur ? ' (juros ' + r.jur + ')' : '') : '') + (r.atr ? ' · parcela atrasada' : '') + (r.tom ? ' · o banco tomou a lanchonete' : '') + (r.av ? ' · Gúgou ' + fmtNota(r.av / 10) : '') + ' · saldo ' + r.saldo));
   const nd = cx.filter(r => !r.dev && !r.int).length;
-  if (nd) out.push('Para onde foi (' + nd + (nd > 1 ? ' dias' : ' dia') + '): ' + caixaTotais(cx).filter(t => t.v).map(t => t.name.toLowerCase() + ' ' + t.v).join(', '));
+  if (nd) out.push('Para onde foi (' + nd + (nd > 1 ? ' dias' : ' dia') + '): ' + caixaTotais(cx).filter(t => t.v > 0).map(t => t.name.toLowerCase() + ' ' + t.v).join(', '));
   const ups = UPGRADES.filter(u => save.up[u.id]).map(u => u.name.toLowerCase() + (u.multi && pratosDe(save.up) > 1 ? ' ×' + pratosDe(save.up) : ''));
   const ga = avalGeral(save.aval);
-  out.push('Agora: dia ' + save.dia + ' · ' + fmt(save.bank) + (save.emp.resto ? ' (banco: faltam ' + save.emp.resto + ')' : '') + ' · lucro acumulado ' + save.lucroTot + ' · Tonhão nível ' + (eq.tonhao + 1) + ', ' + (eq.dani ? 'Dani nível ' + eq.dani : 'sem Dani') + (eq.couvert ? ', couvert' : '') + (eq.tv ? ', TV' : '') + (eq.som ? ', som' : '') +
+  out.push('Agora: dia ' + save.dia + ' · ' + fmt(save.bank) + (save.emp.resto ? ' (banco: faltam ' + save.emp.resto + ')' : '') + ' · lucro acumulado ' + save.lucroTot + ' · Tonhão nível ' + (eq.tonhao + 1) + ', ' + (eq.dani > 1 ? 'Dani nível ' + (eq.dani - 1) : eq.dani ? 'Dani aprendiz' : 'sem Dani') + (eq.joca > 0 ? ', Joca nível ' + (eq.joca - 1) : '') + (eq.cami > 0 ? ', Cami nível ' + eq.cami : '') + (eq.anselmo > 0 ? ', Anselmo nível ' + (eq.anselmo - 1) : '') + (eq.lia > 0 ? ', Lia nível ' + eq.lia : '') + (eq.couvert ? ', couvert' : '') + (eq.tv ? ', TV' : '') + (eq.som ? ', som' : '') +
     ' · ' + divulgaOf(save.divulga).name.toLowerCase() + ' · ' + pontoOf(sal.ponto).nome.replace(/ da .*/, '').toLowerCase() + ' com ' + sal.mesas.length + ' mesas e ' + salaoLugares(sal.mesas) + ' lugares · melhorias: ' + (ups.join(', ') || 'nenhuma') +
     ' · Gúgou ' + (ga ? fmtNota(ga.nota) + ' (' + AVAL_CRIT.map((c, i) => c.nome.toLowerCase() + ' ' + fmtNota(ga.crit[i]) + ' em ' + ga.cnt[i]).join(', ') + ')' : 'sem nota (' + save.aval.length + '/' + AVAL.min + ')'));
   return out.join('\n');
@@ -18897,7 +18911,7 @@ function upgradeCartoes(grid, bia){
     game.manualVer('l-' + u.id);   // v9.6.7: a ficha do Manual abre com o cartão
     const own = !!game.up[u.id], tem = u.multi ? pratosDe(game.up) : 0, fecha = !u.multi && own;   // o Jogo de pratos (v8.3.6) segue à venda
     const card = el('div', 'item' + (own && !u.multi ? ' own' : '')); const pv0 = upgradeDe(u, game.ponto), pv = u.de ? Object.assign({}, pv0, { cost:upPreco(u, game.up) }) : pv0;   // v9: a Água da torneira vira a Jarra de suco; v12.13: a escada cobra só a troca
-    card.appendChild(upgradeIcon(pv0 !== u ? (game.ponto.nivel >= 3 ? 'aguas' : 'jarra') : u.id));
+    card.appendChild(upgradeIcon(u.id === 'maquina' && pv0 !== u ? (game.ponto.nivel >= 3 ? 'aguas' : 'jarra') : u.id));
     card.appendChild(el('b', null, pv.name));
     if (tem) card.appendChild(el('span', null, 'Você tem ' + tem));
     card.setAttribute('data-ficha', 'l-' + u.id);
@@ -18917,7 +18931,25 @@ function manualLoja(){
   SHOP_GRUPOS.forEach(g => shopSecoesVis(g).forEach(id => { if (SEC_FICHA[id]) game.manualVer(SEC_FICHA[id]); }));
   game.manualPontos();
 }
-function buildShop(){ const g = $('shop-grid'), st = shopTopo || !g ? 0 : (g.scrollTop || 0); shopTopo = false; buildShopTela(); if (g) g.scrollTop = st; manualBolinha(); }
+/* v12.14.3: pelo teclado, refazer a grade não joga o foco para o começo da página: guarda o cartão (pela ficha) e o botão, e volta nele (ou no 1º aceso do cartão) */
+function shopFicha(c){ const q = c.querySelector('.qm'); return c.getAttribute('data-ficha') || (q && q.getAttribute('data-ficha')) || ''; }
+function shopFoco(g){
+  const a = document.activeElement;
+  if (!g || !a || a === g || !g.contains || !g.contains(a)) return null;
+  const card = a.closest('.item');
+  if (!card) return { i:Array.prototype.indexOf.call(g.querySelectorAll('button'), a) };
+  const f = shopFicha(card), todos = Array.prototype.slice.call(g.querySelectorAll('.item'));
+  return { f, n:todos.filter(c => shopFicha(c) === f).indexOf(card), c:todos.indexOf(card), i:Array.prototype.indexOf.call(card.querySelectorAll('button'), a) };
+}
+function shopRefoca(g, foco){
+  if (!foco) return;
+  let card = g;
+  if (foco.f !== undefined){ const todos = Array.prototype.slice.call(g.querySelectorAll('.item')); card = todos.filter(c => shopFicha(c) === foco.f)[foco.n] || todos[foco.c] || g; }
+  const bs = Array.prototype.slice.call(card.querySelectorAll('button'));
+  const b = bs[foco.i] && !bs[foco.i].disabled ? bs[foco.i] : bs.find(x => !x.disabled);
+  if (b) b.focus({ preventScroll:true });
+}
+function buildShop(){ const g = $('shop-grid'), st = shopTopo || !g ? 0 : (g.scrollTop || 0), foco = shopFoco(g); shopTopo = false; buildShopTela(); if (g){ g.scrollTop = st; shopRefoca(g, foco); } manualBolinha(); }
 function buildShopTela(){
   const grid = $('shop-grid');
   clearEl(grid);
@@ -18938,11 +18970,11 @@ function buildShopTela(){
     ? ' · faltam ' + fmt(-game.livre) + ' para a folha: o dia ' + game.shopNext + ' abre sem ' + listaE(corte)
     : negFim ? ' · faltam ' + fmt(-game.livre) + ' para a folha: o caixa pode fechar no negativo'
     : ' · livre ' + fmt(game.livre));
-  $('shop-limit').textContent = devLivre() ? 'Modo dev: tudo liberado; melhorias de graça, ligue e desligue à vontade.' : 'Melhorias à vontade, se o dinheiro der. Cursos: 1 por dia.';
+  $('shop-limit').textContent = devLivre() ? 'Modo dev: tudo liberado; melhorias de graça, ligue e desligue à vontade.' : 'Melhorias à vontade, se o dinheiro der. Cursos: ' + CURSO_DIA[game.ponto.nivel] + ' por dia.';
   $('btn-shop-go').textContent = 'Começar o dia ' + game.shopNext;
   const f = payroll(game.save.equipe, cursosPay(game.save)), dv = divulgaAberta(game.shopNext, game.save) ? divulgaOf(game.save.divulga) : null;
   // v9.6.12: a linha diz o que sai no fim do dia, em ordem, sem o "que só rende completo" (a pausa já avisa que dia largado não conta)
-  $('shop-folha').textContent = 'No fim do dia saem: ' + (f ? 'folha ' + fmt(f) + ', ' : '') + (dv && dv.cost ? dv.name.toLowerCase() + ' ' + fmt(dv.cost) + ', ' : '') + 'contas ' + fmt(contasDia(game.tables)) + (sv.emp.resto ? ', parcela do banco ' + fmt(game.devido) + (sv.emp.atr ? ' (com a atrasada)' : '') : '') + ' e os ingredientes. A meta é o lucro.';
+  $('shop-folha').textContent = 'No fim do dia saem: ' + (f ? 'folha ' + fmt(f) + ', ' : '') + (dv && dv.cost ? dv.name.toLowerCase() + ' ' + fmt(dv.cost) + ', ' : '') + 'contas ' + fmt(contasDia(game.tables, game.ponto)) + (sv.emp.resto ? ', parcela do banco ' + fmt(game.devido) + (sv.emp.atr ? ' (com a atrasada)' : '') : '') + ' e os ingredientes. A meta é o lucro.';
   // v8.6.15: sem seção aberta, os cartões do grupo; com ela, o botão Voltar (o Gúgou abre direto, sem cartões)
   const nav = $('shop-nav'), aberta = shopTab ? SHOP_SECOES[shopTab] : null;
   nav.hidden = !aberta || shopGrupo === 'gurugol'; $('shop-sec').textContent = aberta ? aberta.nome : '';
@@ -19062,7 +19094,7 @@ function buildEnd(){
     rows.push(['Vigilância', r.vig.res === 'aprovado' ? 'Aprovado! Selo por ' + FISCAL.selo + ' dias (+' + FISCAL.seloPts + ' pontos)' : (r.vig.res === 'advertencia' ? 'Advertência' : 'Multa') + ': ' + fl.join(' e ')]);
   }
   // marmitas (v8.6): as entregues (e a parte da Efood), as que esfriaram e as que sobraram no fim do dia
-  if (r.marmitas || r.esfriou || r.jogadas || r.sobra) rows.splice(2, 0, ['Marmitas', r.marmitas + ' entregue' + (r.marmitas === 1 ? '' : 's') + (r.efood ? ' (Efood −' + fmt(r.efood) + ')' : '') + (r.jogadas ? ' · ' + r.jogadas + ' jogada' + (r.jogadas > 1 ? 's' : '') + ' fora' : '') + (r.esfriou ? ' · ' + r.esfriou + ' esfri' + (r.esfriou > 1 ? 'aram' : 'ou') : '') + (r.sobra ? ' · ' + r.sobra + ' sobr' + (r.sobra > 1 ? 'aram' : 'ou') : '')]);
+  if (r.marmitas || r.esfriou || r.jogadas || r.sobra) rows.splice(2, 0, ['Marmitas', r.marmitas + ' entregue' + (r.marmitas === 1 ? '' : 's') + (r.efood ? ' (eFood −' + fmt(r.efood) + ')' : '') + (r.jogadas ? ' · ' + r.jogadas + ' jogada' + (r.jogadas > 1 ? 's' : '') + ' fora' : '') + (r.esfriou ? ' · ' + r.esfriou + ' esfri' + (r.esfriou > 1 ? 'aram' : 'ou') : '') + (r.sobra ? ' · ' + r.sobra + ' sobr' + (r.sobra > 1 ? 'aram' : 'ou') : '')]);
   if (r.vip || r.vipLost) rows.splice(2, 0, ['VIPs', r.vip + ' atendido' + (r.vip === 1 ? '' : 's') + (r.vipLost ? ' · ' + r.vipLost + ' bravo' + (r.vipLost > 1 ? 's' : '') : '')]);
   if (r.amanha) rows.push(['Amanhã', EVENTOS[r.amanha].nome]);   // v10.6: a véspera do evento de bairro, a última linha da tabela
   if (r.noite) rows.push(['Michelzão', 'O guia liga amanhã cedo']);   // v10.10: a noite da estrela
@@ -19743,6 +19775,7 @@ window.addEventListener('keydown', e => {
   if (e.repeat) return;   // v12.14.1
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   if (retratosTela){ if (k === 'Escape' || k === 'Enter' || k === ' ' || k === 'Spacebar'){ fechaRetratos(); e.preventDefault(); } return; }
+  if (k === 'Escape' && $('ov-manual').classList.contains('show')){ fecharManual(); e.preventDefault(); return; }   // v12.14.3: Esc no Manual é o mesmo que Voltar
   // abertura: Esc pula; a seta para a esquerda volta; Enter, espaço e a seta para a direita seguem
   if (abertura){
     if (k === 'Escape'){ abertura.pular(); e.preventDefault(); }
