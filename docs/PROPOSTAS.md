@@ -4,6 +4,17 @@ Registro das ideias e dos retornos de quem jogou, com o texto original, e de ond
 
 ---
 
+## 23/12 — usuário: a revisão completa do código, e os postezinhos
+> "Agora que está com opus 5.6 e promoção de reset até natal, prepare um Spec de revisão completa de todo o código por possíveis melhoras e bugs com base em tudo já discutido."
+
+> (24/12, sobre as bandeirinhas presas numa coluna no meio do salão) "Aprovo todos menos a E, na sua sugestão a fixação das bandeirinhas é um nada no meio do salão." E depois: "em vez de bandeirinhas que cruzam o salão, colocar 2 mini postezinhos em algum local do salão que não vai atrapalhar a visão, nem poluir muito a imagem, com um pouquinho de bandeirinha passando entre elas. 2 lugares específicos"
+
+Decidido em 24/12: quem comeu e sai bravo deixa a mesa suja; os quatro cursos de R$ 120 e R$ 150 ficam a R$ 120; saem os links das versões antigas; o som é lembrado e ganha botão no menu e na pausa; o voltar do Android pausa o dia ou fecha o painel; textos e visual aprovados.
+
+**Destino:** etapas 24a a 24f do `docs/PLANO.md` (v12.14.1 a v12.14.5); os postezinhos, na v12.14.4.
+
+---
+
 ## 03/12 — usuário: o Anselmo lento na Avenida
 > "O Anselmo está sendo uma etapa bem lenta na avenida Brasil, perdendo pessoas por conta dele... Sinto falta de um upgrade de ter mais drinks no balcão dele ou outras medidas de upgrade pra ele"
 
@@ -25,7 +36,9 @@ Destino: `docs/PLANO.md`, Etapa 22 (`docs/spec-v12.13.3.md`, v12.13.3).
 
 Achado (27/11): na mudança (`trocaPonto`), só a tarefa da água/suco da espera some (a jarra fica para trás). Com o cafezinho e o doce, a mudança, a conversa da chegada e três dias na Avenida mantêm as duas marcadas (Dani nos níveis 2 a 4, com o Joca no básico). Não reproduzido. Suspeitas a conferir: o curso de espresso do Joca (nível 3, aparece na 1ª lojinha da Avenida) tira o cafezinho da Dani (v9.3).
 
-**Destino:** em aberto: falta saber qual das duas ficou desmarcada e o que foi comprado antes.
+**Achada em 24/12**, na revisão da v12.14: o save cortava a lista de tarefas dela em 3 ao recarregar e ao mudar de ponto. Com as básicas guardadas na frente (que já são do Joca), o corte levava o cafezinho ou o doce.
+
+**Destino:** v12.14.1 (`docs/spec-v12.14.1.md`, CA6).
 
 ---
 
