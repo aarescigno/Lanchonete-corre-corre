@@ -100,7 +100,7 @@ Os 34 smokes que citam os trechos mexidos rodaram com `game_ok.js`. Só dois acu
 - **A visita surpresa do crítico** depois da 1ª noite é sorteada só na memória (`sorteioCrit`, src/16-jogo.js:226): recarregar a página sorteia de novo o mesmo dia. Visto só por leitura.
 
 ## O que foi conferido e está certo
-- **Dinheiro:** cerca de 2.300 dias jogados pelo bot (`sim.js` e `sim2.js`), nos 4 pontos e nos capítulos 1 a 15, com imprevistos, empréstimos, dias largados, noites da estrela e compras ao acaso. Depois de cada compra e de cada dia, o caixa bate com o livro-caixa. Nenhum `NaN`, nenhum contador negativo, nenhuma compra que deixe o caixa negativo ou cobre ao falhar, nenhum dia que não acaba.
+- **Dinheiro:** cerca de 2.300 dias jogados pelo bot (`sim.js` e `sim2.js`), nos 4 pontos, começando nos capítulos 1, 4, 6, 9, 12, 13 e 14, com imprevistos, empréstimos, dias largados, noites da estrela e compras ao acaso. Depois de cada compra e de cada dia, o caixa bate com o livro-caixa. Nenhum `NaN`, nenhum contador negativo, nenhuma compra que deixe o caixa negativo ou cobre ao falhar, nenhum dia que não acaba. A única diferença entre o save na memória e o recarregado foi a TV, o som ou a taxa do couvert ligados pelo script onde não valem; vem do script, que chama `setStaff` direto.
 - **Banco:** 28 carreiras em que o banco tomou a casa, 21 empréstimos à força e mais de 60 parcelas atrasadas, com a linha do dia fechando em todas.
 - **Mudança de ponto:** 24 mudanças com mesas, toalhas, enfeites e empréstimo (`mudar.js`): o livro-caixa fecha antes, depois e no fim do dia seguinte.
 - **Fim do dia:** `finishDay` tem uma gravação final só, com o dia já fechado; as conversas pendentes ficam no save e tocam ao voltar. Conferido por leitura e recarregando o save ao acaso no `sim.js`.
@@ -118,7 +118,7 @@ Os 34 smokes que citam os trechos mexidos rodaram com `game_ok.js`. Só dois acu
 ## Não conferido
 - src/16-jogo.js de 2258 ao fim (painel do modo dev e Teste de habilidade).
 - O texto das falas dos capítulos.
-- Os capítulos 3, 5, 7, 10 e 14 cumpridos pelo bot em sequência: a simulação começa em vários capítulos e nem sempre os termina. Não achei objetivo impossível, mas isso é leitura, não prova.
+- Os capítulos em sequência: a simulação parou muito nos capítulos 3, 5, 7 e 10 (não investiguei o motivo; deve ser a nota pedida), não passou pelo 8 e quase não viu o 11. Não achei objetivo impossível, mas isso é leitura, não prova.
 - A conta de pratos (limpos, sujos e na pia) quando um grupo sai bravo comendo: já achada por outro revisor.
 - `finishEndless`: muda o caixa sem linha no livro, mas o Turno sem fim só aparece no modo dev.
 - Nada foi visto no navegador; os achados são de lógica e texto.
