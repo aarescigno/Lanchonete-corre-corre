@@ -38,7 +38,7 @@ Base: v12.14. Provas em `/tmp/claude-0/s/621181760904/scratchpad/prova/HUD/`. `p
 - **Onde:** src/16-jogo.js:1073 (`bounce`) e :1045 (`VIP chegou!`)
 - **O que acontece:** o texto nasce em `DOOR.y + 12` = 118 e a tela o segura em 170, em cima dos entregadores, dos corações do último lugar e do balão da bebida dele.
 - **Prova:** CONFIRMADO. `cenas2.js`, cenas `*_lotado` (chama `g.bounce`), Garagem e Avenida.
-- **Conserto:** `this.addText(QUEUE.x - 34, 526, 'Lotado!', PAL.perigo, 24);` (o vão embaixo do lugar 1, à esquerda da bebida self-service). Conferido nos 4 pontos. O "VIP chegou!" pode ir ao mesmo lugar (`QUEUE.x - 34, 526`, tamanho 20), porque o grupo VIP entra no lugar 1.
+- **Conserto:** `this.addText(QUEUE.x - 34, 526, 'Lotado!', PAL.perigo, 24);` (o vão embaixo do lugar 1, à esquerda da bebida self-service). Conferido nos 4 pontos. O "VIP chegou!" vai ao mesmo lugar, com tamanho 20 (o VIP entra no lugar 1, logo acima); também conferido nos 4 pontos. Na industrial os dois encostam de leve no vaso da espada.
 - **Teste:** `bounce` com a espera cheia cria o texto com y > 500.
 
 ### HUD-5 · Campainha do passe: só trocar o nome da função não basta
@@ -80,11 +80,20 @@ Base: v12.14. Provas em `/tmp/claude-0/s/621181760904/scratchpad/prova/HUD/`. `p
 ### HUD-9 · A altura que o texto sobe depende da taxa de quadros do aparelho
 - **Tipo:** bug
 - **Gravidade:** baixa
-- **Onde:** src/16-jogo.js, atualização dos `fx` de texto (`f.vy *= 0.97` por quadro)
-- **O que acontece:** a 60 quadros por segundo o texto sobe ~21 px; a 20 quadros (celular fraco) sobe ~63 px e entra no texto de cima; a 120, só metade.
-- **Prova:** CONFIRMADO por conta: a perda é por quadro, não por tempo. Foi por isso que `textos.js` roda a 1/60.
+- **Onde:** src/16-jogo.js:649 (`f.y += f.vy*dt; f.vy *= 0.97;`)
+- **O que acontece:** em 1,3 s de vida, a 60 quadros por segundo o texto sobe ~19 px; a 20 quadros (celular fraco), ~35 px, e entra no texto de cima; a 120 (celular novo), ~10 px.
+- **Prova:** CONFIRMADO por conta (vy −38 e perda de 3% por quadro, não por tempo). Foi por isso que `textos.js` roda a 1/60.
 - **Conserto:** `f.vy *= Math.pow(0.97, dt * 60)`.
 - **Teste:** um texto atualizado 1 s com dt 1/60 e com dt 1/20 para a menos de 3 px um do outro.
+
+### HUD-10 · Os balões pendentes da mesa de baixo passam por trás do HUD e por cima da parede da cozinha
+- **Tipo:** bug
+- **Gravidade:** baixa (só com várias coisas pendentes na mesa do canto; o drink que falta fica cortado ao meio)
+- **Onde:** src/22-salao-hud.js:384-433 (`drawTableOverlay`, os balões do suco, dos doces, dos cafés e dos drinks à direita da mesa)
+- **O que acontece:** os balões descem a partir de `t.cy + 2`, sem limite. Na mesa 6 da Avenida (580,420) ou na 5 do Terraço (590,420), com suco, doces, cafés e drinks pendentes depois da refeição, o dos drinks cai em y 542 e some atrás do HUD (que começa em 540). Com 4 doces, o balão passa ~20 px por cima da parede da cozinha.
+- **Prova:** CONFIRMADO. `node shot5.js cap jogo_h.html cenas5.js` (põe os 4 pedidos pendentes nessa mesa). O jogo permite os quatro juntos: todos dependem de `eating` com `esperaSuco`.
+- **Conserto:** antes do 1º balão, `const alt = ` soma das alturas dos que vão aparecer (suco 34, cafezinho 34, doces 52, cafés 34, drinks 34) e `const y0 = Math.min(t.cy + 2, 554 - alt)`; usar `y0` no lugar de `t.cy + 2` nas 6 contas. No balão dos doces, x = `Math.min(bx + 4, 752 - (w - 8) * 1.4)`. Depois conferido na Avenida e no Terraço.
+- **Teste:** com os 4 pendentes em cy 420, o y do último balão + 14 é menor que 540.
 
 ## Vereditos da varredura de 17/11 (`docs/VARREDURA.md`)
 
@@ -138,3 +147,24 @@ Todos os consertos abaixo estão no `p_visual.py`, foram montados numa cópia do
 
 Dois cuidados ao aplicar: os consertos do trio e do cantor mudam também onde se toca para a dancinha (`EGG.trio` e `EGG.musico`), e as casas da equipe são usadas pelos smokes que conferem posição parada.
 
+## Conferido e sem defeito
+
+- **HUD com números grandes:** meta 4680, expert 6750, −R$ 3024, "Dia 100" e Turno sem fim até R$ 5200 cabem com folga (`node hud.js`).
+- **Missão zero:** o maior dos 21 títulos mede 259 px e cabem 316 antes do botão "Pular tutorial" (`node treino.js`).
+- **Conversas:** as 368 falas cabem na tela, em até 3 linhas; em 36 falas compridas do Tonhão o balão cobre a cabeça dele, mas o retrato dentro do balão resolve.
+- **Custo por quadro** (`node perf2.js`, só o tempo do JS, neste computador, com tudo comprado e fila cheia): Garagem 2,0 ms, Avenida na festa junina 3,7, Terraço 2,9 e noite da estrela 3,5. Não há função que se destaque: as pessoas somam ~20% e o cenário parado (parede, calçada, foyer e enfeites), ~25%. Num celular 5 vezes mais lento seriam 10 a 18 ms, perto do limite de 16,7. Se aparecer retorno de lentidão, o caminho é guardar a parede e a calçada num canvas à parte (como já se faz com o piso) e refazer só quando mudar decoração, clima ou evento; hoje não há motivo para mexer.
+- **Erros de página:** nenhum nas 22 cenas de `cenas1.js`, nem no jogo de hoje nem na cópia com os consertos.
+
+## Lido
+
+- Inteiros: 22-salao-hud.js, 23-render.js, 24-treino.js, 26-conversa.js, 17-treino.js, 19-conversa.js e docs/VARREDURA.md.
+- Em faixas: 21-cenario.js (60-131, 430-500, 560-765, 880-1330, 1600-1712, 1890-2125, 2180-2250), 20-desenho-base.js, 16-jogo.js (100-175, 340-384, 610-790, 1000-1575, 2380-2822), 12-clientes.js (1-130, 475-540), 10-constantes.js e 43-telas.js (370-470).
+
+## Não conferido
+
+- O efeito das casas novas da equipe (G2) nos tempos de atendimento: pede o `balance`, que este roteiro não deixa rodar.
+- Os consertos contra os smokes (só a cópia do jogo foi montada e capturada).
+- A lentidão num celular de verdade: a medida é do tempo do JS no computador.
+- A tela em pé e o celular deitado: as capturas são todas em 1220×600 (a tela é a mesma, só menor).
+- O conserto da jiboia da industrial (A1) e a S8 não têm conserto testado.
+- Na HUD-8 (movimento reduzido), só as linhas foram lidas; não houve captura com a preferência ligada.
