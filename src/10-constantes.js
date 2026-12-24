@@ -820,7 +820,6 @@ const MOVEIS = [
   { id:'linho',   name:'Toalhas de linho',     cost:600,  nivel:3, lux:2 },
   { id:'marmore', name:'Mesas de mármore',     cost:2000, nivel:4, lux:4 }
 ];
-function movelOf(id){ return MOVEIS.find(m => m.id === id); }
 function normMoveis(m){
   const out = {}; let ant = true;
   MOVEIS.forEach(x => { const v = !!(m && typeof m === 'object' && m[x.id]) && ant; out[x.id] = v ? 1 : 0; ant = v; });
@@ -1061,7 +1060,7 @@ function sucoPreco(ponto){ return PRECO_BEB.suco[(ponto || PONTOS[0]).id] || PRE
 /* o custo do copo de suco da mesa: INGRED.suco (R$ 3, o da Garagem) na mesma proporção do preço */
 function sucoIngred(ponto){ return Math.round(INGRED.suco * sucoPreco(ponto) / JUICE.price); }
 /* valor de cada bebida; jogar uma na lixeira custa metade dele (a da espera, 'suco', vale o preço da BEBIDA_ESPERA) */
-const DRINK_PRICE = { coffee:PRECO_BEB.cafe.garagem, juice:JUICE.price, doce:9, pote:9, cafeesp:10, drink:42 };   // v9.2: o doce (e o pote da marmita) também custa o preço se for para o lixo (metade); v12.7: os valores da Garagem (no jogo, cada ponto tem o seu: cafePreco, sucoPreco, docePreco, cafePrecoDe, drinkPreco)
+const DRINK_PRICE = { coffee:PRECO_BEB.cafe.garagem, juice:JUICE.price, doce:9, cafeesp:10, drink:42 };   // v9.2: o doce também custa o preço se for para o lixo (metade); v12.7: os valores da Garagem (no jogo, cada ponto tem o seu: cafePreco, sucoPreco, docePreco, cafePrecoDe, drinkPreco)
 /* bebida da espera (v7.5, melhoria no lugar da Água saborizada; o que se serve vem do ponto, BEBIDA_ESPERA): `pede` s
    depois de chegar ao lugar lá fora, o grupo pede 1 copo por pessoa; a Bia (ou a Dani) pega na estação e entrega,
    e quem bebe perde a paciência da espera `slow` mais devagar. Quem sai da espera antes cancela o que não foi pego */
@@ -2105,7 +2104,6 @@ const ARCO = [
             { q:'lia', s:'Na hora.' },
             { q:'dani', e:'alegre', s:'Ai, Bi, eu vou chorar em cima do doce!' },
             { q:'tonhao', e:'alegre', s:'Chora depois. Primeiro a estrela.' } ] } ];
-function arcoOf(id){ return ARCO.find(a => a.id === id) || null; }
 /* v9.1.1: o dia da carreira em que o save chegou ao ponto de agora (save.pontoDia); n = o dia que terminou (padrão: o anterior ao save.dia,
    porque o fim do dia já avançou o save.dia). O 1º dia no ponto é 1 */
 function diaNoPonto(sv, n){ return (n == null ? sv.dia - 1 : n) - sv.pontoDia + 1; }
@@ -2116,7 +2114,7 @@ const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.14.4';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.14.5';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */

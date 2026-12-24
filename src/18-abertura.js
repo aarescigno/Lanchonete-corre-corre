@@ -51,7 +51,7 @@ const FINAL = { cheio:true, final:true, trans:0.5, cenas:[
   { id:'telefone', t:6.5, min:1, leg:'Na manhã seguinte, o telefone do Terraço tocou cedo.',
     falas:[{ q:'bia', s:'Alô?... É do Michelzão?!', de:2.4 }],
     cam:{ de:[950,400,1.9], para:[760,300,1.25] }, sai:'corte', clima:'sonho', fx:[['telefone',0.2],['telefone',1.4]] },
-  { id:'placa', t:8, min:1, leg:['A Lanchonete Corre-Corre ganhou a estrela do Michelzão.', 'A Lanchonete Corre-Corre ganhou duas estrelas do Michelzão.', 'Três estrelas do Michelzão: a nota mais alta do guia.'],
+  { id:'placa', t:8, pRM:0.95, min:1, leg:['A Lanchonete Corre-Corre ganhou a estrela do Michelzão.', 'A Lanchonete Corre-Corre ganhou duas estrelas do Michelzão.', 'Três estrelas do Michelzão: a nota mais alta do guia.'],
     falas:[{ q:'tonhao', s:'Tá torta?', de:2.6 }, { q:'bia', s:'Tá perfeita, tio.', de:4.4 }],
     cam:{ de:[380,330,1.15], para:[340,230,1.9] }, sai:'iris', clima:'festa', fx:[['parafuso',0.5],['brilho',4.8]] },
   { id:'apagou', t:7.5, min:1, leg:'Sem o molho da Rosa, a estrela da Casa Aurora se apagou.', legDe:4.8,

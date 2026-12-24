@@ -90,7 +90,7 @@ function render(g, ctx){
   // lista de desenháveis ordenados por y
   const items = [];
   if (g.up.luzJantar && !menu){ drawLuzHalo(ctx); LUZ_X.forEach(x => items.push({ y:44, f:() => drawLuzPendente(ctx,x) })); }   // v12.13.2: a Iluminação de jantar (o halo por baixo de tudo)
-  g.tables.forEach(t => items.push({ y:t.cy + 10, f:() => glowSprite(ctx,g,t,ctx => drawTable(ctx,g,t,tm,menu)) }));
+  g.tables.forEach(t => items.push({ y:t.cy + 10, f:() => glowSprite(ctx,g,t,ctx => drawTable(ctx,g,t,tm,menu),tableRect(t)) }));
   g.groups.forEach(grp => {
     if (grp.state === 'queue'){
       const isDrag = g.drag && g.drag.moved && g.drag.g === grp;
@@ -105,7 +105,9 @@ function render(g, ctx){
         ctx.translate(grp.x, grp.y); ctx.scale(1/sq, sq); ctx.translate(-grp.x, -grp.y);
         if (QUEUE.max >= 5){ ctx.translate(grp.x, grp.y); ctx.scale(0.85, 0.85); ctx.translate(-grp.x, -grp.y); }   // v9.6.9: a espera da Avenida (6 lugares) em escala menor
         const parado = !grp.path.length;   // no lugar: sentado ou de pé, conforme o ponto (na Garagem, de pé)
-        glowSprite(ctx,g,grp,ctx => drawCluster(ctx,grp,grp.x,grp.y,tm,{ sit:parado && g.sentado, bebe:parado, pernas:parado && g.sentado }));   // v12.13.4: quem espera sentado tem pernas (também nas poltronas)
+        // v12.14.5: a caixa do lugar na espera (queueRect, sem o corte pela turma de cima: aqui é desenho), só com o grupo parado nele
+        const caixa = parado && grp.slot != null && QUEUE.ys[grp.slot] != null ? queueRect({ slot:grp.slot }) : null;
+        glowSprite(ctx,g,grp,ctx => drawCluster(ctx,grp,grp.x,grp.y,tm,{ sit:parado && g.sentado, bebe:parado, pernas:parado && g.sentado }),caixa);   // v12.13.4: quem espera sentado tem pernas (também nas poltronas)
         ctx.restore();
       }});
     } else if (grp.state === 'retirada'){   // v8.6: o entregador no balcão de retirada, de pé
@@ -136,7 +138,7 @@ function render(g, ctx){
   if (decorOn(g,'luminaria') && !edDesenho) g.tables.forEach(t => { if (t.open) items.push({ y:t.cy - 100, f:() => drawLuminaria(ctx,t.cx,Math.max(112,t.cy - 112)) }); });   // (v11.16.1: a cúpula em escala 0,8, sem o cone de luz; o brilho vai no tampo)   // v10.7: as luminárias sobre as mesas e o lustre no centro do teto (atrás das pessoas)
   if (decorOn(g,'lustre') && !edDesenho) items.push({ y:LUXO_LUSTRE.y - 40, f:() => drawLustre(ctx,lustreX(g),LUXO_LUSTRE.y,tm) });
   if (terraco(g)) items.push({ y:TERRACO.piano.y1, f:() => drawPiano(ctx,g,mus === 2) });   // v10: o piano de cauda (obstáculo fixo)
-  if (g.maquinaOn) items.push({ y:STATIONS.maquina.rect.y + STATIONS.maquina.rect.h, f:() => glowSprite(ctx,g,'maquina',ctx => drawMaquina(ctx,g,tm,menu)) });
+  if (g.maquinaOn) items.push({ y:STATIONS.maquina.rect.y + STATIONS.maquina.rect.h, f:() => glowSprite(ctx,g,'maquina',ctx => drawMaquina(ctx,g,tm,menu),STATIONS.maquina.rect) });
   if (g.save.equipe.couvert && !menu) items.push({ y:528, f:() => drawMusico(ctx,g,tm) });
   if (mus === 2) items.push({ y:TERRACO.piano.y1 + 2, f:() => drawPianista(ctx,g,tm) });
   if (mus === 1) items.push({ y:398, f:() => drawTrio(ctx,g,tm) });

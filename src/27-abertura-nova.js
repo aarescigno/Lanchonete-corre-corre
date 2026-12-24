@@ -468,7 +468,7 @@ function ab2Cozinha(c,cam,modo,o){
   const E = tarde ? null : Object.assign({ dia:0, noite:casa ? 0.32 : 1, lar:casa ? 1 : 0, chuva:0, nuvens:0, estrela:1, facho:0, folhas:0, planta:casa ? 1 : 0, pisca:0 },o.estado || {});
   const sol = tarde ? 1 : E.dia * 0.8, lar = tarde ? 0 : E.lar, fogo = tarde || lar > 0.5;
   const facho = () => { c.beginPath(); c.moveTo(846,104); c.lineTo(1060,104); c.lineTo(1060,292); c.lineTo(742,604); c.lineTo(318,604); c.closePath(); c.fill(); };
-  ab2Camada(c,cam,0.85,() => { ab2CozinhaFundo(c,cam,modo,T,E); if (o.foto && tarde) ab2FotoParede(c,1,o.fotoHalo || 0); });   // v11.18: o.foto (e o.fotoHalo): a foto da Rosa na parede também à tarde
+  ab2Camada(c,cam,0.85,() => { ab2CozinhaFundo(c,cam,modo,T,E); if (o.foto && tarde){ c.save(); c.translate(0,-50); ab2FotoParede(c,1,o.fotoHalo || 0); c.restore(); } });   // v11.18: o.foto (e o.fotoHalo): a foto da Rosa na parede também à tarde
   ab2Camada(c,cam,1,() => {
     ab2Piso(c);
     if (sol > 0){ c.fillStyle = 'rgba(255,232,160,' + (0.42 * sol) + ')'; c.beginPath(); c.moveTo(452,486); c.lineTo(742,486); c.lineTo(668,604); c.lineTo(318,604); c.closePath(); c.fill(); }   // o sol no piso
@@ -806,7 +806,7 @@ function ab2CozinhaAuroraFundo(c,T){
   rr(c,150 + m,372,54,12,4); fs(c,'#4A4A52',2.5); rr(c,372,360,44,34,5); fs(c,'#B9C2CC',2.5);
   // o Bráulio, de dedo em riste, e a frigideira flambando
   const sb = abEsc('braulio',AB2.k * 0.7), bx = 1010, by = 486, tre = T > 0 ? Math.sin(T * 17) * 1.5 : 0;
-  abBraulio(c,bx + tre,by,sb,{ semPlaca:true });
+  abBraulio(c,bx + tre,by,sb,{});
   ab2BracoDe(c,bx + tre,by,sb,[[-18,-78],[-27,-62],[-19,-50]],'#fff','#F2C9A5');
   ab2BracoDe(c,bx + tre,by,sb,[[18,-78],[34,-86],[40,-108 + (T > 0 ? Math.sin(T * 9) * 3 : 0)]],'#fff','#F2C9A5',cc => { cc.strokeStyle = PAL.tinta; cc.lineWidth = 6.4; cc.lineCap = 'round'; cc.beginPath(); cc.moveTo(40,-110); cc.lineTo(41,-122); cc.stroke(); cc.strokeStyle = '#F2C9A5'; cc.lineWidth = 3.4; cc.stroke(); });
   c.strokeStyle = PAL.tinta; c.lineWidth = 3; c.beginPath(); c.moveTo(bx - 13,by - 106 * sb); c.lineTo(bx - 4,by - 103 * sb); c.moveTo(bx + 13,by - 106 * sb); c.lineTo(bx + 4,by - 103 * sb); c.stroke();   // as sobrancelhas de bravo
@@ -1420,7 +1420,7 @@ const AB2_CENAS = {
   },
   /* 4, o molho: o Tonhão polvilha o cominho, prova e acha que falta algo; a Rosa cobre a panela com o corpo, sobe o brilho rosado (a pétala não aparece), ele prova de novo e arregala os olhos */
   molho(c,p,T,cam){
-    const A = AB2_AUR, Y = AB2.chao, sr = abEsc('rosa',AB2.k), st = abEsc('tonhao',AB2.k), tx = 492, px = A.panela[0], rim = A.panela[1] - 53;
+    const A = AB2_AUR, Y = AB2.chao, sr = abEsc('rosa',AB2.k), st = abEsc('tonhao',AB2.k), tx = 492, rim = A.panela[1] - 53;
     const brilho = abSuave(abSeg(p,0.48,0.56)) * (1 - 0.4 * abSuave(abSeg(p,0.64,0.9)));
     // o Tonhão: a mão da frente polvilha, leva a colher à boca, descansa, prova de novo
     const Hm = ab2Chave([[0.08,[26,-46]],[0.13,[44,-70]],[0.2,[44,-70]],[0.25,[11,-83]],[0.31,[11,-83]],[0.38,[27,-48]],[0.55,[27,-48]],[0.6,[11,-83]],[0.68,[11,-83]],[0.76,[30,-58]],[1,[30,-58]]],p);
@@ -1481,7 +1481,7 @@ const AB2_CENAS = {
         }
         ab2Sombra(cc,bx,by + 4,104,11,0.5);
         cc.save(); cc.translate(bx,by); cc.scale(1 + peito * 0.05,1 + peito * 0.012); cc.translate(-bx,-by);
-        abBraulio(cc,bx,by,sbr,{ semPlaca:true });
+        abBraulio(cc,bx,by,sbr,{});
         ab2BracoDe(cc,bx,by,sbr,[[-18,-78],abLerp([-24,-66],[-31,-62],up),abLerp([-10,-58],[-21,-47],up)],'#fff','#F2C9A5');                 // a outra mão vai para a cintura
         cc.restore();
         abPlacaMichel(cc,plc[0],plc[1],158,100,1,rot,true,T > 0 ? Math.max(0,Math.sin(T * 3)) * up : up * 0.6);
@@ -1539,7 +1539,7 @@ const AB2_CENAS = {
   },
   /* 7, a janela: a cozinha de casa à noite, vazia; a chuva para, as nuvens abrem, uma estrela acende e o facho desce até a foto; a Bia entra, sobe no banquinho e olha a estrela */
   janela(c,p,T,cam){
-    const Z = AB2_COZ, P = Z.porta, sb0 = abEsc('biaCrianca',AB2.k);
+    const Z = AB2_COZ, sb0 = abEsc('biaCrianca',AB2.k);
     const chuva = 1 - abSuave(abSeg(p,0.4,0.5)), nuvens = 1 - abSuave(abSeg(p,0.42,0.55)), estrela = abSuave(abSeg(p,0.55,0.62)), facho = abSuave(abSeg(p,0.58,0.7));
     const anda = abSeg(p,0.65,0.88), vem = abSuave(clamp(anda * 4,0,1)), sobe = abSuave(abSeg(p,0.88,0.96));
     const bx = 152 + (548 - 152) * anda + sobe * (AB2_BANCO[0] - 548), by = Z.rodape + 6 + (AB2.chao - Z.rodape - 6) * vem - sobe * (AB2.chao - AB2_BANCO[1]) - Math.sin(sobe * Math.PI) * 14;
@@ -1554,7 +1554,7 @@ const AB2_CENAS = {
   },
   /* 8, a promessa: o tempo passa (o céu vira dia e noite três vezes, as folhas do calendário caem, a planta cresce, a criança dá lugar à adulta); a Bia abre o caderno, olha a estrela e promete; a estrela pisca */
   promessa(c,p,T,cam){
-    const Z = AB2_COZ, sb = abEsc('biaCrianca',AB2.k), sa = abEsc('bia',AB2.k), bx = AB2_BANCO[0], Y = AB2.chao;
+    const sb = abEsc('biaCrianca',AB2.k), sa = abEsc('bia',AB2.k), bx = AB2_BANCO[0], Y = AB2.chao;
     const tempo = abSeg(p,0,0.35), dia = tempo < 1 ? (1 - Math.cos(tempo * 3 * TAU)) / 2 : 0, lar = abSuave(abSeg(p,0.2,0.33));
     const pisca = T > 0 ? Math.sin(abSeg(p,0.85,0.93) * Math.PI) : 0, sorri = p >= 0.88;
     const some = abSeg(p,0.27,0.31), surge = abSeg(p,0.29,0.33), clarao = Math.sin(abSeg(p,0.23,0.37) * Math.PI);
@@ -1717,10 +1717,7 @@ function ab2Quadro(c,ab,i,t){
 function ab2Trans(c,ab,desenhaProxima){
   const tr = ab.trans; if (!tr) return;
   const k = tr.k;
-  if (tr.tipo === 'flash'){
-    if (k > 0.5) desenhaProxima();
-    c.fillStyle = 'rgba(255,255,255,' + (k < 0.5 ? k * 2 : (1 - k) * 2).toFixed(3) + ')'; c.fillRect(0,0,TW,H);
-  } else if (tr.tipo === 'passa'){
+  if (tr.tipo === 'passa'){
     const x = TW * (1 - abSuave(k));
     c.save(); c.beginPath(); c.rect(x,0,TW - x,H); c.clip(); desenhaProxima(); c.restore();
     const g = c.createLinearGradient(x - 46,0,x,0); g.addColorStop(0,'rgba(16,14,12,0)'); g.addColorStop(1,'rgba(16,14,12,.5)');

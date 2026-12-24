@@ -672,7 +672,7 @@ function manualTracosDe(f){
 }
 function buildManual(){
   const sv = game.manualReal, box = $('manual-grid'), abas = $('manual-abas');
-  clearEl(box); clearEl(abas); manualEls = {};
+  iconeVez++; clearEl(box); clearEl(abas); manualEls = {};
   const temNovo = aba => !devLivre() && (sv.manualNovo || []).some(id => { const f = manualFicha(id); return (f && f.aba === aba) || (aba === 'caderno' && id.indexOf('cad:') === 0); });
   const cadVis = devLivre() || pontoOf(sv.salao && sv.salao.ponto).nivel >= 2;   // v12.10.2: o Caderno da Rosa, da área industrial em diante
   if (!cadVis && manualAba === 'caderno') manualAba = 'basico';

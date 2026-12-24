@@ -7,7 +7,21 @@ function drawVasoRosa(c){
   [[-8,-12,AB_COR.petala],[0,-16,'#F06A98'],[8,-11,'#D2356A']].forEach(f => { circ(c,f[0],f[1],5); fs(c,f[2],1.6); circ(c,f[0],f[1],1.6); c.fillStyle = '#FFF3C9'; c.fill(); });
   drawPetala(c,-14,6,0.9,-0.8); drawPetala(c,14,9,0.8,0.6);
 }
-function upgradeIcon(id){
+/* v12.14.5: o ícone pronto fica guardado (função, id, nível do ponto; o tamanho é sempre o do tipCanvas) e o mesmo canvas volta na tela refeita;
+   o que já está na tela, ou já saiu nesta montagem, não serve: desenha outro. Some tudo ao mudar de ponto (e quando as fontes chegam) */
+const ICONES = new Map();   // chave -> [canvas]
+let iconeVez = 0, iconePonto = null;
+function iconeGuardado(chave, faz){
+  const pt = game.ponto ? game.ponto.id : '';
+  if (pt !== iconePonto){ ICONES.clear(); iconePonto = pt; }
+  let l = ICONES.get(chave); if (!l){ l = []; ICONES.set(chave, l); }
+  let cv = l.find(x => x._vez !== iconeVez && !x.isConnected);
+  if (!cv){ cv = faz(); l.push(cv); }
+  cv._vez = iconeVez; return cv;
+}
+try { document.fonts.addEventListener('loadingdone', () => ICONES.clear()); } catch(e) {}
+function upgradeIcon(id){ return iconeGuardado('upgrade|' + id, () => pintaUpgradeIcon(id)); }
+function pintaUpgradeIcon(id){
   return tipCanvas(c => {
     c.translate(32,32); c.scale(1.5,1.5);
     if (id === 'tenis'){
@@ -430,9 +444,8 @@ function staffNext(title, rows){
 }
 function buildBia(grid){ upgradeCartoes(grid, true); }
 function buildTonhao(grid){
-  const eq = game.save.equipe, bank = game.save.bank, T = STAFF.tonhao.levels, D = STAFF.dani.levels, C = STAFF.couvert;
+  const eq = game.save.equipe, bank = game.save.bank, T = STAFF.tonhao.levels;
   const canPay = extra => payroll(eq, cursosPay(game.save)) + extra <= bank;
-  const pc = v => Math.round(v*100) + '%', sec = v => String(Math.round(v*10)/10).replace('.', ',') + ' s';
   // Tonhão
   const tRows = (a, b) => nivRows(T, [['Rapidez', 'cook', -1], ['Capricho', 'crit', 1], ['Pia', 'wash', -1]], a, b);
   // v12.10: o nível ao alcance vem dos cursos do ponto (tonhaoNivelAlc); o aumento de salário só consolida o nível que eles já permitem. A barra: os cursos que faltam para o próximo nível do ponto
@@ -458,14 +471,15 @@ function buildCursosFeitos(grid){
   const card = staffCard(upgradeIcon('cardapio'), 'Cursos de cardápio concluídos', l.length ? '' : 'Nenhum ainda.');
   l.forEach(t => card.appendChild(el('span', null, t)));
   card.setAttribute('data-ficha', 'l-cardapio');
-  card.appendChild(shopBtn('Ver cursos', 'btn', true, () => { shopAbrir('cardapio'); return true; }));
+  const ver = el('button', 'btn', 'Ver cursos'); ver.type = 'button';   // v12.14.5: o shopAbrir já refaz a tela; o shopBtn refaria de novo
+  ver.addEventListener('click', () => { Sfx.init(); shopAbrir('cardapio'); });
+  card.appendChild(ver);
   grid.appendChild(card);
 }
 function buildDani(grid){
   if (!daniNaLoja()) return;   // v9.6.10: na História, o cartão dela só aparece quando ela chega (cap. 2)
-  const eq = game.save.equipe, bank = game.save.bank, T = STAFF.tonhao.levels, D = STAFF.dani.levels, C = STAFF.couvert;
+  const eq = game.save.equipe, bank = game.save.bank, D = STAFF.dani.levels;
   const canPay = extra => payroll(eq, cursosPay(game.save)) + extra <= bank;
-  const pc = v => Math.round(v*100) + '%', sec = v => String(Math.round(v*10)/10).replace('.', ',') + ' s';
   let c, duo;
   // Dani: só mostra as tarefas que ela já pode exercer (e só depois de contratada)
   const lv = eq.dani, sp = D[lv] || D[1];
@@ -519,7 +533,6 @@ function avisoCurso(grid, nome){ if (game.cursoMsg && (!nome || game.cursoMsg.in
 function buildJoca(grid){
   const eq = game.save.equipe, sv = game.save, bank = sv.bank, J = STAFF.joca.levels, jMax = J.length - 1;
   const canPay = extra => payroll(eq, cursosPay(game.save)) + extra <= bank;
-  const pc = v => Math.round(v*100) + '%', sec = v => String(Math.round(v*10)/10).replace('.', ',') + ' s';
   const lv = eq.joca, sp = J[lv] || J[2];
   const avail = BASICAS.filter(id => daniTaskOk(id, game.up, game.ponto)).map(id => daniTaskDe(DANI_TASKS.find(d => d.id === id), game.ponto));
   const jRows = (a, b) => nivRows(J, [['Rapidez', 'speed', 1], ['Tarefas', 'tasks', 1]], a, b);
@@ -572,7 +585,6 @@ function buildJoca(grid){
 function buildCami(grid){
   const eq = game.save.equipe, sv = game.save, bank = sv.bank, C = STAFF.cami.levels, cMax = (game.ponto.nivel >= 4 || devLivre()) ? C.length - 1 : 3;   // v10.3: o nível 4 é do Terraço (v10.8: e o 5, a gerência)
   const canPay = extra => payroll(eq, cursosPay(game.save)) + extra <= bank;
-  const pc = v => Math.round(v*100) + '%', sec = v => String(Math.round(v*10)/10).replace('.', ',') + ' s';
   const lv = eq.cami, sp = C[lv] || C[1];
   const avail = BASICAS.filter(id => daniTaskOk(id, game.up, game.ponto)).map(id => daniTaskDe(DANI_TASKS.find(d => d.id === id), game.ponto));
   const cRows = (a, b) => nivRows(C, [['Rapidez', 'speed', 1], ['Tarefas', 'tasks', 1]], a, b);
@@ -633,7 +645,6 @@ function buildCami(grid){
 function buildAnselmo(grid){
   const eq = game.save.equipe, bank = game.save.bank, A = STAFF.anselmo.levels;
   const canPay = extra => payroll(eq, cursosPay(game.save)) + extra <= bank;
-  const pc = v => Math.round(v*100) + '%', sec = v => String(Math.round(v*10)/10).replace('.', ',') + ' s';
   const lv = eq.anselmo, sp = A[lv] || A[2];
   const c = staffCard(upgradeIcon('anselmo'), lv ? 'Anselmo · nível ' + (lv - 1) + ' de ' + (A.length - 2) : 'Anselmo (coqueteleiro)',
     lv ? '' : '');
@@ -1051,10 +1062,11 @@ function cursoIcon(c, av, ponto){
   ponto = ponto || game.ponto;
   // v12.7: o desenho é o de um prato da técnica que o ponto vende (o básico; sem ele, o do avançado ou o prato de base)
   const bas = pratosCurso(c.id, ponto, 1)[0], k = bas || pratosCurso(c.id, ponto, 2)[0] || (c.id === 'pf' ? pratoBase(PONTOS[pontoIdx(ponto)]) : Object.keys(CARDAPIO).find(x => tecnicaDe(x) === c.id)) || 'pf';
-  return tipCanvas(x => { x.translate(32,32); drawDish(x, k, 0, 4, 1.7, false, 'frango', av || !bas); });
+  return iconeGuardado('curso|' + c.id + '|' + !!av + '|' + pontoIdx(ponto), () => tipCanvas(x => { x.translate(32,32); drawDish(x, k, 0, 4, 1.7, false, 'frango', av || !bas); }));
 }
 /* v12.11.2: a cabecinha de quem aprende, no canto de baixo à direita do ícone do curso (o retrato das conversas, escala 0,36, borda branca) */
 function cursoCabeca(cv, q){
+  if (cv.getAttribute && cv.getAttribute('data-cabeca') === q) return cv;   // v12.14.5: o ícone guardado já tem a cabecinha
   const c = cv.getContext('2d'), x = 49, y = 49, k = 0.36;
   c.save(); c.setTransform(2, 0, 0, 2, 0, 0); c.translate(x, y); c.scale(k, k);   // o tipCanvas deixou o translate do ícone: volta à base 64x64
   c.beginPath(); c.arc(0, 0, RETRATO.raio + 6, 0, TAU); c.fillStyle = '#fff'; c.fill();
@@ -1064,7 +1076,7 @@ function cursoCabeca(cv, q){
 }
 /* v12.11.2: o desenho do 1º item que o curso do ajudante abre, o mesmo que o jogo desenha */
 function cursoItemIcon(k, extra){
-  return tipCanvas(x => { x.translate(32,32); if (k === 'dish') drawDish(x, 'liaRisoto', 0, 4, 1.7, false, 'frango', false); else drawIcon(x, k, 0, 0, 1.7, extra); });
+  return iconeGuardado('item|' + k + '|' + extra, () => tipCanvas(x => { x.translate(32,32); if (k === 'dish') drawDish(x, 'liaRisoto', 0, 4, 1.7, false, 'frango', false); else drawIcon(x, k, 0, 0, 1.7, extra); }));
 }
 /* seção Cardápio (v9.0.1): o que se serve hoje, a diversidade no Gúgou e os cursos do Tonhão */
 function buildCardapio(grid){
@@ -1290,9 +1302,9 @@ function buildMudanca(grid){
 }
 /* aba Banco (v8.3): o empréstimo (ou o que falta pagar dele), o caixa no negativo e a chave da folha sem dinheiro */
 function buildBanco(grid){
-  const sv = game.save, e = sv.emp, cr = game.ponto.credito, pc = Math.round(BANCO.juros * 100);
+  const sv = game.save, e = sv.emp, cr = game.ponto.credito;
   // v8.3.2, amortização: juros ao dia sobre o saldo; cada parcela é a amortização fixa mais os juros do dia
-  const vs = BANCO.valores.filter(v => v <= cr), sim = simulaEmprestimo(vs[vs.length - 1], BANCO.juros);
+  const vs = BANCO.valores.filter(v => v <= cr);
   let c = staffCard(upgradeIcon('banco'), e.ref ? 'Reforma da garagem' : 'Empréstimo');
   if (e.resto){
     c.classList.add(e.atr ? 'atr' : 'own');
@@ -1501,6 +1513,7 @@ function shopRefoca(g, foco){
 }
 function buildShop(){ const g = $('shop-grid'), st = shopTopo || !g ? 0 : (g.scrollTop || 0), foco = shopFoco(g); shopTopo = false; buildShopTela(); if (g){ g.scrollTop = st; shopRefoca(g, foco); } manualBolinha(); }
 function buildShopTela(){
+  iconeVez++;
   const grid = $('shop-grid');
   clearEl(grid);
   manualLoja();
