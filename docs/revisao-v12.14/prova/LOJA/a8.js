@@ -1,0 +1,4 @@
+const {jogo,abre,todos,txt}=require('./base.js');
+{ const H=jogo('avenida',{bank:99999,cap:9,salao:{ponto:'avenida'}}),{g,L,els}=H; while(g.lugaresTot+4<=g.ponto.lugares&&g.buyMesa(4)); g.notaSave(5); g.guardarMesa(0);
+ const n=()=>g.save.salao.mesas.length+g.estoque.length; console.log('Avenida: mesas',n(),'lugares',g.lugaresTot); const b=g.save.bank; g.mudarPonto(); console.log('Terraço: mesas',n(),'lugares',g.lugaresTot,'caixa mudou',g.save.bank-b,'(mudança 5000; o resto é a venda das mesas)'); const b1=g.save.bank; let k=0; while(g.desfazerSalao()) k++; console.log('Desfazer x'+k+': mesas',n(),'lugares',g.lugaresTot,'de',g.ponto.lugares,'| devolveu dinheiro?',g.save.bank-b1);
+ const r=L.normSave(JSON.parse(JSON.stringify(g.save))); console.log('recarregado: lugares',L.salaoLugares?L.salaoLugares(r.salao.mesas):'?','mesas',r.salao.mesas.length+(r.salao.estoque||[]).length); g.guardarMesa&&0; }

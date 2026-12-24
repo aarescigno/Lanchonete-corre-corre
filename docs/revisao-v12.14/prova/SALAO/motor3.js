@@ -1,0 +1,4 @@
+const {jogo,dia}=require('./base.js');
+const H=jogo('industrial',{dia:40,daniCursos:{barista:1,cafe:1},equipe:{tonhao:4,dani:4,daniTasks:['cafe']},up:{bandeja:true}}); const {g,L}=H; dia(H);
+const grp=g.spawn({type:'motorista',color:0,vip:false}); grp.cafePede=true; const t=g.tables[0]; g.seatGroup(grp,t); grp.path=[]; g.update(0.05); grp.doces=[]; grp.cafes=[]; grp.vontadeFeita=true; grp.setState('eating'); grp.timer=0;
+let last=''; for(let i=0;i<1400;i++){ g.update(0.05); const s=[grp.state,'coffee='+grp.coffee,'cafePede='+grp.cafePede,'suco='+grp.juicePending,'d='+grp.docesFalta,'c='+grp.cafesFalta,'dr='+grp.drinksFalta,'daniCoffee='+grp.daniCoffee,'hearts='+grp.hearts,'dani='+(g.dani.task&&g.dani.task.type)+' '+g.dani.hands.map(h=>h.kind)].join(' '); if(s!==last){ last=s; console.log((i*.05).toFixed(1),s); } if(grp.state==='leaving') break; }

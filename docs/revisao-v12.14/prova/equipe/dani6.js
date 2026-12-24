@@ -1,0 +1,2 @@
+const load=require('/home/user/Lanchonete-corre-corre/tests/harness.js'); const {g,L}=load({historia:true});
+for(const lista of [['cafe','doce'],['pratos','lavar','cafe','doce']]){ g.mode='carreira'; g.save=L.normSave({histV:1,capV:6,cap:9,dia:40,bank:90000,v10:1,tonDeg:1,equipe:{tonhao:4,dani:2,joca:2},salao:{ponto:'avenida'},daniCursos:{confCaseira:1}}); g.save.equipe.daniTasks=lista.slice(); g.up=g.save.up; g.up.confCaseira=true; const a=g.dani.tasks.join(); g.save.equipe.cami=1; console.log('Cami posta direto na equipe:',a,'→',g.dani.tasks.join()); }

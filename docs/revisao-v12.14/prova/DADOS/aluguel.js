@@ -1,0 +1,2 @@
+const src=require('fs').readFileSync('provas.js','utf8'); eval(src.slice(0,src.indexOf("console.log('--- 1")).replace('const H','var H'));
+['industrial','avenida','terraco'].forEach(p=>{ const {g,L,E,sv,els}=novo(p); g.shopNext=sv.dia; E('game.state="shop"'); E('buildShop')(); const tela=els['shop-folha'].textContent; g.startDay(sv.dia); g.begin(); for(let k=0;k<20000&&!g.result;k++) g.update(0.1); const r=g.result; console.log(p,'\n  lojinha:',tela,'\n  fim do dia: contas',r.contas,'(aluguel',r.aluguel+')'); });

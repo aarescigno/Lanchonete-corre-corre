@@ -1,0 +1,5 @@
+const load=require('/home/user/Lanchonete-corre-corre/tests/harness.js'); const {g,L}=load({historia:true}); const av=L.PONTOS.find(p=>p.id==='avenida');
+g.mode='carreira'; g.save=L.normSave({histV:1,capV:6,cap:8,dia:30,maxDay:30,bank:90000,v10:1,tonDeg:1,conversa:null,equipe:{tonhao:4,dani:2,joca:4,jocaTasks:['suco','lixo','lavar']},salao:{ponto:'industrial'},daniCursos:{confCaseira:1},up:{maquina:true},libera:{confeitaria:2,joca:2,cami:2,anselmo:2}}); g.up=g.save.up; g.up.confCaseira=true; g.up.maquina=true; g.tablesKey=''; g.buildTables(); g.goShop(30);
+console.log('industrial: Joca faz',g.joca.tasks.join()); g.trocaPonto(av); g.goShop(31); console.log('na Avenida (a máquina ficou para trás): faz',g.joca.tasks.join(),'| guardadas',g.save.equipe.jocaTasks.join());
+console.log('marca Recolher',g.toggleJocaTask('pratos'),'→ faz',g.joca.tasks.join(),'| guardadas',g.save.equipe.jocaTasks.join());
+g.save=L.normSave(JSON.parse(JSON.stringify(g.save))); g.up=g.save.up; console.log('recarregou a página: faz',g.joca.tasks.join(),'| guardadas',g.save.equipe.jocaTasks.join());

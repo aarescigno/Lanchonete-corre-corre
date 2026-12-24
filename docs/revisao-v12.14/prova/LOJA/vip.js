@@ -1,0 +1,2 @@
+const {jogo}=require('./base.js'); const H=jogo('avenida',{}),{g}=H; g.save.divulga='boca'; g.resetDay(10); const r=[]; for(let i=0;i<60;i++){ let v=0,n=0; for(let k=0;k<40;k++) g.buildSchedule(g.day).forEach(s=>{ n++; if(s.vip) v++; }); r.push(v/n*100); }
+r.sort((a,b)=>a-b); const m=r.reduce((a,x)=>a+x,0)/r.length; console.log('60 medidas de 40 agendas: média',m.toFixed(1)+'%','min',r[0].toFixed(1),'max',r[59].toFixed(1),'acima de 37%:',r.filter(x=>x>=37).length,'| grupos por agenda',(g.buildSchedule(g.day).length));

@@ -1,0 +1,4 @@
+const src=require('fs').readFileSync('provas.js','utf8'); eval(src.slice(0,src.indexOf("console.log('--- 1")).replace('const H','var H'));
+const txt=e=>[e.textContent||''].concat((e.children||[]).map(txt)).join(' ');
+['garagem','industrial','avenida','terraco'].forEach(p=>{ const {g,L,E,sv,els}=novo(p); g.shopNext=sv.dia; E('game.state="shop"'); const v=s=>{ (L.setShopTab?L.setShopTab(s):E('(s=>{shopTab=s})')(s)); E('buildShop')(); return txt(els['shop-grid']); };
+ const m=(t,r)=>(t.match(r)||['(nao achou)'])[0]; const a=v('divulga'), b=v('salao'); console.log(p,'| cartao:',m(a,/Luz e gás: R\$ [\d.]+ por dia/),'| editor:',m(b,/aluguel R\$ [\d.]+ por dia|sem aluguel/),'+',m(b,/Luz e gás: R\$ [\d.]+ por dia/),'| luz e gas de verdade:',L.contasDia?L.contasDia(g.tables,g.ponto)-g.ponto.aluguel:E('contasDia(game.tables,game.ponto)')-g.ponto.aluguel); });
