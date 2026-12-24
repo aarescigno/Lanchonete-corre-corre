@@ -1060,7 +1060,7 @@ function sucoPreco(ponto){ return PRECO_BEB.suco[(ponto || PONTOS[0]).id] || PRE
 /* o custo do copo de suco da mesa: INGRED.suco (R$ 3, o da Garagem) na mesma proporção do preço */
 function sucoIngred(ponto){ return Math.round(INGRED.suco * sucoPreco(ponto) / JUICE.price); }
 /* valor de cada bebida; jogar uma na lixeira custa metade dele (a da espera, 'suco', vale o preço da BEBIDA_ESPERA) */
-const DRINK_PRICE = { coffee:PRECO_BEB.cafe.garagem, juice:JUICE.price, doce:9, pote:9, cafeesp:10, drink:42 };   // v9.2: o doce (e o pote da marmita) também custa o preço se for para o lixo (metade); v12.7: os valores da Garagem (no jogo, cada ponto tem o seu: cafePreco, sucoPreco, docePreco, cafePrecoDe, drinkPreco)
+const DRINK_PRICE = { coffee:PRECO_BEB.cafe.garagem, juice:JUICE.price, doce:9, cafeesp:10, drink:42 };   // v9.2: o doce também custa o preço se for para o lixo (metade); v12.7: os valores da Garagem (no jogo, cada ponto tem o seu: cafePreco, sucoPreco, docePreco, cafePrecoDe, drinkPreco)
 /* bebida da espera (v7.5, melhoria no lugar da Água saborizada; o que se serve vem do ponto, BEBIDA_ESPERA): `pede` s
    depois de chegar ao lugar lá fora, o grupo pede 1 copo por pessoa; a Bia (ou a Dani) pega na estação e entrega,
    e quem bebe perde a paciência da espera `slow` mais devagar. Quem sai da espera antes cancela o que não foi pego */

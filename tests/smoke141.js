@@ -1,4 +1,4 @@
-// v12.14.5: as cenas e a leveza (etapa 24f). Spec: docs/spec-v12.14.5.md. CA1 a CA10 (o CA11 é a captura shot_v12_14_5.js).
+// v12.14.5: as cenas e a leveza (etapa 24f). Spec: docs/spec-v12.14.5.md. CA1 a CA7, CA9 e CA10 (o CA11 é a captura shot_v12_14_5.js).
 const fs=require('fs'), path=require('path');
 const load=require('./harness.js');
 let fails=0,total=0; const ok=(c,m)=>{ total++; if(!c){fails++;console.log('FAIL:',m);} else console.log('ok  :',m); };
@@ -56,14 +56,7 @@ bloco('CA7',()=>{ const H=jogo('garagem'), {g,L,ctx}=H; comTela(H); const chamad
   const com9=chamadas.filter(a=>a.length===9);
   ok(com9.length===2 && com9.every(a=>a[7]<960 && a[8]<600 && a[3]<960),'CA7: o brilho da mesa copia só o pedaço dela ('+com9.length+' cópias, '+(com9[0]&&Math.round(com9[0][3])+'×'+Math.round(com9[0][4]))+')'); });
 
-bloco('CA8',()=>{ const H=jogo('garagem'), {g,L,ctx}=H; comTela(H); let chao=0; const CIM='#C9C4B9';
-  ctx.fillRect=function(x,y,w,h){ if(ctx.fillStyle===CIM && y===90 && h===450) chao++; };
-  const n=()=>{ const a=chao; L.render(g,ctx); return chao-a; };
-  ok(n()===1,'CA8: no 1º render o chão é pintado'); ok(n()===0,'CA8: no 2º, não');
-  ctx.canvas={ width:1220, height:600 }; ok(n()===1 && n()===0,'CA8: trocar o tamanho do canvas pinta de novo, uma vez');
-  const P=L.PONTOS.find(p=>p.id==='industrial'); g.save.salao.ponto='industrial'; g.tablesKey=''; g.buildTables(); g.ponto=P;
-  let ind=0; ctx.fillRect=function(x,y,w,h){ if(y===90 && h===450 && w===L.LAYOUT.W) ind++; };
-  L.render(g,ctx); const um=ind; L.render(g,ctx); ok(um===1 && ind===um,'CA8: trocar de ponto pinta o chão novo, uma vez ('+um+', '+ind+')'); });
+// (CA8, o cenário parado, saiu com a regra 5: mudava pixels; ver Desvios da spec)
 
 bloco('CA9',()=>{ const H=jogo('terraco'), {g,L,els}=H; let canvas=0; const raw=H.doc.createElement; H.doc.createElement=t=>{ if(t==='canvas') canvas++; return raw(t); };
   g.goShop(DIA.terraco); L.setShopGrupo('lanchonete'); L.setShopTab('cardapio'); const a=canvas; ok(a>0,'CA9: a seção Cardápio desenha os ícones ('+a+' canvas)'); canvas=0;

@@ -325,7 +325,7 @@ class Waitress {
       const fora = lixo;
       fora.forEach(h => this.hands.splice(this.hands.indexOf(h), 1));
       g.addTrash(fora.length);
-      const fine = fora.reduce((v,h) => v + (h.kind === 'suco' ? g.bebida.preco : h.kind === 'doce' ? docePreco(g.up) : h.kind === 'cafeesp' ? cafePrecoDe(h.id, g.ponto) : h.kind === 'drink' ? drinkPreco(g.up) : h.kind === 'coffee' ? cafePreco(g.ponto) : h.kind === 'juice' ? sucoPreco(g.ponto) : h.kind === 'pote' ? docePreco(g.up) : DRINK_PRICE[h.kind]) / 2, 0);
+      const fine = fora.reduce((v,h) => v + (h.kind === 'suco' ? g.bebida.preco : h.kind === 'doce' ? docePreco(g.up) : h.kind === 'cafeesp' ? cafePrecoDe(h.id, g.ponto) : h.kind === 'drink' ? drinkPreco(g.up) : h.kind === 'coffee' ? cafePreco(g.ponto) : h.kind === 'juice' ? sucoPreco(g.ponto) : DRINK_PRICE[h.kind]) / 2, 0);
       g.addMoney(-fine);
       g.stats.trash += fora.length;
       fora.forEach(h => { if (h.kind === 'drink' && h.group && h.group.seated && h.group.drinksFalta > 0) g.drinkQ.push({ grp:h.group, id:h.id }); });   // v12.14.2: o pedido volta para a fila do Anselmo
