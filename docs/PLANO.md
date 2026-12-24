@@ -17,10 +17,9 @@ Origem: retorno do Renan Martorelli (beta-tester) e conversa com o Arthur (15/10
 |---|---|---|---|
 | 5 | ~~Modo História, parte 1~~: juntou-se à 2f e aos capítulos da 3a, 3b e 4a (28/10) | — | — |
 | 14b | O bot humano, calibrado pelos relatórios | — (testes) | depois dos relatórios dos testers |
-| 22 | Os upgrades do Anselmo | v12.13.3 | feita em 04/12 (`docs/spec-v12.13.3.md`; `smoke134`; `anselmoCursoPreco`, `UPGRADES.balcaoDrinks` e `balcaoV` no save) |
 | 23a | Pernas, clientes marcantes e o "?" sempre aberto | v12.13.4 | feita em 23/12 (`docs/spec-v12.13.4.md`; `smoke135`; `CHEGADA`, `vipPlaca`) |
 | 23b | Uma ficha para cada item da lojinha | v12.14 | feita em 23/12 (`docs/spec-v12.14.md`; `smoke136`; `manualTracosItem`, abas Cursos e Luxo) |
-| 24a | A bateria de testes mais rápida e mais atenta | — (testes) | planejada em 24/12 |
+| 24a | A bateria de testes mais rápida e mais atenta | — (testes) | feita em 24/12 (`smoke3`, `42`, `72`; `run_all.sh` em paralelo, `ferramentas/confere.py`) |
 | 24b | A campanha que não se perde | v12.14.1 | spec aprovada (`docs/spec-v12.14.1.md`) |
 | 24c | O dia sem tropeços | v12.14.2 | spec aprovada (`docs/spec-v12.14.2.md`) |
 | 24d | A lojinha e os textos certos | v12.14.3 | spec aprovada (`docs/spec-v12.14.3.md`) |
@@ -103,17 +102,6 @@ Pedido do usuário em 17/11: o bot joga "bem demais, melhor do que gente". Os al
 
 ## Etapa 24 — A revisão completa da v12.14 (24a, testes; 24b a 24f, v12.14.1 a v12.14.5)
 Pedido do usuário em 23/12: revisar todo o código atrás de bugs e melhoras. Dez áreas lidas e conferidas; decisões fechadas com ele em 24/12. Os consertos estão quase todos prontos e testados juntos em `docs/revisao-v12.14/consertos/` (um conjunto por versão, aplicado pelo `aplica.py`). **Ordem fixa:** 24a, 24b, 24c, 24d, 24e, 24f, uma por sessão; cada conjunto conta com o anterior já aplicado.
-
-### 24a — A bateria de testes mais rápida e mais atenta (sem versão nem spec: só `tests/` e `ferramentas/`)
-- **`tests/run_all.sh` em paralelo:** os smokes com `xargs -P "$(nproc)"`, cada um com a saída num arquivo temporário; no fim, o mesmo resumo de hoje, na ordem de sempre, e o mesmo código de saída. Medido com 4 ao mesmo tempo: 48 s.
-- **`--tudo` acusa o `menu_fit.py`:** se ele falhar ou nem rodar (sem o playwright de Python), sai com 1 e diz por quê. Hoje sai com 0.
-- **`ferramentas/confere.py`**, chamado pelo `run_all.sh`, falha com: função declarada duas vezes em `src/*.js` (`^function nome(` no começo da linha, todas as partes juntas) e código engolido por `//` (a busca pronta está em `docs/revisao-v12.14/consertos/engolido.py`). Duas exceções escritas no alto, cada uma com a etapa que a tira: `drawCampainha` (24e) e a linha do gol em `16-jogo.js` (24c).
-- **`smoke3`** (linha 134; falha à toa em 2%): contar `g.groups.length` nas chegadas do Turno sem fim e, para o grupo bravo, esperar alguém na fila sem o limite de 400 passos.
-- **`smoke42`** (linha 81): `k<40` vira `k<400`. **`smoke72`** (linha 83): a faixa de 20% a 30% dos VIPs exigentes vira 18% a 32% (deu 19,8% uma vez em 400).
-- **`menu_fit.py`:** mais dois tamanhos em pé, (390,844) e (360,740), só para o menu e a lojinha. Eles falham até a 24b: deixe os dois numa lista `EM_PE` que só avisa, e a 24b os passa para a lista principal.
-- **Pronto quando:** `run_all.sh` verde 5 vezes seguidas; `smoke3` e `smoke42`, 30 vezes cada; uma função repetida de propósito em `src/` faz o `run_all.sh` sair com 1 (desfaça depois). Registre no `docs/TESTES.md`.
-
-**Modelo:** Sonnet, esforço baixo (tudo definido e localizado)
 
 ### 24b a 24f
 - **24b, v12.14.1** (`docs/spec-v12.14.1.md`): versões antigas sem link, toque duplo, atualizar sem internet, tarefas da equipe na mudança de ponto, som lembrado, voltar do Android. **Modelo:** Sonnet, esforço médio.

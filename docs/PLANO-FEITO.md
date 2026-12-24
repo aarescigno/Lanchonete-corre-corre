@@ -2177,3 +2177,14 @@ Retorno do usuário em 03/12: o Anselmo é lento na Avenida e faz perder cliente
 - **23b, v12.14** (`docs/spec-v12.14.md`): uma ficha do Manual para cada item da lojinha, com níveis em bolinhas. **Modelo:** Sonnet, esforço médio.
 
 ---
+
+### 24a — A bateria de testes mais rápida e mais atenta (sem versão nem spec: só `tests/` e `ferramentas/`)
+- **`tests/run_all.sh` em paralelo:** os smokes com `xargs -P "$(nproc)"`, cada um com a saída num arquivo temporário; no fim, o mesmo resumo de hoje, na ordem de sempre, e o mesmo código de saída. Medido com 4 ao mesmo tempo: 48 s.
+- **`--tudo` acusa o `menu_fit.py`:** se ele falhar ou nem rodar (sem o playwright de Python), sai com 1 e diz por quê. Hoje sai com 0.
+- **`ferramentas/confere.py`**, chamado pelo `run_all.sh`, falha com: função declarada duas vezes em `src/*.js` (`^function nome(` no começo da linha, todas as partes juntas) e código engolido por `//` (a busca pronta está em `docs/revisao-v12.14/consertos/engolido.py`). Duas exceções escritas no alto, cada uma com a etapa que a tira: `drawCampainha` (24e) e a linha do gol em `16-jogo.js` (24c).
+- **`smoke3`** (linha 134; falha à toa em 2%): contar `g.groups.length` nas chegadas do Turno sem fim e, para o grupo bravo, esperar alguém na fila sem o limite de 400 passos.
+- **`smoke42`** (linha 81): `k<40` vira `k<400`. **`smoke72`** (linha 83): a faixa de 20% a 30% dos VIPs exigentes vira 18% a 32% (deu 19,8% uma vez em 400).
+- **`menu_fit.py`:** mais dois tamanhos em pé, (390,844) e (360,740), só para o menu e a lojinha. Eles falham até a 24b: deixe os dois numa lista `EM_PE` que só avisa, e a 24b os passa para a lista principal.
+- **Pronto quando:** `run_all.sh` verde 5 vezes seguidas; `smoke3` e `smoke42`, 30 vezes cada; uma função repetida de propósito em `src/` faz o `run_all.sh` sair com 1 (desfaça depois). Registre no `docs/TESTES.md`.
+
+**Modelo:** Sonnet, esforço baixo (tudo definido e localizado)

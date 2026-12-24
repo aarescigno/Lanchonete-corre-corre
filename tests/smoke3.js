@@ -131,7 +131,8 @@ function mkStub(o){
   g.elapsed=6000; g.kitchen.queue=[]; Math.random=()=>0; g.kitchen.submit(tk); const t1=g.kitchen.queue[0].time; Math.random=orig; ok(Math.abs(t1-4*1.25)<1e-6,'teto +25%');
   g.elapsed=0; g.kitchen.queue=[];
   // chegadas contínuas
-  let guard=0; while(g.queue.length<1&&guard++<400) g.update(0.05); ok(g.queue.length>=1,'chegadas contínuas');
+  let guard=0; while(g.groups.length<1&&guard++<400) g.update(0.05); ok(g.groups.length>=1,'chegadas contínuas');
+  guard=0; while(g.queue.length<1&&guard++<20000) g.update(0.05);   // o 1º grupo pode ser entregador (fila de retirada): espera alguém na fila
   // cliente bravo tira 1 estrela
   const q=g.queue[0]; q.hearts=1; q.patLeft=0.01; g.update(0.1); ok(g.stars===4,'bravo: 5 -> 4 estrelas');
   // não coube tira 1 estrela

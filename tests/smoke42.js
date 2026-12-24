@@ -78,7 +78,7 @@ const html=fs.readFileSync(__dirname+'/../lanchonete.html','utf8');
 
 // ---------- 4. a clientela ----------
 { const H=jogo(6,'avenida'), {g,L}=H; g.save.divulga='boca'; g.resetDay(10);
-  const conta=(game,res)=>{ for(let k=0;k<40;k++){ const sc=game.buildSchedule(game.day); sc.forEach(s=>{ res.tipos[s.type]=(res.tipos[s.type]||0)+1; res.n++; if(s.vip) res.v++; }); } return res; };
+  const conta=(game,res)=>{ for(let k=0;k<400;k++){ const sc=game.buildSchedule(game.day); sc.forEach(s=>{ res.tipos[s.type]=(res.tipos[s.type]||0)+1; res.n++; if(s.vip) res.v++; }); } return res; };
   const ra=conta(g,{ tipos:{}, v:0, n:0 });
   const G=jogo(4,'garagem').g; G.save.divulga='boca'; G.resetDay(10); const rg=conta(G,{ tipos:{}, v:0, n:0 });
   ok(ra.tipos.negocios>0 && ra.tipos.negocios/ra.n>0.08 && ra.tipos.negocios/ra.n<0.22,'Avenida: o almoço de negócios aparece (peso 1,5 de 7,5; ~15% porque o VIP troca de tipo)');
