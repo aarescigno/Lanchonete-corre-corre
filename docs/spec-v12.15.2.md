@@ -14,9 +14,12 @@ Quem levou uma personagem até o fim vê isso na ficha dela.
 - **Save:** nada muda.
 - **Texto da lista de Versões:** "A Bia e quem da equipe chegam ao máximo ganham uma estrela dourada na ficha."
 
+**As pernas dos músicos** (retorno de 30/12, depois da v12.15.1: o corpo flutuava acima delas): o quadril liga o tronco às pernas no trio e no músico do couvert; no pianista, as pernas saem de baixo da banqueta.
+
 ## Critérios de aceite
 - **CA1** Cada uma das 6 fichas, no máximo, tem a estrela → `smoke146` (1)
 - **CA2** Um nível abaixo, ou a Dani e o Joca sem um curso, não tem → `smoke146` (2)
+- **CA4** No trio e no músico, não há vão entre o tronco e os sapatos → conferência por pixel (sem olhar captura)
 - **CA3** A Bia tem com todos os itens dela, e não tem faltando um → `smoke146` (3)
 
 ## Testes

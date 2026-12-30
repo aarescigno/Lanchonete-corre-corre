@@ -742,18 +742,20 @@ function drawNotas(ctx,x,y,tm,n){
 function drawPianista(ctx,g,tm){
   const P = TERRACO.piano, x = P.x0 + 60, y = P.y0 + 98, k = RM ? 0 : Math.sin(tm * 6);
   const fl = g.eggP ? g.eggP('pianista') : 0, f2 = fl && !RM ? 2 : 1;   // v12.12.1: o floreio dos 5 toques: o dobro de balanço e o triplo de notinhas
-  drawPernasBanco(ctx,PIANISTA_LOOK.pants,x,y + 2,P.y0 + 115,8);   // antes do corpo: aparecem por baixo da banqueta
+  drawPernasBanco(ctx,PIANISTA_LOOK.pants,x,P.y0 + 106,P.y0 + 115,8);   // saem de baixo da banqueta (o quadril está em cima dela)
   drawPerson(ctx,PIANISTA_LOOK,x,y,{ sit:true, back:true, shirt:'#1B1B22', mood:0, bob:RM ? 0 : Math.sin(tm * 2.4) * 0.8 * f2, bracoE:[[-15,-26],[-8 + k * 2.5,-39]], bracoD:[[15,-26],[8 - k * 2.5,-39]] });
   drawNotas(ctx,x + 8,y - 78,tm,fl ? 9 : 3);
   if (fl && RM) eggCoracao(ctx,x - 6,y - 52);
 }
-/* v12.15.1: as pernas de quem toca sentado: os joelhos à frente, as canelas até o chão e os sapatos no piso. (x: o meio; y0: o quadril; y1: o chão; ab: a abertura dos joelhos) */
-function drawPernasBanco(ctx,calca,x,y0,y1,ab){
+/* v12.15.1: as pernas de quem toca sentado: os joelhos à frente, as canelas até o chão e os sapatos no piso. (x: o meio; y0: onde começa; y1: o chão; ab: a abertura dos joelhos; quadril: v12.15.2, a
+   base que liga as pernas ao tronco, para quem é visto de frente) */
+function drawPernasBanco(ctx,calca,x,y0,y1,ab,quadril){
   [-1,1].forEach(d => {
     const px = x + d * (ab || 5);
     rr(ctx,px - 3.5,y0,7,y1 - y0 - 1,3); fs(ctx,calca,2);
     ell(ctx,px + d * 0.8,y1,5,2.6); fs(ctx,'#2c2a26',1.6);
   });
+  if (quadril){ rr(ctx,x - 13,y0 - 1,26,10,4); fs(ctx,calca,2); }
 }
 function drawTrio(ctx,g,tm){
   const yb = 398, K = 0.8, mv = RM ? 0 : 1;   // menores e no fim do chão, para não cobrir as cadeiras das mesas de baixo
@@ -765,7 +767,7 @@ function drawTrio(ctx,g,tm){
     ell(ctx,x,y - 17,12,4); fs(ctx,'#6B452B',2);
     const cello = q.inst === 'violoncelo';
     drawPerson(ctx,q.look,x,y - 26,{ sit:true, shirt:q.shirt, mood:0, bob:mv * Math.sin(tm * 2 + i) * 0.8 * f2 });
-    drawPernasBanco(ctx,q.look.pants,x,y - 19,y,cello ? 9 : 5);
+    drawPernasBanco(ctx,q.look.pants,x,y - 27,y,cello ? 9 : 5,true);   // o tronco termina em y - 26
     ctx.save(); ctx.translate(x,y - 26); ctx.lineCap = 'round';
     if (cello){   // o violoncelo entre os joelhos, o arco na horizontal
       ctx.strokeStyle = '#5A3A1E'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(1,-6); ctx.lineTo(1,-34); ctx.stroke();
@@ -1717,7 +1719,7 @@ function drawMusico(ctx,g,tm){
   ell(ctx,x,y-17,13,4); fs(ctx,PAL.madeira,2);
   const fl = g.eggP ? g.eggP('musico') : 0;   // v12.12.1: o floreio dos 5 toques: o dobro de balanço e 6 notinhas no lugar de 2
   drawPerson(ctx,m.look,x,y-26,{ sit:true, shirt:m.shirt, mood:0, bob: RM ? 0 : Math.sin(tm*4)*(fl ? 2 : 1) });
-  drawPernasBanco(ctx,m.look.pants,x,y-19,y);
+  drawPernasBanco(ctx,m.look.pants,x,y-27,y,5,true);
   ctx.save(); ctx.translate(x+2,y-24);
   if (m.inst === 'sanfona'){ rr(ctx,-14,-10,28,16,3); fs(ctx,PAL.formica,2); ctx.fillStyle = '#fff'; for (let i=0;i<4;i++) ctx.fillRect(-11+i*6,-7,3,10); }
   else { const big = m.inst === 'violao'; ctx.rotate(-0.5); ell(ctx,0,0,big?10:7,big?8:6); fs(ctx,'#B5733A',2); circ(ctx,0,0,big?3:2); ctx.fillStyle = PAL.tinta; ctx.fill(); rr(ctx,8,-2,big?22:16,4,1); fs(ctx,PAL.madeiraEsc,1.4); }
