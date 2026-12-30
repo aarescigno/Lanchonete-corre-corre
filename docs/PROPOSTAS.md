@@ -4,6 +4,13 @@ Registro das ideias e dos retornos de quem jogou, com o texto original, e de ond
 
 ---
 
+## 30/12 — usuário: os músicos sentados sem pernas, e as fichas da Equipe com spoiler
+- "os musicos no terraço continuam sem as pernas enquanto sentados"
+- "na descrição das personagens tem spoilers do que elas vão conseguir fazer no futuro, a Lia, por exemplo explica tudo o que ela vai conseguir fazer no futuro, não é legal para quem está descobrindo o jogo." Decisão: o texto da ficha cresce aos poucos.
+- Destino: v12.15.1 (`docs/spec-v12.15.1.md`).
+
+---
+
 ## 23/12 — usuário: a revisão completa do código, e os postezinhos
 > "Agora que está com opus 5.6 e promoção de reset até natal, prepare um Spec de revisão completa de todo o código por possíveis melhoras e bugs com base em tudo já discutido."
 
