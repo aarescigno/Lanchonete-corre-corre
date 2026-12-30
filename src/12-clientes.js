@@ -134,7 +134,7 @@ function normEquipe(e, ponto){
   const ct = Array.isArray(e.camiTasks) ? e.camiTasks.filter(t => BASICAS.indexOf(t) >= 0) : CAMI_PADRAO.slice(), cn = Math.round(+e.cami) || 0;   // v9.3: a Cami (0 ou 1 a 3) também só tem tarefa básica
   const an = Math.round(+e.anselmo) || 0;   // v9.5: o Anselmo (0, 2 ou 3), só na Avenida (no modo dev, em qualquer ponto)
   const li = Math.round(+e.lia) || 0;   // v10.2: a Lia (0 ou 1; v12.5: 0 a 3, o nível), só no Terraço (no modo dev, em qualquer ponto)
-  return { lia: li >= 1 && (ponto.nivel >= 4 || devLivre()) ? Math.min(li, STAFF.lia.levels.length - 1) : 0, anselmo: an >= 2 && (ponto.nivel >= 3 || devLivre()) ? Math.min(an, STAFF.anselmo.levels.length - 1) : 0, cami: cn >= 1 ? Math.min(cn, ponto.nivel >= 4 || devLivre() ? STAFF.cami.levels.length - 1 : 3) : 0, camiFila: e.camiFila !== false, camiTasks: ct.filter((t,i) => ct.indexOf(t) === i), camiModo: e.camiModo === 'mesas' ? 'mesas' : e.camiModo === 'tudo' ? 'tudo' : 'tarefas', joca: jn >= 2 ? Math.min(jn, STAFF.joca.levels.length - 1) : 0, jocaTasks: jt.filter((t,i) => jt.indexOf(t) === i), tonhao: clamp(Math.round(+e.tonhao)||0,0,STAFF.tonhao.levels.length - 1), dani: clamp(Math.round(+e.dani)||0,0,STAFF.dani.levels.length - 1), daniTasks: tasks.filter((t,i) => tasks.indexOf(t) === i), couvert: !!e.couvert && couvertOk(ponto), taxa: !!e.taxa && couvertOk(ponto), musica: musicaOk(ponto) ? clamp(Math.round(+e.musica) || 0, 0, TERRACO.musica.length - 1) : 0, tv: !!e.tv && ponto.nivel < 2, som: !!e.som && ponto.nivel < 2, tvs: ponto.nivel === 2 ? clamp(Math.round(+e.tvs) || 0, 0, INDUSTRIAL.tvs.modos.length - 1) : 0 };   // v9.1: as TVs são só da área industrial
+  return { lia: li >= 1 && (ponto.nivel >= 4 || devLivre()) ? Math.min(li, STAFF.lia.levels.length - 1) : 0, anselmo: an >= 2 && (ponto.nivel >= 3 || devLivre()) ? Math.min(an, STAFF.anselmo.levels.length - 1) : 0, cami: cn >= 1 ? Math.min(cn, ponto.nivel >= 4 || devLivre() ? STAFF.cami.levels.length - 1 : 3) : 0, camiFila: e.camiFila !== false, camiTasks: ct.filter((t,i) => ct.indexOf(t) === i), joca: jn >= 2 ? Math.min(jn, STAFF.joca.levels.length - 1) : 0, jocaTasks: jt.filter((t,i) => jt.indexOf(t) === i), tonhao: clamp(Math.round(+e.tonhao)||0,0,STAFF.tonhao.levels.length - 1), dani: clamp(Math.round(+e.dani)||0,0,STAFF.dani.levels.length - 1), daniTasks: tasks.filter((t,i) => tasks.indexOf(t) === i), couvert: !!e.couvert && couvertOk(ponto), taxa: !!e.taxa && couvertOk(ponto), musica: musicaOk(ponto) ? clamp(Math.round(+e.musica) || 0, 0, TERRACO.musica.length - 1) : 0, tv: !!e.tv && ponto.nivel < 2, som: !!e.som && ponto.nivel < 2, tvs: ponto.nivel === 2 ? clamp(Math.round(+e.tvs) || 0, 0, INDUSTRIAL.tvs.modos.length - 1) : 0 };   // v9.1: as TVs são só da área industrial
 }
 /* livro-caixa (v7.2): uma linha por dia jogado na carreira (os últimos CAIXA_MAX). As compras da lojinha
    (melhorias e salão) ficam em caixaPend e entram na linha do dia seguinte, junto com o saldo ao fim dele.
@@ -301,6 +301,8 @@ function normSave(s){
   if (dev){ const last = out.caixa[out.caixa.length - 1]; out.caixa = normCaixa(out.caixa.concat([{ d:last ? last.d : 1, dev, saldo:out.bank - devMaq - devDec }])); }
   if (devMaq){ const last = out.caixa[out.caixa.length - 1]; out.caixa = normCaixa(out.caixa.concat([{ d:last ? last.d : 1, dev:devMaq, devK:'maquina', saldo:out.bank - devDec }])); }
   if (devDec){ const last = out.caixa[out.caixa.length - 1]; out.caixa = normCaixa(out.caixa.concat([{ d:last ? last.d : 1, dev:devDec, devK:'decor', saldo:out.bank }])); }
+  // v12.15: os modos da Cami saíram (equipe.camiModo): o save antigo em "Ajuda em tudo" sem mesa marcada ganha as duas primeiras
+  if (s.equipe && s.equipe.camiModo === 'tudo' && !camiMesasN(out)) out.salao.mesas.slice(0, CAMI_MESAS_MAX).forEach(m => { m.cami = 1; });
   if (devCur){ out.bank += devCur; const last = out.caixa[out.caixa.length - 1]; out.caixa = normCaixa(out.caixa.concat([{ d:last ? last.d : 1, dev:devCur, devK:'cursos', saldo:out.bank }])); }   // v12.10: os cursos de outros pontos, de volta
   return out;
 }
@@ -348,7 +350,7 @@ class Table {
   constructor(d){
     this.id = d.id; this.cx = d.cx; this.cy = d.cy; this.seats = d.seats; this.color = d.color; this.toalha = !!d.toalha;
     this.hx = tableHalfW(d);
-    this.cami = !!d.cami;   // v9.6: mesa da Cami (modo "Minhas mesas")
+    this.cami = !!d.cami;   // v9.6: mesa da Cami
     this.open = false; this.group = null; this.dirty = false; this.dirtyN = 0; this.sujaT = 0;   // v10.1: sujaT = há quantos segundos está suja (o VIP exigente repara)
   }
   get free(){ return this.open && !this.group && !this.dirty; }
@@ -373,7 +375,6 @@ class Group {
   constructor(game, type, id, color, vip, s){
     const T = CUSTOMER_TYPES[type];
     this.game = game; this.id = id; this.type = type; this.T = T;
-    this.cami = false;   // v9.6: a Cami já cuidou de algo deste grupo (a Bia não pega o prato dele)
     this.size = randi(T.size[0], T.size[1]);
     this.color = color;
     this.vip = !!vip && VIP.types.includes(type);

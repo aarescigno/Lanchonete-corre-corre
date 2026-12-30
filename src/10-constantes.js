@@ -268,17 +268,15 @@ const JOCA_CURSOS = [
 ];
 const JOCA_HOME = { x:672, y:531 };
 /* v9.3, a Cami (atendimento; o Joca passa o bastão para ela na Avenida): chega no nível 1 e sobe só por curso (o salário sobe junto):
-   nível = 1 + cursos feitos. O 2º curso (v9.6) abre o modo "Minhas mesas": o jogador marca até CAMI_MESAS_MAX mesas como dela no editor do salão
-   (`salao.mesas[i].cami = 1`) e, no cartão, escolhe entre "Tarefas" e "Minhas mesas" (`equipe.camiModo`) */
+   nível = 1 + cursos feitos. v12.15: ela cuida da casa e cresce um passo por curso: os pratos (nível 3) e os drinks (4) das mesas dela (até CAMI_MESAS_MAX, marcadas
+   no editor do salão: `salao.mesas[i].cami = 1`) e a porta (5). Nunca anota pedido, leva comanda nem cobra */
 const CAMI_HOME = { x:498, y:530 };
 const CAMI_CURSOS = [
   { id:'agil', nome:'Atendimento ágil',     preco:400, nivel:3 },
   { id:'mesa', nome:'Atendimento de mesa',  preco:600, nivel:3, dep:'agil' },
-  { id:'salao', nome:'Atendimento de salão', preco:900, nivel:4, dep:'mesa' },   // v10.3: o topo do salão (nível 4) e o modo "Ajuda em tudo"
-  { id:'gerente', nome:'Gerência de salão', preco:1200, nivel:4, dep:'salao', cap:12 }   // v10.8: o nível 5 (só no Terraço, a partir do cap. 12): ela organiza a fila
+  { id:'salao', nome:'Atendimento de salão', preco:900, nivel:4, dep:'mesa' },   // v10.3: o topo do salão (nível 4); v12.15: os drinks das mesas dela
+  { id:'gerente', nome:'Gerência de salão', preco:1200, nivel:4, dep:'salao', cap:12 }   // v10.8: o nível 5 (só no Terraço, a partir do cap. 12): ela cuida da porta (v12.15: vai até o grupo e o leva)
 ];
-/* v10.3, modo "Ajuda em tudo" da Cami: em qualquer mesa ela faz o que a Bia não pegou, depois de `espera` segundos de espera */
-const CAMI_TUDO = { espera:3 };
 const ANSELMO_HOME = { x:650, y:118 };   // v9.5: atrás do balcão de drinks
 /* v10.3: os cursos do Anselmo (um por dia: save.anselmoCursos e anselmoCursoDia). v12.13.3: `festa` (só na Avenida; `ate:3` o tira da lojinha do nível 4 em diante) deixa o preparo mais rápido; `classica` (só no Terraço, sem pedir a de festa; `de` é o degrau de baixo, que dá desconto) mais rápido ainda; `autor` sobe o nível dele, troca os drinks e liga o carrinho de boas-vindas */
 const ANSELMO_CURSOS = [
@@ -304,15 +302,10 @@ function liaCfg(eq){ return eq && eq.lia > 0 ? STAFF.lia.levels[Math.min(eq.lia,
 const CAMI_MESAS_MAX = 2;   // v9.6: quantas mesas o jogador pode marcar como da Cami (v9.6.1: 3 → 2, rebalanceamento da 3b-7)
 /* v9.6: quantas mesas do salão estão marcadas como da Cami */
 function camiMesasN(save){ return ((save && save.salao && save.salao.mesas) || []).filter(m => m.cami).length; }
-/* v9.6: a Cami está no modo "Minhas mesas" (nível 3, o modo escolhido e pelo menos 1 mesa marcada)? */
-function camiModoMesas(save){
+/* v12.15: a Cami no nível que leva pratos (3 ou mais) e com pelo menos 1 mesa marcada */
+function camiComMesas(save){
   const eq = save && save.equipe;
-  return !!eq && eq.camiModo === 'mesas' && eq.cami > 0 && !!STAFF.cami.levels[eq.cami].mesas && camiMesasN(save) > 0;
-}
-/* v10.3: a Cami está no modo "Ajuda em tudo" (nível 4 e o modo escolhido)? */
-function camiModoTudo(save){
-  const eq = save && save.equipe;
-  return !!eq && eq.camiModo === 'tudo' && eq.cami > 0 && !!STAFF.cami.levels[eq.cami].tudo;
+  return !!eq && eq.cami > 0 && !!STAFF.cami.levels[eq.cami].mesas && camiMesasN(save) > 0;
 }
 function normCamiCursos(c){ const o = {}; CAMI_CURSOS.forEach(x => { if (c && c[x.id]) o[x.id] = 1; }); return o; }
 /* o nível dela pelos cursos: 1 + os feitos (o 2º só conta com o 1º) */
@@ -908,7 +901,7 @@ const STAFF = {
   // Joca (v9.2): o conhecido da Dani; entra na área industrial no nível 2 (R$ 65/dia desde a v10.5) e sobe até o 4, como ela; faz o básico da casa
   joca:    { levels:[ null, null, { speed:0.5, tasks:2, pay:65, xp:0 }, { speed:0.65, tasks:2, pay:78, xp:6 }, { speed:0.8, tasks:3, pay:90, xp:12 } ] },
   // Cami (v9.3): garçonete de rodízio que o Joca indica; entra na Avenida já rápida e fica com o básico. Sobe só por curso (CAMI_CURSOS)
-  cami:    { levels:[ null, { speed:0.9, tasks:3, pay:95 }, { speed:1.1, tasks:4, pay:115 }, { speed:1.25, tasks:4, pay:135, mesas:true }, { speed:1.35, tasks:4, pay:160, mesas:true, tudo:true }, { speed:1.35, tasks:4, pay:200, mesas:true, tudo:true, gerente:true } ] },   // v10.3: o nível 4 (curso de salão, só no Terraço); v10.8: o 5 (gerência)
+  cami:    { levels:[ null, { speed:0.9, tasks:3, pay:95 }, { speed:1.1, tasks:4, pay:115 }, { speed:1.25, tasks:4, pay:135, mesas:true }, { speed:1.35, tasks:4, pay:160, mesas:true, drinks:true }, { speed:1.35, tasks:4, pay:200, mesas:true, drinks:true, gerente:true } ] },   // v10.3: o nível 4 (curso de salão, só no Terraço); v10.8: o 5 (gerência); v12.15: mesas = pratos das mesas dela, drinks = os drinks delas, gerente = a porta
   // Anselmo (v9.5): coqueteleiro, só na Avenida; entra já no nível 2 (R$ 105/dia desde a v10.5), não faz tarefas da lista; o nível 3 vem dos cursos do Terraço (4a)
   anselmo: { levels:[ null, null, { speed:0.8, pay:105, xp:0 }, { speed:1.0, pay:150, xp:0 } ] },
   // Lia (v10.2): ajudante de cozinha, só no Terraço; com ela no dia todo pedido da cozinha leva `cook` × o tempo. Contratar é definitivo.
@@ -1155,8 +1148,8 @@ function plantaBoato(lista, dia){
   const l = normAvalCom(lista);
   return l.some(c => c.boato) ? l : normAvalCom(l.concat([{ d:dia, n:10, t:CRITICO.coment, k:'estudante', boato:true }]));
 }
-/* v10.8, a Cami gerente de salão (curso `gerente`, nível 5): a cada `passo` s senta o 1º grupo da fila (na ordem justa) parado há `espera` s ou mais, se há mesa livre em que caiba */
-const GERENTE = { espera:4, passo:0.5 };
+/* v10.8, a Cami gerente de salão (curso `gerente`, nível 5); v12.15: ela vai até o 1º grupo da fila parado há `espera` s ou mais, com mesa livre em que caiba, e o leva */
+const GERENTE = { espera:2 };
 const vipDish = grp => grp.exigente ? EXIGENTE.casa.preco : VIP.dish;
 function casaBoa(grp, game){ return !!grp.exigente && game.save.equipe.tonhao >= EXIGENTE.casa.nivel; }
 function vipCook(grp, game){ if (!grp.vip) return 1; return (grp.exigente ? (casaBoa(grp, game) ? EXIGENTE.casa.cookBom : EXIGENTE.casa.cook) : VIP.cook) * (game.up.louca ? LOUCA.cook : 1); }
@@ -1639,13 +1632,13 @@ const RELS_LS = 'lcc-relatorios';
 const RELS_MAX = 200;
 const TESTE_FORMATO = 3;   // o número do formato do relatório (1ª linha: LCC-TESTE 3; o 2 ganhou o tipo do aparelho, o 3 a linha Equipe)
 /* v12.4, o máximo do ponto (Game.maxDoPonto): o Teste e os Desafios trazem o que a campanha dá até o ponto da linha `cap` da DEV_CAPS e até o capítulo, tudo no nível mais alto. A equipe padrão (o que cada um faz sem
-   configurar), por ponto, no formato da equipe guardada do Teste (lcc-teste, chave eq-<id>): { dani:{ vem, tasks }, joca:{ vem, tasks }, cami:{ vem, modo:'tarefas'|'mesas'|'tudo', tasks }, anselmo:{ vem }, lia:{ vem } } (só quem o ponto tem; o Tonhão sempre vem).
+   configurar), por ponto, no formato da equipe guardada do Teste (lcc-teste, chave eq-<id>): { dani:{ vem, tasks }, joca:{ vem, tasks }, cami:{ vem, tasks }, anselmo:{ vem }, lia:{ vem } } (só quem o ponto tem; o Tonhão sempre vem).
    Joca na Avenida em diante: o café (espresso) é a vaga fixa dele, sem tarefa guardada */
 const TESTE_EQ_PADRAO = {
   garagem:    { dani:{ vem:1, tasks:['pratos', 'lavar', 'suco'] } },
   industrial: { dani:{ vem:1, tasks:['cafe', 'doce'] }, joca:{ vem:1, tasks:['lixo', 'lavar', 'pratos'] } },
-  avenida:    { dani:{ vem:1, tasks:['doce'] }, joca:{ vem:1, tasks:[] }, cami:{ vem:1, modo:'tarefas', tasks:['lixo', 'lavar', 'pratos', 'suco'] }, anselmo:{ vem:1 } },
-  terraco:    { dani:{ vem:1, tasks:['doce'] }, joca:{ vem:1, tasks:[] }, cami:{ vem:1, modo:'tarefas', tasks:['lixo', 'lavar', 'pratos', 'suco'] }, anselmo:{ vem:1 }, lia:{ vem:1 } }
+  avenida:    { dani:{ vem:1, tasks:['doce'] }, joca:{ vem:1, tasks:[] }, cami:{ vem:1, tasks:['lixo', 'lavar', 'pratos', 'suco'] }, anselmo:{ vem:1 } },
+  terraco:    { dani:{ vem:1, tasks:['doce'] }, joca:{ vem:1, tasks:[] }, cami:{ vem:1, tasks:['lixo', 'lavar', 'pratos', 'suco'] }, anselmo:{ vem:1 }, lia:{ vem:1 } }
 };
 const TESTE_PESSOAS = ['dani', 'joca', 'cami', 'anselmo', 'lia'];
 const TESTE_NOMES = { dani:'Dani', joca:'Joca', cami:'Cami', anselmo:'Anselmo', lia:'Lia' };
@@ -1667,8 +1660,8 @@ function testeTarefas(q, nv){
 }
 /* quantas tarefas a pessoa faz ao mesmo tempo no nível máximo do ponto (o café do Joca, com o espresso, ocupa 1 vaga fixa) */
 function testeVagas(q, nv, cap){ return STAFF[q].levels[testeNivelMax(q, nv, cap)].tasks - (q === 'joca' && nv >= 3 ? 1 : 0); }
-/* quem cuida das tarefas básicas com a equipe eq (o formato guardado): a Cami no modo "Tarefas", senão o Joca, senão a Dani (a regra do donoBasico) */
-function testeDono(eq){ return eq.cami && eq.cami.vem && eq.cami.modo === 'tarefas' ? 'cami' : eq.joca && eq.joca.vem ? 'joca' : eq.dani && eq.dani.vem ? 'dani' : null; }
+/* quem cuida das tarefas básicas com a equipe eq (o formato guardado): a Cami, senão o Joca, senão a Dani (a regra do donoBasico) */
+function testeDono(eq){ return eq.cami && eq.cami.vem ? 'cami' : eq.joca && eq.joca.vem ? 'joca' : eq.dani && eq.dani.vem ? 'dani' : null; }
 /* as tarefas da pessoa que ela de fato faz (as básicas, quando há outro dono, ficam guardadas e não valem: as da Dani e as do Joca) */
 function testeEfetivas(q, eq){ const x = eq[q]; return !x || !x.vem || !x.tasks ? [] : q === 'cami' ? x.tasks : q === 'joca' ? (testeDono(eq) === 'joca' ? x.tasks : []) : testeDono(eq) === 'dani' ? x.tasks : x.tasks.filter(t => BASICAS.indexOf(t) < 0); }
 function testeEqPadrao(t){ return JSON.parse(JSON.stringify(TESTE_EQ_PADRAO[pontoOf(DEV_CAPS[clamp(Math.round(+t.cap) || 1, 1, DEV_CAPS.length) - 1].ponto).id] || {})); }
@@ -1683,7 +1676,6 @@ function testeEqNorm(t, e){
       const ok = testeTarefas(q, nv), tk = Array.isArray(x.tasks) ? x.tasks : pad[q].tasks;
       o.tasks = tk.filter((id, i) => ok.indexOf(id) >= 0 && tk.indexOf(id) === i);
     }
-    if (q === 'cami') o.modo = x.modo === 'mesas' ? 'mesas' : x.modo === 'tudo' && nv >= 4 ? 'tudo' : 'tarefas';
     out[q] = o;
   });
   ['dani', 'joca', 'cami'].forEach(q => {   // o limite de vagas: só as tarefas que de fato vale contam, e as que sobram saem do fim da lista
@@ -2114,7 +2106,7 @@ const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.14.7';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.15';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */
@@ -2355,7 +2347,7 @@ const MANUAL = [
   { id:'e-emprata', aba:'equipe', quem:'tonhao', nome:'Empratamento', linha:'Prato caprichado na mesa de VIP: o VIP fica mais contente, deixa mais gorjeta e conta mais na nota.' },
   { id:'e-dani',    aba:'equipe', quem:'dani',    nome:'Dani', linha:'Cuida da louça, do lixo e das mesas sujas; depois, dos doces. A freguesia da área industrial sente falta de sobremesa.' },
   { id:'e-joca',    aba:'equipe', quem:'joca',    nome:'Joca', linha:'O básico da casa; depois, o café espresso e os cafés especiais. Na Avenida, a freguesia quer café de máquina.' },
-  { id:'e-cami',    aba:'equipe', quem:'cami',    nome:'Cami', linha:'Garçonete de rodízio: com cursos, cuida das mesas dela ou ajuda em todas.' },
+  { id:'e-cami',    aba:'equipe', quem:'cami',    nome:'Cami', linha:'Garçonete de rodízio: cuida da casa e, com cursos, das mesas dela e da porta.' },
   { id:'e-anselmo', aba:'equipe', quem:'anselmo', nome:'Anselmo', linha:'Coqueteleiro: só o balcão de drinks. Com os cursos, prepara mais rápido; no Terraço, coquetéis de autor.' },
   { id:'e-lia',     aba:'equipe', quem:'lia',     nome:'Lia', linha:'Cozinheira: começa no pré-preparo; com cursos, cuida das entradas e cria um prato dela.' },   // v10.2; v12.5
 
@@ -2398,7 +2390,7 @@ const MANUAL = [
   { id:'l-caixa',      aba:'lojinha', nome:'Caixa', linha:'O que entrou e o que saiu, dia a dia.' },
   { id:'l-barraca',    aba:'lojinha', nome:'Barraca junina', linha:'Só no dia da festa: comida de festa no cardápio. Na Avenida e no Terraço, o arraiá é mais chique.' },
   { id:'l-rosa',       aba:'lojinha', nome:'O molho da Rosa', linha:'O prato da casa ganha o molho da Rosa. Pegue pétalas no vaso antes de buscar o prato: só a Bia sabe pôr.' },   // v10.8
-  { id:'l-gerente',    aba:'lojinha', nome:'Gerência de salão', linha:'A Cami leva à mesa quem espera na porta. Dá para desligar no cartão dela.' },   // v10.8
+  { id:'l-gerente',    aba:'lojinha', nome:'Gerência de salão', linha:'A Cami recebe quem chega e leva até a melhor mesa. Dá para desligar no cartão dela.' },   // v10.8
 
   { id:'p-garagem',    aba:'lugares', sempre:true, nome:'Garagem da mãe da Bia', linha:'Onde tudo começou. Sem aluguel, freguesia do bairro.' },
   { id:'p-industrial', aba:'lugares', nome:'Área industrial', linha:'Perto das fábricas: turma no apito, motoristas e encomendas de marmita.' },
@@ -2488,7 +2480,7 @@ function manualOpcao(grupo, id, nome, linha, ico, bolas, o){ return manualItem(i
   const LINHAS = {
     'dani-confCaseira':['A Dani passa a fazer doces caseiros para a sobremesa.', ['Doces', 1, 3]], 'dani-confGourmet':['Doces gourmet na vitrine, mais caros.', ['Doces', 2, 3]], 'dani-confAlta':['Os doces finos do Terraço.', ['Doces', 3, 3]],
     'joca-espresso':['O Joca assume o café e serve espresso.', ['Cafés', 1, 2]], 'joca-cafesEsp':['Coado, prensa francesa e café gelado no cardápio.', ['Cafés', 2, 2]],
-    'cami-agil':['A Cami anda mais rápido e cuida de mais tarefas.', 2], 'cami-mesa':['A Cami cuida sozinha das mesas que você marcar no Salão.', 3], 'cami-salao':['A Cami ajuda em qualquer mesa que ficou esperando.', 4],
+    'cami-agil':['A Cami anda mais rápido e cuida de mais tarefas.', 2], 'cami-mesa':['A Cami também leva os pratos das mesas que você marcar no Salão.', 3], 'cami-salao':['A Cami também leva os drinks das mesas dela.', 4],
     'anselmo-festa':['O Anselmo prepara os drinks mais rápido.', ['Rapidez', 1, 2]], 'anselmo-classica':['O Anselmo prepara os drinks bem mais rápido.', ['Rapidez', 2, 2]], 'anselmo-autor':['Drinks criados por ele e o coquetel de boas-vindas na espera.', null],
     'lia-praca':['A Lia cuida das entradas, e a cozinha anda mais rápido.', ['Cozinha', 2, 2]], 'lia-autor':['A Lia cria um prato só dela, com feijão-manteiguinha.', null]
   };

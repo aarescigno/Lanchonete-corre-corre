@@ -134,9 +134,9 @@ function dicaDe(g){
     return { k:'sentar:' + grp.id, txt:'Arraste até a mesa', alvos:[queueRect(grp), tableRect(t)], arrasta:true };
   }
   if (!livre) return null;
-  const pl = g.kitchen.plates.find(p => p && mesaDe(p.group) && !p.group.cami);
+  const pl = g.kitchen.plates.find(p => p && mesaDe(p.group));
   if (pl && b.canTake('dish')){ const s = PLATE_SLOTS[pl.slot]; return { k:'prato:' + pl.id, txt:'Pegue o prato', alvos:[{ x:s.x - 22, y:s.y - 24, w:44, h:44 }] }; }
-  const quer = (estado, k, txt) => { const t = g.tables.find(t => t.group && t.group.state === estado && !t.cami); return t ? { k:k + ':' + t.id, txt, alvos:[tableRect(t)] } : null; };
+  const quer = (estado, k, txt) => { const t = g.tables.find(t => t.group && t.group.state === estado); return t ? { k:k + ':' + t.id, txt, alvos:[tableRect(t)] } : null; };
   const pede = b.canTake('ticket') && quer('wantOrder', 'anotar', 'Anote o pedido');
   if (pede) return pede;
   const conta = quer('wantBill', 'cobrar', 'Cobre a conta');

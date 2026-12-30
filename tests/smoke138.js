@@ -42,14 +42,14 @@ bloco('CA3',()=>{ for(const onde of ['balcao','bia','cami']){
 // ---------- CA4: o prato da casa com o molho da Rosa ----------
 bloco('CA4',()=>{ for(const rosa of [1,0]){
   const H=jogo('terraco',{ rosa, equipe:{ tonhao:3, cami:2 }, camiCursos:{ agil:1, gerente:1 } },40), {g}=H, k=g.kitchen;
-  const x=sentar(g,'casal'); x.grp.cami=true; x.grp.setState('ordered');
+  const x=sentar(g,'casal'); x.t.cami=true; x.grp.setState('ordered');
   const prato=casa=>{ k.plates=k.plates.map(()=>null); k.plates[0]={ id:++k.pid, table:x.t, group:x.grp, dish:x.grp.dish, slot:0, age:0, crit:false, q:3, vip:false, casa }; g.bia.acts=[]; g.bia.hands=[]; return k.plates[0]; };
+  // v12.15: a Bia leva o prato de qualquer mesa (também da Cami), menos o que a Cami já está indo buscar
   const p=prato(true), r=g.tapStation('plates',800,270);
-  if(rosa){ ok(r===true,'CA4 (4): com o molho, o toque pega o prato da casa da mesa da Cami');
-    g.bia.acts=[]; g.bia.perform({ type:'plate', pid:p.id }); ok(g.bia.hands.some(h=>h.kind==='dish'),'CA4 (4): a Bia sai com o prato'); }
-  else { ok(r===false,'CA4 (4): sem o molho, o toque é recusado'); g.bia.perform({ type:'plate', pid:p.id }); ok(!g.bia.hands.length,'CA4 (4): e a Bia não pega'); }
-  const q=prato(false), r2=g.tapStation('plates',800,270); g.bia.acts=[]; g.bia.perform({ type:'plate', pid:q.id });
-  ok(r2===false && !g.bia.hands.length,'CA4 (4): rosa '+rosa+': o prato comum da mesa da Cami é recusado'); } });
+  ok(r===true,'CA4 (4): rosa '+rosa+': o toque pega o prato da casa da mesa da Cami');
+  g.bia.acts=[]; g.bia.perform({ type:'plate', pid:p.id }); ok(g.bia.hands.some(h=>h.kind==='dish'),'CA4 (4): a Bia sai com o prato');
+  const q=prato(false); q.camiVai=true; const r2=g.tapStation('plates',800,270); g.bia.acts=[]; g.bia.perform({ type:'plate', pid:q.id });
+  ok(r2===false && !g.bia.hands.length,'CA4 (4): rosa '+rosa+': o prato que a Cami já foi buscar é recusado'); } });
 
 // ---------- CA5: o drink no lixo volta para a fila ----------
 bloco('CA5',()=>{ const H=jogo('avenida',{ equipe:{ tonhao:3, anselmo:2 } },40), {g}=H;

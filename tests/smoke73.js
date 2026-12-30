@@ -54,7 +54,7 @@ const fecha=(H,st,fat)=>{ const {g,els}=H; g.startDay(g.save.dia); els['btn-star
   d=faz(false,2); ok(d && !d.rosa && g.bia.petalas===2,'o prato comum não gasta pétala'); }
 
 // ---------- 4. os ajudantes não pegam o prato da casa (CA4) ----------
-{ const mk=(rosa)=>{ const H=jogo(12,{ rosa, equipe:{ tonhao:3, dani:2, cami:5, anselmo:2 }, camiCursos:{ agil:1, mesa:1, salao:1, gerente:1 } }), {g}=H; g.save.equipe.camiModo='tudo'; dia(H); const { grp }=sentar(g,'casal',true); const p=prato(g,grp,true,{ age:10 }); roda(g,3); return { g, p }; };
+{ const mk=(rosa)=>{ const H=jogo(12,{ rosa, equipe:{ tonhao:3, dani:2, cami:5, anselmo:2 }, camiCursos:{ agil:1, mesa:1, salao:1, gerente:1 } }), {g}=H; dia(H); const { grp, t }=sentar(g,'casal',true); g.save.salao.mesas[t.id-1].cami=1; t.cami=true; grp.tempos=null; const p=prato(g,grp,true,{ age:10 }); roda(g,3); return { g, p }; };
   const a=mk(0); ok(a.p.camiVai===true || a.g.cami.hands.some(h=>h.kind==='dish') || a.g.kitchen.plates.indexOf(a.p)<0,'(sem o molho a Cami pega o prato da casa)');
   const b=mk(1); ok(!b.p.camiVai && b.g.kitchen.plates.indexOf(b.p)>=0 && !b.g.cami.hands.some(h=>h.kind==='dish'),'com o molho, a Cami deixa o prato da casa para a Bia'); }
 
@@ -103,7 +103,7 @@ const fecha=(H,st,fat)=>{ const {g,els}=H; g.startDay(g.save.dia); els['btn-star
   ok(g.buyCamiCurso('gerente')===false,'cap. 11: não compra');
   const H2=jogo(12,sv), g2=H2.g, t12=loja(H2,'equipe','cami'); ok(/Curso de Gerência de salão/.test(t12) && /Comprar R\$ 1200/.test(t12) && /nível 4 de 5/.test(t12),'cap. 12: o curso de Gerência de salão aparece (R$ 1200) e o cartão diz "nível 4 de 5"');
   const cc=L.CAMI_CURSOS.find(x=>x.id==='gerente'); ok(cc && cc.preco===1200 && cc.nivel===4 && cc.dep==='salao' && cc.cap===12,'CAMI_CURSOS: gerente R$ 1200, nível 4, depois do de salão, cap. 12');
-  const lv=L.STAFF.cami.levels[5]; ok(lv && lv.speed===1.35 && lv.tasks===4 && lv.pay===200 && lv.mesas===true && lv.tudo===true && lv.gerente===true && L.STAFF.cami.levels.length===6,'STAFF.cami.levels[5]: o nível 5, R$ 200, gerente');
+  const lv=L.STAFF.cami.levels[5]; ok(lv && lv.speed===1.35 && lv.tasks===4 && lv.pay===200 && lv.mesas===true && lv.drinks===true && lv.gerente===true && L.STAFF.cami.levels.length===6,'STAFF.cami.levels[5]: o nível 5, R$ 200, gerente');
   const H3=jogo(12,{ equipe:{ tonhao:3, dani:2, anselmo:2, cami:3 }, camiCursos:{ agil:1, mesa:1 } }); ok(H3.g.buyCamiCurso('gerente')===false,'sem o curso de salão, não compra a gerência');
   const b0=g2.save.bank; ok(g2.buyCamiCurso('gerente')===true && g2.save.bank===b0-1200 && g2.save.equipe.cami===5 && g2.save.camiCursos.gerente===1,'compra: R$ 1200, a Cami vai ao nível 5');
   ok(L.camiNivelCursos(g2.save)===5 && L.payroll(g2.save.equipe,L.cursosPay(g2.save))>0,'(o nível pelos cursos é 5)');
@@ -115,15 +115,15 @@ const fecha=(H,st,fat)=>{ const {g,els}=H; g.startDay(g.save.dia); els['btn-star
 // ---------- 9. a fila organizada (CA9) ----------
 { const mk=(extra,fila)=>{ const H=jogo(12,Object.assign({ equipe:{ tonhao:3, dani:2, anselmo:2, cami:5, camiFila:fila!==false, camiTasks:['lixo'] }, camiCursos:{ agil:1, mesa:1, salao:1, gerente:1 } },extra||{})); dia(H); H.g.mode='carreira'; return H; };
   const fila=(g,type,cor)=>{ const grp=g.spawn({ type:type||'casal', color:cor==null?0:cor, vip:false, av:true }); return grp; };
-  { const H=mk(), {g}=H; const grp=fila(g); grp.stateT=3.9; roda(g,0.4); ok(grp.state==='queue','antes de 4 s parado, fica na fila'); grp.stateT=4.1; roda(g,0.6); ok(grp.state!=='queue' && !!grp.table,'depois de 4 s com mesa livre, a Cami senta o grupo sozinha');
-    ok(g.fx.some(f=>f.text && /^Mesa \d+!$/.test(f.text)),'sobe o texto "Mesa N!" (ela chama da porta)'); }
-  { const H=mk(), {g}=H; const grp=fila(g,'casal'); grp.stateT=5; const livres=g.tables.filter(t=>t.open&&!t.group&&!t.dirty&&t.seats>=grp.size), min=Math.min.apply(null,livres.map(t=>t.seats)); roda(g,0.6); ok(grp.table && grp.table.seats===min,'a menor mesa em que cabe (de '+min+' lugares)'); }
-  { const H=mk(), {g}=H; const grp=fila(g,'familia'); grp.stateT=5; roda(g,0.6); const ok2=!grp.table || grp.table.seats>=grp.size; ok(ok2,'(uma família só senta onde cabe)'); }
-  { const H=mk(null,false), {g}=H; const grp=fila(g); grp.stateT=9; roda(g,1.5); ok(grp.state==='queue','com "Organiza a fila: Não", fica na fila'); }
-  { const H=mk(), {g}=H; g.tables.forEach(t=>{ t.dirty=true; }); const grp=fila(g); grp.stateT=9; roda(g,1.5); ok(grp.state==='queue','sem mesa limpa, fica na fila'); }
-  { const H=mk({ equipe:{ tonhao:3, dani:2, anselmo:2, cami:4 }, camiCursos:{ agil:1, mesa:1, salao:1 } }), {g}=H; const grp=fila(g); grp.stateT=9; roda(g,1.5); ok(grp.state==='queue','a Cami no nível 4 não organiza a fila'); }
-  { const H=mk(), {g}=H; const grp=fila(g); grp.stateT=9; g.drag={ g:grp, sx:0, sy:0, x:0, y:0, moved:true, pad:0 }; roda(g,1.2); ok(grp.state==='queue','o grupo arrastado pelo jogador fica onde está'); g.drag=null; }
-  { const H=mk(), {g}=H; const c0=g.chainN, l0=g.lastKind; const grp=fila(g); grp.stateT=9; roda(g,0.6); ok(g.chainN===c0 && g.lastKind===l0,'a corrente da Bia não muda'); } }
+  { const H=mk(), {g}=H; const grp=fila(g); grp.stateT=1.0; roda(g,0.4); ok(grp.state==='queue','antes de 2 s parado, fica na fila'); grp.stateT=2.1; let tem=false; for(let i=0;i<240;i++){ g.update(0.05); if(g.fx.some(f=>f.text && /^Mesa \d+!$/.test(f.text))) tem=true; } ok(grp.state!=='queue' && !!grp.table,'depois de 2 s com mesa livre, a Cami vai até o grupo e o senta');
+    ok(tem,'sobe o texto "Mesa N!" (ela chama da porta)'); }
+  { const H=mk(), {g}=H; const grp=fila(g,'casal'); grp.stateT=5; const livres=g.tables.filter(t=>t.open&&!t.group&&!t.dirty&&t.seats>=grp.size), min=Math.min.apply(null,livres.map(t=>t.seats)); roda(g,12); ok(grp.table && grp.table.seats===min,'a menor mesa em que cabe (de '+min+' lugares)'); }
+  { const H=mk(), {g}=H; const grp=fila(g,'familia'); grp.stateT=5; roda(g,12); const ok2=!grp.table || grp.table.seats>=grp.size; ok(ok2,'(uma família só senta onde cabe)'); }
+  { const H=mk(null,false), {g}=H; const grp=fila(g); grp.stateT=9; roda(g,8); ok(grp.state==='queue','com "Organiza a fila: Não", fica na fila'); }
+  { const H=mk(), {g}=H; g.tables.forEach(t=>{ t.dirty=true; }); const grp=fila(g); grp.stateT=9; roda(g,8); ok(grp.state==='queue','sem mesa limpa, fica na fila'); }
+  { const H=mk({ equipe:{ tonhao:3, dani:2, anselmo:2, cami:4 }, camiCursos:{ agil:1, mesa:1, salao:1 } }), {g}=H; const grp=fila(g); grp.stateT=9; roda(g,8); ok(grp.state==='queue','a Cami no nível 4 não organiza a fila'); }
+  { const H=mk(), {g}=H; const grp=fila(g); grp.stateT=9; g.drag={ g:grp, sx:0, sy:0, x:0, y:0, moved:true, pad:0 }; roda(g,8); ok(grp.state==='queue','o grupo arrastado pelo jogador fica onde está'); g.drag=null; }
+  { const H=mk(), {g}=H; const c0=g.chainN, l0=g.lastKind; const grp=fila(g); grp.stateT=9; roda(g,12); ok(grp.state!=='queue' && g.chainN===c0 && g.lastKind===l0,'a corrente da Bia não muda'); } }
 
 // ---------- 10. o modo dev (CA10) ----------
 { const H=nova({ store:{ lcc2_dev:'1' } }), {g,L,els}=H; g.setDev(true); g.devReal(true); g.setState('menu');
@@ -141,7 +141,7 @@ const fecha=(H,st,fat)=>{ const {g,els}=H; g.startDay(g.save.dia); els['btn-star
 { const H=jogo(12,{ bank:5000, manual:[] , equipe:{ tonhao:3, dani:2, anselmo:2, cami:4 }, camiCursos:{ agil:1, mesa:1, salao:1 } }), {g,L}=H; g.mode='carreira';
   const f1=L.MANUAL.find(f=>f.id==='l-rosa'), f2=L.MANUAL.find(f=>f.id==='l-gerente');
   ok(f1 && f1.aba==='lojinha' && f1.nome==='O molho da Rosa' && f1.linha==='O prato da casa ganha o molho da Rosa. Pegue pétalas no vaso antes de buscar o prato: só a Bia sabe pôr.','a ficha l-rosa');
-  ok(f2 && f2.aba==='lojinha' && f2.nome==='Gerência de salão' && f2.linha==='A Cami leva à mesa quem espera na porta. Dá para desligar no cartão dela.','a ficha l-gerente');
+  ok(f2 && f2.aba==='lojinha' && f2.nome==='Gerência de salão' && f2.linha==='A Cami recebe quem chega e leva até a melhor mesa. Dá para desligar no cartão dela.','a ficha l-gerente');
   ok(!/\d/.test(f1.linha+f2.linha),'sem número nas fichas');
   ok(g.save.manual.indexOf('l-rosa')<0 && g.save.manual.indexOf('l-gerente')<0,'(as duas fechadas no começo)');
   loja(H,'lanchonete','cardapio'); ok(g.save.manual.indexOf('l-rosa')>=0,'v12.13.4: o cartão do molho já abre a ficha'); g.buyRosa(); ok(g.save.manual.indexOf('l-rosa')>=0,'l-rosa segue aberta na compra');

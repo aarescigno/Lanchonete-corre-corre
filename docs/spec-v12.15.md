@@ -1,6 +1,6 @@
 # v12.15 — A Bia no centro do salão (etapa 26)
 
-**Situação:** aprovada (30/12)
+**Situação:** entregue em 30/12
 **Origem:** o retorno do usuário de 30/12 (`docs/PROPOSTAS.md`): com a Cami "fazendo de tudo", a Bia só servia drinks no Terraço; as decisões do mesmo dia.
 
 ## Objetivo
@@ -52,7 +52,7 @@ Pegar o pedido, levar à cozinha, servir e cobrar voltam a ser da Bia. A Cami cr
 
 **6. O cartão da Cami** (`buildCami`): saem o "Modo:" e os botões. Do nível 3 em diante aparecem as tarefas da casa e, embaixo, "Mesas da Cami: N de 2" ou, sem mesa, "Marque as mesas dela no Salão.". "Organiza a fila: Sim / Não" fica.
 
-**7. Teste de habilidade**: sai o "Modo" da Cami (`TESTE_EQ_PADRAO`, `testeEqNorm`, a tela da fase); com ela no dia, na Avenida e no Terraço, as duas primeiras mesas são dela, e `testeDono` é ela. A linha do relatório: "Cami (lixo, lavar, pratos, suco; 2 mesas)". `TESTE_FORMATO` segue 3.
+**7. Teste de habilidade**: sai o "Modo" da Cami (`TESTE_EQ_PADRAO`, `testeEqNorm`, a tela da fase); com ela no dia, na Avenida e no Terraço, as duas primeiras mesas são dela, e `testeDono` é ela. A linha do relatório, com os rótulos curtos das tarefas, como já saíam: "Cami (lixo, lavar, recolher, água; 2 mesas)" (no Terraço, "coquetel" no lugar de "água"). `TESTE_FORMATO` segue 3.
 
 - **Manual** (sem números):
   - `e-cami`: "Garçonete de rodízio: cuida da casa e, com cursos, das mesas dela e da porta."
@@ -90,13 +90,13 @@ Pegar o pedido, levar à cozinha, servir e cobrar voltam a ser da Bia. A Cami cr
 - `tests/bot.js` (`delaCami`), `tests/balance.js` (o `camiModo` e as mesas marcadas).
 
 ## Tarefas
-- [ ] T1 `smoke144` com CA1 a CA12 (falhando), no `run_all.sh`.
-- [ ] T2 Regras 1 e 2 (os níveis, a ordem de decisão, os drinks dela).
-- [ ] T3 Regra 3 (a porta) e regra 4 (a Bia).
-- [ ] T4 Regras 5, 6 e 7, o Manual e o save.
-- [ ] T5 `bot.js` e `balance.js`; os smokes antigos de Testes.
-- [ ] T6 CA13, CA14 e CA15 (em paralelo) e a captura (CA16).
-- [ ] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
+- [x] T1 `smoke144` com CA1 a CA12 (falhando), no `run_all.sh`.
+- [x] T2 Regras 1 e 2 (os níveis, a ordem de decisão, os drinks dela).
+- [x] T3 Regra 3 (a porta) e regra 4 (a Bia).
+- [x] T4 Regras 5, 6 e 7, o Manual e o save.
+- [x] T5 `bot.js` e `balance.js`; os smokes antigos de Testes.
+- [x] T6 CA13, CA14 e CA15 (em paralelo) e a captura (CA16).
+- [x] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde (PR e merge ficam com a sessão mãe).
 
 ## Avisos para a execução
 - Venha depois da v12.14.7 (etapa 25): as duas mexem em `41-lojinha.js` e na lista das Versões.
@@ -126,6 +126,26 @@ Pegar o pedido, levar à cozinha, servir e cobrar voltam a ser da Bia. A Cami cr
 Nenhuma.
 
 ## Desvios
-(No fechamento.)
+- **CA16 sem conferência a olho:** as permissões da sessão bloqueiam a leitura de `capturas/**`. A `shot_v12_15.js` confere pelo estado e pelo DOM, em 1000×461 e 1280×720 (a Cami a menos de 3 px do lugar do grupo na fila; o plano `junto` com o "Mesa N!"; 2 drinks na mão; as 2 mesas com o avental; o cartão nos níveis 3 e 5 sem nada cortado). As capturas foram apagadas sem serem olhadas: o desenho não foi visto.
+- **A Cami chega antes do grupo:** no `junto` ela vai à mesa na rapidez dela, maior que a dos clientes (1 s depois de sentar, a 215 px deles). A regra 3 dá o destino (`nearestAp(t)`), não o passo; não foi mudado.
+- **A linha do relatório** sai com os rótulos curtos das tarefas ("recolher", "água", "coquetel"), e não "pratos, suco" (regra 7 corrigida).
+- **Balcão no nível 3:** "primeiro os das outras mesas" (regra 4) vale sempre que ela está no dia com mesa marcada, também no nível 3, em que os drinks ainda não são dela.
+- `17-treino.js`: além da linha do prato, saiu o `!t.cami` das dicas de pedido e conta (não muda nada nos dias 1 a 3, sem a Cami).
+- Modo dev: além de subir o nível, o "Tudo no máximo" e o "todos os cursos" também marcam as 2 mesas; pular de capítulo não marca.
+- Levar o grupo à mesa conta como tarefa feita dela no resumo do dia.
+- `bot.js`: além do previsto, pula o prato e o copo reservados (`camiVai`) e espera para servir a entrada do exigente quando o drink está na mão da Cami.
+- Smokes antigos mudados além dos listados: `smoke138` (o prato comum da mesa da Cami deixou de ser recusado) e `smoke86`/`menu_fit.py` como previsto (60 linhas).
+
+## Números medidos
+- `smoke144`: 79 checagens, 0 falhas (43 falhavam antes).
+- CA13 (`CAMI=5 PORTA=1 node papeis.js 40`), por dia, Bia/Cami: porta 0/16,0 · pedido 16,0/0 · comanda 15,1/0 · prato 16,2/15,8 (49% dela) · drink 16,5/16,6 (50%) · conta 16,0/0 · louça 7,7/8,3. Ocupada: Bia 63%, Cami 71% (alvo 55 a 78%). Meta 292% (alvo 265 a 305%); 0 perdidos.
+- CA14 (`node papeis.js 40`), % da meta: Avenida `CAMI=2` 419, `CAMI=3` 458; Terraço `CAMI=3` 264, `CAMI=4` 292, `CAMI=5 PORTA=1` 292.
+- CA15 (`balance.js`, 40 de 40 em todos), média de lucro dos dias 8, 9 e 10, contra a v12.14.6:
+
+| Caso | v12.15 | v12.14.6 | Diferença |
+|---|---|---|---|
+| Terraço `CAMI=4` | 9615, 5790, 6507 | 9959, 5796, 6847 | -3,5%, -0,1%, -5,0% |
+| Terraço `CAMI=5` | 9746, 6043, 6966 | 10205, 5838, 6942 | -4,5%, +3,5%, +0,3% |
+| Avenida `CAMI=3` | 3021, 1817, 2252 | 3002, 1833, 2066 | +0,6%, -0,9%, +9,0% |
 
 **Modelo:** Sonnet, esforço alto (regras fechadas, mas muitas partes juntas: o comportamento da Cami, o bot, o save e cinco smokes antigos)

@@ -283,7 +283,7 @@ function relsCaixa(id){
   row.appendChild(bc); row.appendChild(ba); cx.appendChild(row); cx.appendChild(aviso); cx.appendChild(caixa); rot();
   return cx;
 }
-/* v12.4: a tela da fase do Teste: uma linha por ajudante do ponto (o Tonhão sempre vem e não aparece), com "Vem"/"Não vem" e, para quem vem, as tarefas (e o modo da Cami); tudo no nível máximo do ponto.
+/* v12.4: a tela da fase do Teste: uma linha por ajudante do ponto (o Tonhão sempre vem e não aparece), com "Vem"/"Não vem" e, para quem vem, as tarefas; tudo no nível máximo do ponto.
    A equipe em edição (testeFaseEq, no formato guardado) vai para o lcc-teste a cada mudança; "Padrão" volta à da fase; "Jogar" começa o dia com ela */
 let testeFaseEq = null;
 function testeFaseT(){ return TESTES.find(x => x.id === game.testeFase) || TESTES[0]; }
@@ -301,12 +301,7 @@ function buildTesteFase(){
     cab.appendChild(el('b', 'tf-nome', TESTE_NOMES[q]));
     bt(cab, x.vem ? 'Vem' : 'Não vem', x.vem, () => { x.vem = x.vem ? 0 : 1; testeFaseMuda(); }, { 'data-vem':q });
     lin.appendChild(cab);
-    if (x.vem && q === 'cami'){
-      const modos = el('div', 'tf-tasks');
-      [['tarefas', 'Tarefas'], ['mesas', 'Minhas mesas']].concat(nv >= 4 ? [['tudo', 'Ajuda em tudo']] : []).forEach(m => bt(modos, m[1], x.modo === m[0], () => { x.modo = m[0]; testeFaseMuda(); }, { 'data-modo':m[0] }));
-      lin.appendChild(modos);
-    }
-    if (x.vem && (q === 'dani' || q === 'joca' || (q === 'cami' && x.modo === 'tarefas'))){
+    if (x.vem && (q === 'dani' || q === 'joca' || q === 'cami')){
       const tasks = el('div', 'tf-tasks'), vagas = testeVagas(q, nv, T.cap), ef = testeEfetivas(q, eq);
       testeTarefas(q, nv).forEach(id => {
         const t = daniTaskDe(DANI_TASKS.find(d => d.id === id), ponto), on = x.tasks.indexOf(id) >= 0;

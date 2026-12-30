@@ -18,7 +18,7 @@ exe='/opt/pw-browsers/chromium' if os.path.exists('/opt/pw-browsers/chromium') e
 SOLO=sys.argv[1] if len(sys.argv)>1 else ''   # filtro opcional: menu, loja, paineis, versoes, abertura
 
 UP="{tenis:true,fogaoInd:true,assento:'poltrona',pratos:1,ventilador:true}"
-FIM=("g.save=L.normSave({dia:60,bank:90000,cap:14,histV:1,capV:2,maxDay:60,v10:1,convEnt:1,convCard:1,convDiv:1,convPlanta:1,convSocorro:1,up:"+UP+",equipe:{tonhao:3,dani:3,joca:3,cami:4,camiModo:'tudo',anselmo:3,lia:1,musica:1},camiCursos:{agil:1,mesa:1,salao:1},jocaCursos:{espresso:1,cafesEsp:1},anselmoCursos:{classica:1,autor:1},daniCursos:{confCaseira:1,confGourmet:1,confAlta:1},cursos:{restaurante:1},libera:{confeitaria:2,joca:2,cami:2,anselmo:2,lia:2},salao:{ponto:'terraco'}});"
+FIM=("g.save=L.normSave({dia:60,bank:90000,cap:14,histV:1,capV:2,maxDay:60,v10:1,convEnt:1,convCard:1,convDiv:1,convPlanta:1,convSocorro:1,up:"+UP+",equipe:{tonhao:3,dani:3,joca:3,cami:4,anselmo:3,lia:1,musica:1},camiCursos:{agil:1,mesa:1,salao:1},jocaCursos:{espresso:1,cafesEsp:1},anselmoCursos:{classica:1,autor:1},daniCursos:{confCaseira:1,confGourmet:1,confAlta:1},cursos:{restaurante:1},libera:{confeitaria:2,joca:2,cami:2,anselmo:2,lia:2},salao:{ponto:'terraco'}});"
      "g.up=g.save.up;g.tablesKey='';g.buildTables();")
 DIA2="g.save=L.normSave({dia:2,bank:300,maxDay:2});g.up=g.save.up;g.tablesKey='';g.buildTables();"
 FIMSV=("g.save=L.normSave({dia:70,bank:12345,histV:1,capV:6,cap:15,conversa:null,treino:true,convEnt:1,convCard:1,convDiv:1,convPlanta:1,convSocorro:1,salao:{ponto:'terraco'}});g.up=g.save.up;g.tablesKey='';g.buildTables();")   # v12: o Fim da história (o botão Desafios aparece)
@@ -142,7 +142,7 @@ with sync_playwright() as p:
             conf(pg,f'{tag} Versões','#ov-ver .panel',['#btn-ver-close'])
             r=pg.evaluate("()=>{const l=document.querySelector('.verlist');return [l.scrollHeight,l.clientHeight,l.querySelectorAll('li').length]}")
             total+=1
-            if r[2]!=59: fails+=1; print(f'FAIL: {tag} a lista das Versões tem {r[2]} linhas (esperado 59: as menores da série v12 e as cheias v1 a v11)')
+            if r[2]!=60: fails+=1; print(f'FAIL: {tag} a lista das Versões tem {r[2]} linhas (esperado 60: as menores da série v12 e as cheias v1 a v11)')
         # ---- v11.15: a abertura (os botões Voltar e Pular, por cima do quadro cheio, à vista e sem se cobrir) ----
         if not em_pe and SOLO in ('','abertura'):
             run(pg,"g.setState('menu');document.getElementById('btn-historia').click();")

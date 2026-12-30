@@ -76,28 +76,17 @@ class Game {
     this.save.barraca = n; this.manualVer('l-barraca'); writeSave(this.save); Sfx.coin();
     return true;
   }
-  /* v10.8, a Cami gerente de salão: com ela no nível 5 trabalhando no dia e "Organiza a fila" ligado, a cada GERENTE.passo s olha a fila na ordem e senta o 1º grupo parado há GERENTE.espera s
-     ou mais (que não está sendo arrastado) em uma mesa aberta, limpa e livre em que caiba: a menor em que cabe; no empate, a de cadeira da cor da camisa do grupo; depois, a mais perto da porta */
+  /* v10.8, a Cami gerente de salão (nível 5, "Organiza a fila" ligado); v12.15: ela vai até o grupo e o leva à mesa (Helper, `leva`): a menor mesa aberta, limpa e livre em que caiba; no empate, a de cadeira
+     da cor da camisa do grupo; depois, a mais perto da porta */
   get gerenteOn(){ const eq = this.save.equipe, lv = STAFF.cami.levels[eq.cami]; return this.mode === 'carreira' && eq.cami > 0 && !!lv && !!lv.gerente && eq.camiFila !== false && this.cami.active; }
   gerenteMesa(g){
     const livres = this.tables.filter(t => t.open && !t.group && !t.dirty && t.seats >= g.size);
     livres.sort((a, b) => a.seats - b.seats || (b.color === g.color) - (a.color === g.color) || Math.hypot(a.cx - DOOR.x, a.cy - DOOR.y) - Math.hypot(b.cx - DOOR.x, b.cy - DOOR.y));
     return livres[0] || null;
   }
-  gerenteUpdate(dt){
-    if (!this.gerenteOn || this.ending){ this.gerenteT = 0; return; }
-    this.gerenteT = (this.gerenteT || 0) + dt;
-    if (this.gerenteT < GERENTE.passo) return;
-    this.gerenteT = 0;
-    for (const g of this.queue){
-      if (g.state !== 'queue' || g.stateT < GERENTE.espera || (this.drag && this.drag.g === g)) continue;
-      const t = this.gerenteMesa(g);
-      if (!t) continue;
-      this.addText(g.x, g.y - 70, 'Mesa ' + t.id + '!', PAL.faixa, 15);   // ela "chama da porta"
-      this.seatGroup(g, t, true);
-      return;
-    }
-  }
+  /* v12.15: quem ela vai buscar na fila: parado há GERENTE.espera s ou mais, sem ser arrastado e com mesa em que caiba */
+  gerentePode(g){ return g.state === 'queue' && g.stateT >= GERENTE.espera && !(this.drag && this.drag.g === g) && !!this.gerenteMesa(g); }
+
   /* v10.8, o molho da Rosa: o cartão da lojinha só no Terraço e do capítulo 12 em diante (no modo dev livre, sempre no Terraço); compra única */
   get rosaVisivel(){ return this.ponto.id === 'terraco' && (devLivre() || this.save.cap >= ROSA.cap); }
   buyRosa(){
@@ -482,20 +471,19 @@ class Game {
       const nome = TESTE_NOMES[q];
       if (!(e[q] > 0)) return nome + ' não vem';
       if (q === 'anselmo' || q === 'lia') return nome;
-      if (q === 'cami' && camiModoMesas(sv)) return nome + ' (minhas mesas)';
-      if (q === 'cami' && camiModoTudo(sv)) return nome + ' (ajuda em tudo)';
-      return nome + ' ' + lista(this[q]);
+      const n = q === 'cami' && camiComMesas(sv) ? camiMesasN(sv) : 0;   // v12.15: "; 2 mesas"
+      return nome + ' ' + (n ? lista(this[q]).slice(0, -1) + '; ' + n + (n > 1 ? ' mesas' : ' mesa') + ')' : lista(this[q]));
     }).join(' · ');
   }
-  /* v12.4, a equipe escolhida na tela da fase (o formato guardado, já normalizado por testeEqNorm) aplicada ao save de mentira: quem não vem sai, e cada um fica com as tarefas escolhidas; a Cami em "Minhas mesas" fica com as duas primeiras mesas do salão */
+  /* v12.4, a equipe escolhida na tela da fase (o formato guardado, já normalizado por testeEqNorm) aplicada ao save de mentira: quem não vem sai, e cada um fica com as tarefas escolhidas; com a Cami no dia, as duas primeiras mesas do salão são dela (v12.15) */
   testeEquipe(sv, eq){
     const e = sv.equipe, P = pontoOf(sv.salao.ponto);
     TESTE_PESSOAS.forEach(q => {
       const x = eq && eq[q]; if (!x) return;
       if (!x.vem){ e[q] = 0; return; }
-      if (q === 'dani') e.daniTasks = x.tasks.slice(); else if (q === 'joca') e.jocaTasks = x.tasks.slice(); else if (q === 'cami'){ e.camiTasks = x.tasks.slice(); e.camiModo = x.modo; }
+      if (q === 'dani') e.daniTasks = x.tasks.slice(); else if (q === 'joca') e.jocaTasks = x.tasks.slice(); else if (q === 'cami') e.camiTasks = x.tasks.slice();
     });
-    sv.salao.mesas.forEach((m, i) => { if (i < CAMI_MESAS_MAX && eq && eq.cami && eq.cami.vem && eq.cami.modo === 'mesas') m.cami = 1; else delete m.cami; });
+    sv.salao.mesas.forEach((m, i) => { if (i < CAMI_MESAS_MAX && eq && eq.cami && eq.cami.vem) m.cami = 1; else delete m.cami; });
     sv.equipe = normEquipe(e, P);
   }
   sairDesafio(){ this.sairTreino(); }
@@ -1200,8 +1188,10 @@ class Game {
     } else Sfx.blip();
     return true;
   }
-  /* v12.14.2: o prato que é da Cami; com o molho da Rosa, o prato da casa é sempre da Bia */
-  daCami(p){ return !!(p.camiVai || (p.group && p.group.cami && !(p.casa && this.save.rosa))); }
+  /* v12.15: o prato (ou copo) que a Cami já está indo buscar */
+  daCami(p){ return !!p.camiVai; }
+  /* v12.15: a mesa dela, com ela no dia: o toque da Bia na janela e no balcão pega primeiro o das outras */
+  mesaCami(t){ return !!(t && t.cami) && this.camiMesasOn && this.cami.active; }
   salaoBagunca(){ return this.tables.some(x => x.open && x.dirty && x.sujaT > EXIGENTE.sujaT); }   // v10.1
   leaveCommon(g){
     if (g.table){
@@ -1392,7 +1382,6 @@ class Game {
     this.drinkUpdate(dt);
     this.bia.update(dt);
     this.dani.update(dt); this.joca.update(dt); this.cami.update(dt);
-    this.gerenteUpdate(dt);   // v10.8
     this.kitchen.update(dt);
     this.tables.forEach(t => { t.sujaT = t.dirty ? t.sujaT + dt : 0; });   // v10.1
     if (this.tm && !this.ending) this.tmAnda(dt);   // v12.2
@@ -1803,21 +1792,20 @@ class Game {
     else return false;
     writeSave(this.save); return true;
   }
-  /* v9.6: o modo da Cami no cartão: 'tarefas' ou 'mesas' ("Minhas mesas", só com o curso de mesa e pelo menos 1 mesa marcada) */
-  setCamiModo(m){
-    const eq = this.save.equipe;
-    if (m !== 'tarefas' && m !== 'mesas' && m !== 'tudo') return false;
-    if (m === 'tudo' && !(eq.cami > 0 && STAFF.cami.levels[eq.cami].tudo)) return false;   // v10.3
-    if (m === 'mesas' && !(eq.cami > 0 && STAFF.cami.levels[eq.cami].mesas && camiMesasN(this.save) > 0)) return false;
-    eq.camiModo = m; writeSave(this.save); return true;
-  }
   /* v10.8: "Organiza a fila" no cartão da Cami gerente (nível 5): liga ou desliga */
   setCamiFila(v){
     const eq = this.save.equipe;
     if (!(eq.cami > 0 && STAFF.cami.levels[eq.cami].gerente)) return false;
     eq.camiFila = !!v; writeSave(this.save); return true;
   }
-  get camiMesasOn(){ return camiModoMesas(this.save); }
+  get camiMesasOn(){ return camiComMesas(this.save); }
+  /* v12.15: sem nenhuma mesa marcada, as duas primeiras do salão ficam com a Cami (ao comprar o curso de mesa ou o de salão e, no modo dev, ao subir o nível dela) */
+  camiMarca(){
+    const sal = this.save.salao, eq = this.save.equipe;
+    if (!(eq.cami > 0 && STAFF.cami.levels[eq.cami].mesas) || camiMesasN(this.save)) return false;
+    sal.mesas = sal.mesas.map((m, i) => i < CAMI_MESAS_MAX ? Object.assign({}, m, { cami:1 }) : m);
+    this.buildTables(); return true;
+  }
   /* v9.6, editor do salão: marca (ou desmarca) a mesa i como da Cami (até CAMI_MESAS_MAX; precisa do curso de mesa dela) */
   camiMesa(i){
     const mesas = this.save.salao.mesas, m = mesas[i], sv = this.save;
@@ -1828,7 +1816,6 @@ class Game {
     }
     const l = mesas.slice(); l[i] = Object.assign({}, m, { sel:1 });
     if (m.cami) delete l[i].cami; else l[i].cami = 1;
-    if (!camiMesasN({ salao:{ mesas:l } }) && sv.equipe.camiModo === 'mesas') sv.equipe.camiModo = 'tarefas';   // sem mesa marcada, volta às tarefas
     return this.salaoSet(l, true);
   }
   toggleCamiTask(id){   // v9.3
@@ -2036,7 +2023,7 @@ class Game {
     writeSave(sv); Sfx.coin();
     return true;
   }
-  /* cursos da Cami (v9.3): cada um sobe um nível dela (e o salário); um por lojinha; o de mesa (v9.6) abre o modo "Minhas mesas" */
+  /* cursos da Cami (v9.3): cada um sobe um nível dela (e o salário); um por lojinha; o de mesa dá os pratos das mesas dela e o de salão, os drinks (v12.15) */
   get camiCursoTrava(){ return !devLivre() && this.save.camiCursoDia === this.shopNext; }
   buyCamiCurso(id){
     const c = CAMI_CURSOS.find(x => x.id === id), sv = this.save;
@@ -2044,6 +2031,7 @@ class Game {
     sv.bank -= c.preco; caixaGasto(sv, 'mel', c.preco);
     sv.camiCursos[id] = 1; sv.camiCursoDia = this.shopNext;
     if (sv.equipe.cami > 0) sv.equipe.cami = Math.min(STAFF.cami.levels.length - 1, Math.max(sv.equipe.cami, camiNivelCursos(sv)));
+    if (id === 'mesa' || id === 'salao') this.camiMarca();   // v12.15
     this.cursoMsg = 'A Cami foi fazer o curso de ' + c.nome + '!';
     writeSave(sv); Sfx.coin();
     return true;
@@ -2280,7 +2268,9 @@ class Game {
   }
   devEquipe(modo){
     if (!DEV.on) return false;
-    return this.equipeModo(modo);
+    const ok = this.equipeModo(modo);
+    if (modo === 'max' && this.camiMarca()) writeSave(this.save);   // v12.15
+    return ok;
   }
   equipeModo(modo){   // v12: o miolo (sem a trava do modo dev), usado também pela montaCap
     const sv = this.save, e = sv.equipe;
@@ -2299,7 +2289,9 @@ class Game {
   /* v10.2.1: todos os cursos (do Tonhão, da Dani, do Joca e da Cami) ou nenhum; os itens que vêm dos cursos acompanham */
   devCursos(on){
     if (!DEV.on) return false;
-    return this.cursosTodos(on);
+    const ok = this.cursosTodos(on);
+    if (on && this.camiMarca()) writeSave(this.save);   // v12.15
+    return ok;
   }
   /* v12.10, modo dev: o degrau (técnica `id` no ponto `d`) gira 0 → básico → avançado → 0 sem cobrar e sem o "incluir o antigo" (o degrau sem básico a comprar, o PF, gira 0 → avançado → 0) */
   devDegrau(id, d){
@@ -2385,6 +2377,7 @@ class Game {
     sv.equipe = normEquipe(sv.equipe, this.ponto);
     if (quem === 'lia'){ const n = sv.equipe.lia; sv.liaCursos = normLiaCursos({ praca:n >= 2, autor:n >= 3 }); sv.liaCursoDia = 0; }   // v12.5: o nível 2 traz a praça e o 3, o risoto
     if (!devLivre() && sv.equipe[quem] > 0 && sv.libera && quem in sv.libera) sv.libera[quem] = 2;   // no De verdade, a pessoa também fica com o cartão aberto
+    if (quem === 'cami') this.camiMarca();   // v12.15: no nível 3 ou mais, sem mesa marcada, as duas primeiras
     writeSave(sv); this.devRecarrega(); return true;
   }
   /* v10.2.1: toda a decoração do ponto ou nenhuma (a espada da dona Cida fica se a conversa dela já passou) */
@@ -2432,7 +2425,7 @@ class Game {
     const P = this.ponto, nv = P.nivel, up = this.up, e = sv.equipe, pad = TESTE_EQ_PADRAO[P.id] || {}, ger = nv >= 4 && cap >= 12;
     // a equipe
     ['tonhao', 'dani', 'joca', 'cami', 'anselmo', 'lia'].forEach(q => { e[q] = testeNivelMax(q, nv, cap); });
-    e.daniTasks = (pad.dani ? pad.dani.tasks : []).slice(); e.jocaTasks = (pad.joca ? pad.joca.tasks : []).slice(); e.camiTasks = (pad.cami ? pad.cami.tasks : []).slice(); e.camiModo = 'tarefas'; e.camiFila = true;
+    e.daniTasks = (pad.dani ? pad.dani.tasks : []).slice(); e.jocaTasks = (pad.joca ? pad.joca.tasks : []).slice(); e.camiTasks = (pad.cami ? pad.cami.tasks : []).slice(); e.camiFila = true;
     e.tv = e.som = nv < 2; e.tvs = nv === 2 ? 2 : 0; e.couvert = e.taxa = nv === 3; e.musica = nv === 4 ? 1 : 0;   // a TV e o som da Garagem, as TVs sem anúncios da área industrial, o couvert com a taxa da Avenida, o trio de cordas do Terraço
     sv.rosa = ger ? 1 : 0;   // o molho da Rosa: do capítulo 12 em diante
     // os cursos até o ponto e o capítulo (o Tonhão no 2; a equipe, só de quem o ponto tem)
@@ -2746,10 +2739,10 @@ class Game {
       return false;
     }
     if (k === 'plates'){
-      // o toque na janela pega o prato pronto há mais tempo
+      // o toque na janela pega o prato pronto há mais tempo, primeiro o das outras mesas e depois o das mesas da Cami (v12.15); o que ela já foi buscar, não
       const k2 = this.kitchen, livre = p => p && !this.bia.acts.some(a => a.type === 'plate' && a.pid === p.id);
-      const velho = (l, nome) => l.filter(livre).filter(p => !this.daCami(p)).sort((a, b) => b.age - a.age)[0];
-      let p = velho(k2.plates);
+      const dela = p => +this.mesaCami(p.group && p.group.table);
+      const p = k2.plates.filter(livre).filter(q => !this.daCami(q)).sort((a, b) => dela(a) - dela(b) || b.age - a.age)[0];
       if (!p){
         const cami = k2.plates.find(q => livre(q) && this.daCami(q));
         if (cami){ const s = PLATE_SLOTS[cami.slot]; this.addText(s.x, s.y - 34, 'É da Cami!', PAL.alerta, 14); Sfx.boing(); }
@@ -2758,6 +2751,7 @@ class Game {
       if (this.bia.enqueue({ type:'plate', pid:p.id })){ Sfx.tap(); this.addGlow(p); return true; }
       return false;
     }
+    if (k === 'drinks' && this.drinkPronto.length && this.drinkPronto.every(o => o.camiVai)){ const r = STATIONS.drinks.rect; this.addText(r.x + r.w / 2, r.y - 6, 'É da Cami!', PAL.alerta, 14); Sfx.boing(); return false; }
     if (k === 'coffee' && this.quebrado('cafeteira')){ this.addText(STATIONS.coffee.ap.x + 50, STATIONS.coffee.rect.y + 14, 'Cafeteira parada!', PAL.perigo, 14); Sfx.boing(); return false; }
     if (this.bia.enqueue({ type:k })){ Sfx.tap(); this.addGlow(k); return true; }
     return false;

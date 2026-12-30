@@ -249,7 +249,7 @@ class Waitress {
       this.submitTickets();
       const ach = g.kitchen.achaPronto(a.pid);   // v9.6.5: o prato (plates) ou a marmita (marmJ)
       if (!ach) return this.fail('?');
-      if (g.daCami(ach.p)) return this.fail('É da Cami!');   // v10.3: camiVai = ela já está indo buscar   // v9.6: o prato do grupo que a Cami atende
+      if (g.daCami(ach.p)) return this.fail('É da Cami!');   // v12.15: ela já está indo buscar
       if (!this.canTake('dish')) return this.fail('Mãos cheias!');
       const p = ach.p;
       ach.arr[ach.i] = null;
@@ -282,9 +282,14 @@ class Waitress {
       return;
     }
     if (a.type === 'drinks'){   // v9.5: o balcão do Anselmo: pega os copos prontos que couberem (do pedido mais antigo para o mais novo)
+      // v12.15: primeiro os das outras mesas; os das mesas da Cami só se não há outro pronto; o que ela já foi buscar, não
       let k = 0;
-      while (g.drinkPronto.length && this.canTake('drink')){ const o = g.drinkPronto.shift(); this.hands.push({ kind:'drink', id:o.id, group:o.grp }); k++; }
-      if (!k) return this.fail(g.drinkPronto.length ? 'Mãos cheias!' : (g.drinkQ.length || g.drinkJob ? 'Ainda não ficou pronto!' : '?'));
+      const livres = g.drinkPronto.filter(o => !o.camiVai), outros = livres.filter(o => !g.mesaCami(o.grp.table));
+      for (const o of (outros.length ? outros : livres)){
+        if (!this.canTake('drink')) break;
+        g.drinkPronto.splice(g.drinkPronto.indexOf(o), 1); this.hands.push({ kind:'drink', id:o.id, group:o.grp }); k++;
+      }
+      if (!k) return this.fail(livres.length ? 'Mãos cheias!' : g.drinkPronto.length ? 'É da Cami!' : (g.drinkQ.length || g.drinkJob ? 'Ainda não ficou pronto!' : '?'));
       Sfx.blip(); g.addText(this.x, this.y - 82, k > 1 ? 'Drinks!' : drinkDe(this.hands[this.hands.length - 1].id).nome + '!', PAL.alerta, 14);
       return;
     }
@@ -455,7 +460,7 @@ class Waitress {
       grp.setState('ordered');
       g.drinkPedir(grp);   // v9.5: os drinks vão para a fila do Anselmo
       grp.gain(1);
-      if (g.up.gala && g.mode === 'carreira' && grp.vip && !t.cami){ grp.gain(GALA.coracao); grp.gala = true; }   // v12.13: o Uniforme de gala: a mesa VIP dela sai mais feliz (a gorjeta vem na conta)
+      if (g.up.gala && g.mode === 'carreira' && grp.vip){ grp.gain(GALA.coracao); grp.gala = true; }   // v12.13: o Uniforme de gala: a mesa VIP dela sai mais feliz (a gorjeta vem na conta)
       g.score('take', cx, cy - 40, 0, grp);
       Sfx.blip();
     } else if (v === 'bill'){
