@@ -37,7 +37,7 @@ const AN={ equipe:{ tonhao:1, dani:3, joca:3, anselmo:2 } };
   H.L.setShopGrupo('equipe'); ok(H.L.shopSecoes()[1].includes('anselmo'),'o cartão fica na Equipe');
   const eq=g.save.equipe, f0=H.L.payroll(eq); g.save.bank=5000; ok(g.setStaff('anselmo',2) && eq.anselmo===2 && H.L.payroll(eq)-f0===105,'contratar põe no nível 2: R$ 105 por dia na folha (v10.5: salários de verdade)');
   ok(!g.setStaff('anselmo',3),'o nível 3 não se compra (vem dos cursos do Terraço)');
-  H.L.setShopTab('anselmo'); const t=txt(H.els['shop-grid']); ok(/Anselmo · nível 1 de 2/.test(t) && /Terraço Suíça/.test(t) && /Pôr do Sol da Avenida/.test(t) || /Anselmo · nível 1/.test(t),'o cartão mostra o nível e os cursos no Terraço Suíça');
+  H.L.setShopTab('anselmo'); const t=txt(H.els['shop-grid']); ok(/Anselmo · nível 1 de 1/.test(t),'o cartão mostra o nível até onde ele vai na Avenida (1 de 1)');
   // fora da História
   const F=load(); F.g.save=F.L.normSave({ salao:{ ponto:'avenida' }, bank:5000, equipe:{ dani:2, anselmo:2 } }); F.g.up=F.g.save.up; ok(F.g.save.equipe.anselmo===2,'save na Avenida guarda o Anselmo');
   const F2=F.L.normSave({ salao:{ ponto:'industrial' }, equipe:{ dani:2, anselmo:2 } }); ok(F2.equipe.anselmo===0,'na área industrial, o Anselmo sai do save'); }

@@ -4,6 +4,15 @@ Retornos com destino já feito, movidos de `docs/PROPOSTAS.md` em 30/10/2026 sem
 
 ---
 
+## 30/12 — usuário: o Anselmo sem upgrade e sem nível máximo
+> (com a tela da aba do Anselmo, dia 44, no Terraço: "nível 1 de 2" e "Curso feito") "como isso acontece? ele não tem upgrades aqui e ainda não tem nivel maximo?"
+
+O curso que leva ao nível 2 (Coquetelaria de autor) só aparecia no Cardápio; com a Lia era igual (Cozinha de autor). Decidido em 30/12: os dois cursos aparecem também na aba de cada um; na Avenida, o Anselmo mostra "nível 1 de 1".
+
+**Destino:** feito na v12.14.7 (etapa 25, `docs/spec-v12.14.7.md`).
+
+---
+
 ## 27/11 — usuário: a Dani perde uma tarefa na chegada à Avenida
 > "ao iniciar a avenida brasil as atividades que a Dani estiver fazendo devem se manter, uma delas se desativou na passagem" (e, na pergunta: "era outra tarefa, ela estava com cafezinho e doce e uma delas estava desmarcada"; a folha estava paga)
 

@@ -17,15 +17,6 @@ Medido com o bot no ritmo de gente (`tests/papeis.js`): no "Ajuda em tudo", a Bi
 
 ---
 
-## 30/12 — usuário: o Anselmo sem upgrade e sem nível máximo
-> (com a tela da aba do Anselmo, dia 44, no Terraço: "nível 1 de 2" e "Curso feito") "como isso acontece? ele não tem upgrades aqui e ainda não tem nivel maximo?"
-
-O curso que leva ao nível 2 (Coquetelaria de autor) só aparecia no Cardápio; com a Lia era igual (Cozinha de autor). Decidido em 30/12: os dois cursos aparecem também na aba de cada um; na Avenida, o Anselmo mostra "nível 1 de 1".
-
-**Destino:** etapa 25 do `docs/PLANO.md` (v12.14.7).
-
----
-
 ## 23/12 — usuário: a revisão completa do código, e os postezinhos
 > "Agora que está com opus 5.6 e promoção de reset até natal, prepare um Spec de revisão completa de todo o código por possíveis melhoras e bugs com base em tudo já discutido."
 
