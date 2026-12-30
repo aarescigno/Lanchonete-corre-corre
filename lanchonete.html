@@ -219,6 +219,7 @@ p{margin:calc(var(--u)*6) 0;font-size:max(12px,calc(var(--u)*16));line-height:1.
 .luxo-cab{display:flex;align-items:center;gap:calc(var(--u)*12)}
 .luxo-cab b{font-family:var(--fd);font-weight:400;font-size:max(16px,calc(var(--u)*22));color:var(--faixa);white-space:nowrap}
 .luxo-cab .guru-bar{flex:1}
+.luxo-falta{display:block;margin-top:calc(var(--u)*5);font-weight:700}
 .luxo-barras{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*10);margin-top:calc(var(--u)*4)}
 .luxo-b span{display:block;font-weight:700;font-size:max(10px,calc(var(--u)*12));line-height:1.1}
 @media (max-width:600px){.luxo-barras{grid-template-columns:repeat(2,1fr)}}
@@ -551,7 +552,7 @@ table.rank tr.me td{background:#fbe7a8}
 
     <div class="ov show" id="ov-menu">
       <div class="panel menu-panel">
-        <span class="vtag" id="vtag" aria-label="Versão 12.15.3">v12.15.3</span>
+        <span class="vtag" id="vtag" aria-label="Versão 12.15.4">v12.15.4</span>
         <h1 class="title">Lanchonete <br>Corre-Corre</h1>
         <p class="tag">Ajude a Bia a atender a freguesia da esquina antes que o cafezinho esfrie!</p>
         <div class="lbl" id="menu-dia">História</div>
@@ -855,7 +856,8 @@ table.rank tr.me td{background:#fbe7a8}
       <div class="panel">
         <h2>Versões</h2>
         <ul class="verlist">
-          <li><b>v12.15.3</b><span class="cur">versão atual</span><br>30/12/2026 &mdash; A estrela de quem chegou ao máximo aparece também no menu da Equipe, na lojinha. E os três músicos de cordas agora aparecem sentados no banquinho.</li>
+          <li><b>v12.15.4</b><span class="cur">versão atual</span><br>30/12/2026 &mdash; No cartão da Cami, um botão leva ao Salão para escolher as mesas dela. No Terraço, o quadro do Luxo diz o que falta para o nível 5.</li>
+          <li><b>v12.15.3</b><br>30/12/2026 &mdash; A estrela de quem chegou ao máximo aparece também no menu da Equipe, na lojinha. E os três músicos de cordas agora aparecem sentados no banquinho.</li>
           <li><b>v12.15.2</b><br>30/12/2026 &mdash; A Bia e quem da equipe chegam ao máximo ganham uma estrela dourada na ficha. E os músicos sentados não flutuam mais acima das pernas.</li>
           <li><b>v12.15.1</b><br>30/12/2026 &mdash; Os músicos sentados ganharam pernas, e as fichas da equipe agora contam as novidades aos poucos, sem adiantar o que vem.</li>
           <li><b>v12.15</b><br>30/12/2026 &mdash; A Bia volta ao centro do salão: anota, serve e cobra. A Cami cuida da casa, das entregas em duas mesas e, como gerente, leva a freguesia da porta até a mesa.</li>
@@ -3054,7 +3056,7 @@ const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.15.3';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.15.4';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */
@@ -18118,6 +18120,9 @@ function buildCami(grid){
   if (lv && sp.mesas){   // v12.15: do nível 3 em diante, as mesas dela
     const n = camiMesasN(sv);
     c.appendChild(el('span', 'cursos-lista', n ? 'Mesas da Cami: ' + n + ' de ' + CAMI_MESAS_MAX : 'Marque as mesas dela no Salão.'));
+    const b = el('button', 'btn alt ir-salao', 'Escolher as mesas'); b.type = 'button';   // v12.15.4: o atalho para o Salão
+    b.addEventListener('click', () => { Sfx.init(); Sfx.tap(); shopAbrir('salao'); });
+    c.appendChild(b);
   }
   if (sp.gerente){   // v10.8: a gerente de salão leva à mesa quem espera na porta (dá para desligar)
     const fila = el('div', 'tasks'), on = eq.camiFila !== false;
@@ -18536,7 +18541,26 @@ function luxoQuadro(){
     const fi = el('i'); fi.style.width = Math.round(fr * 100) + '%'; b.appendChild(fi); q.appendChild(b); barras.appendChild(q);
   });
   box.appendChild(barras);
+  const falta = f < 0 ? luxoFalta(p, nv) : '';
+  if (falta) box.appendChild(el('span', 'luxo-falta', falta));
   return box;
+}
+/* v12.15.4: no Terraço, onde o nível 5 pede as cinco barras cheias, o que ainda falta; na Fama, o que fazer hoje */
+function luxoFalta(p, nv){
+  if (game.ponto.nivel !== 4 || nv >= 5) return '';
+  const nomes = [];
+  [p.end, p.dec, p.mov, p.amb, p.fama].forEach((v, i) => {
+    if (v >= LUXO.max[i]) return;
+    let dica = '';
+    if (i === 4){
+      const d = [], ge = avalGeral(game.save.aval || []);
+      if (divulgaAberta(game.shopNext, game.save) && !(game.div && game.div.id === 'redes')) d.push('Redes sociais');
+      if (!ge || Math.round(LUXO.nota * clamp(avalFrac(ge.nota, avalTeto(game.ponto)), 0, 1)) < LUXO.nota) d.push('nota no Gúgou');
+      if (d.length) dica = ' (' + listaE(d) + ')';
+    }
+    nomes.push(LUXO.nomes[i] + dica);
+  });
+  return nomes.length ? 'Falta: ' + listaE(nomes) + '.' : '';
 }
 function buildLuxo(grid){
   grid.appendChild(luxoQuadro());
