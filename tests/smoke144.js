@@ -149,7 +149,7 @@ bloco('CA11',()=>{ const grid=H=>H.els['shop-grid']||H.doc.getElementById('shop-
     ok(L.testeDono(L.testeEqPadrao(L.TESTES.find(x=>x.id==='terraco')))==='cami','CA11 testeDono é ela'); } });
 
 bloco('CA12',()=>{ const {L}=nova(), f=id=>(L.MANUAL.find(x=>x.id===id)||{}).linha;
-  ok(f('e-cami')==='Garçonete de rodízio: cuida da casa e, com cursos, das mesas dela e da porta.','CA12 e-cami');
+  ok(f('e-cami')==='Garçonete de rodízio: cuida da casa.','CA12 e-cami');
   ok(f('k-cami-mesa')==='A Cami também leva os pratos das mesas que você marcar no Salão.','CA12 k-cami-mesa');
   ok(f('k-cami-salao')==='A Cami também leva os drinks das mesas dela.','CA12 k-cami-salao');
   ok(f('l-gerente')==='A Cami recebe quem chega e leva até a melhor mesa. Dá para desligar no cartão dela.','CA12 l-gerente'); });

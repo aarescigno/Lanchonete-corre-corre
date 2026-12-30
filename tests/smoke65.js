@@ -123,7 +123,7 @@ const roda=(H,seg,fn)=>{ const {g}=H; for(let i=0;i<seg*20;i++){ g.update(0.05);
 
 // ---------- 7. o Manual ----------
 { const {L}=nova(); const f=id=>L.MANUAL.find(x=>x.id===id);
-  ok(/rodízio|ajuda em todas/i.test(f('e-cami').linha) && /cafés especiais/i.test(f('e-joca').linha) && /coquetel/i.test(f('e-anselmo').linha) && /coquetel de boas-vindas|coquetéis de boas-vindas/i.test(f('l-maquina').linha),'Manual: as fichas da Cami, do Joca, do Anselmo e a da água da espera citam o que mudou'); }
+  ok(/rodízio|ajuda em todas/i.test(f('e-cami').linha) && /cafés especiais/i.test(f('e-joca').mais.map(m=>m[1]).join(' ')) && /coquetel/i.test(f('e-anselmo').linha+f('e-anselmo').mais.map(m=>m[1]).join(' ')) && /coquetel de boas-vindas|coquetéis de boas-vindas/i.test(f('l-maquina').linha),'Manual: as fichas da Cami, do Joca, do Anselmo e a da água da espera citam o que mudou'); }
 
 // ---------- 8. save da v10.2 ----------
 { const L0=nova().L; const S=L0.normSave({ histV:1, cap:9, dia:50, bank:3000, v10:1, salao:{ ponto:'terraco' }, equipe:{ tonhao:2, dani:3, joca:3, cami:3, anselmo:3, lia:1 }, camiCursos:{ agil:1, mesa:1 }, jocaCursos:{ espresso:1 }, up:{ tenis:true } });
