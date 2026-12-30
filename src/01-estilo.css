@@ -72,7 +72,7 @@ p{margin:calc(var(--u)*6) 0;font-size:max(12px,calc(var(--u)*16));line-height:1.
 .ficha{background:var(--creme);border:calc(var(--u)*3) solid var(--tinta);border-radius:calc(var(--u)*12);padding:calc(var(--u)*6) calc(var(--u)*10);display:grid;grid-template-columns:auto 1fr;column-gap:calc(var(--u)*10);row-gap:calc(var(--u)*2);align-items:start;align-content:start;position:relative}
 .ficha canvas{grid-row:1 / span 3;width:calc(var(--u)*60);height:calc(var(--u)*60);min-width:44px;min-height:44px}
 .ficha b{font-family:var(--fd);font-weight:400;font-size:max(14px,calc(var(--u)*18));align-self:end}
-.ficha .estrela{color:#D9A21B}
+.ficha .estrela,#shop-grid .estrela{color:#D9A21B}
 .ficha .linha{font-size:max(11px,calc(var(--u)*13.5));font-weight:600;line-height:1.25}
 .ficha .tracos{display:flex;flex-wrap:wrap;gap:calc(var(--u)*4);margin-top:calc(var(--u)*3)}
 .ficha .tr{font-style:normal;font-weight:700;font-size:max(10px,calc(var(--u)*11.5));line-height:1.2;background:var(--cromo);color:var(--tinta);border-radius:99px;padding:calc(var(--u)*1.5) calc(var(--u)*8)}
