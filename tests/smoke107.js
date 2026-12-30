@@ -19,7 +19,7 @@ L0.ARCO.forEach(a=>{ walk('arco.'+a.id,a.falas); if(a.falasB) walk('arco.'+a.id+
   const tr=(k,i,s)=>{ E[k][i][3]=s; };                       // troca o texto da fala i
   const ins=(k,i,q,e,s)=>{ E[k].splice(i,0,[q,e,'',s]); };   // insere antes do índice i
   tr('HIST_CRITICO.falas',0,'Bi! Aquele freguês sozinho... ele tinha um caderninho!');
-  tr('HIST_TETO.falas',0,'Bi, olha o Gúgou! Nota 2,7!');
+  tr('HIST_TETO.falas',0,'Bi, olha o Gúgou! Nota {nota}!');
   tr('HIST_VONTADE_DOCE.curta',0,'Pediram sobremesa de novo hoje, Bi...');
   tr('libera.confeitaria',0,'Bi, as famílias daqui sempre perguntam se tem sobremesa.');
   tr('libera.joca',2,'O Joquinha, do meu colégio. Tá procurando serviço e é trabalhador.');
@@ -42,12 +42,22 @@ L0.ARCO.forEach(a=>{ walk('arco.'+a.id,a.falas); if(a.falasB) walk('arco.'+a.id+
   tr('HIST_ENTREGA.falas',1,'Pus a gente no eFood, o aplicativo de entrega. O pedido cai direto aqui na cozinha.'); tr('HIST_ENTREGA.falas',3,'Então marmita pronta, leva logo pro balcão. O eFood fica com um pedaço, mas é freguês que nem cabe no salão.');
   tr('libera.cami',3,'Me mostra onde fica tudo, chefe, que eu dou conta!');
   tr('cap12.depois',2,'Chefe, deixa a porta comigo. Eu organizo a fila e as mesas.');
-  tr('cap7.antes',1,'O rapaz do café falou de uma colega do curso dele. Garçonete de rodízio.');
+  tr('cap7.antes',1,'Dizem que tem uma garçonete de rodízio procurando serviço por aqui.');
   tr('cap7.depois',1,'A Cami é um foguete!');
   tr('cap7.depois',2,'Salão redondo. E agora, Bia?');
   E['arco.camiNome']=[['cami','alegre','','Chefe, a dona Lurdes da mesa dois faz aniversário hoje. E o seu Jorge voltou: o dele é sem cebola.'],['bia','alegre','','Você sabe o nome de todo mundo, Cami?'],['cami','firme','','De todo mundo. No rodízio eu contava mesa. Aqui eu conto gente.'],['tonhao','','','Essa moça aprendeu rápido.'],['cami','alegre','','Cami, Tonhão. Pode chamar de Cami.']];
   const r=E['arco.roda'], i=r.findIndex(f=>f[3].startsWith('Hoje eu não tenho medo'));
   r.splice(i+1,0,['joca','alegre','','Nem eu.'],['cami','','','Girou, serviu... estrela!'],['anselmo','alegre','','E sem ninguém gritar.'],['lia','','','Na hora.']);
+  // v12.15.5: as falas que passaram a seguir a situação do jogo (docs/spec-v12.15.5.md)
+  const nt=(k,i,n)=>{ E[k][i][2]=n; };
+  tr('cap2.depois',1,'O Gúgou subiu, tio! Já tá em {nota}.'); tr('cap3.depois',0,'Reforma quitada e o dinheiro da mudança guardado. Fui eu que juntei, tio!');
+  tr('cap4.antes',0,'Olha só, mãe: aqui cabem vinte lugares!'); nt('cap4.antes',0,'segurando a foto da mãe'); tr('cap5.antes',2,'E eu tô de olho na nota. Com ela boa, a gente vai pra Avenida Brasil.'); tr('cap5.depois',0,'Juntei o dinheiro da mudança, tio! Agora é a Avenida Brasil.');
+  tr('cap6.antes',4,'E as nossas coisinhas da garagem?'); nt('cap6.antes',4,'olhando as caixas da mudança');
+  tr('cap7.antes',0,'Olha o tamanho desse salão. Preciso de mais gente, tio.'); tr('cap7.depois',3,'Agora é cuidar da nota.');
+  tr('cap8.depois',0,'Nota {nota}, e o dinheiro da mudança guardado!'); nt('cap9.antes',4,'olhando a foto da mãe'); tr('cap11.depois',0,'Nota {nota}, tio! No Terraço Suíça!');
+  tr('HIST_ENTREGA.falas',0,'Tio, que história é essa de motoqueiro vindo buscar marmita?'); tr('HIST_ENTREGA.falas',2,'E o moço vai esperar em pé no balcão? Se a gente demorar, ele vai embora bravo...'); tr('HIST_QUITOU.falas',0,'A reforma tá paga, tio! Não devo mais nada ao banco.');
+  tr('libera.bia',0,'Tio, eu corro pra lá e pra cá e não dou conta.'); tr('libera.melhorias',0,"Tio, quem espera lá fora não tem nem um copo d'água."); tr('libera.salao',0,'Tio, família grande só cabe numa mesa: a de quatro.');
+  tr('arco.camiPressa',0,'Cami, a mesa dos vovós reclamou que o prato chegou antes de eles tirarem o casaco.');
   const dif=[]; Object.keys(E).forEach(k=>{ if(JSON.stringify(E[k])!==JSON.stringify(REAL[k])) dif.push(k); }); Object.keys(REAL).forEach(k=>{ if(!(k in E) && !/^arco\.cozinhaNova[234]$/.test(k)) dif.push('+'+k); });   // v12.10.2: as 3 conversas da cozinha nova são de outra versão
   ok(dif.length===0,'CA1 as falas trocadas têm texto, quem fala, e e nota da spec, e as outras seguem iguais às da v12.5 (diferente: '+(dif.join(', ')||'nenhuma')+')'); }
 

@@ -207,6 +207,7 @@ A cena final animada (oito cenas, no motor da abertura), os créditos, a placa n
 | 24f | As cenas e a leveza | v12.14.5 | feita em 24/12 (`docs/spec-v12.14.5.md`; `smoke141`; `ab2EqFoto`, `iconeGuardado`) |
 | 24g | Só deitado, e as avaliações que faltavam | v12.14.6 | feita em 24/12 (`docs/spec-v12.14.6.md`; `smoke142`; `girarAplica`, `emPe`) |
 | 25 | O curso de autor na aba de quem faz (Anselmo e Lia) | v12.14.7 | feita em 30/12 (`docs/spec-v12.14.7.md`; `smoke143`; `cardAnselmoCurso`, `cardLiaCurso`) |
+| 26 | A Bia no centro do salão (a Cami: a casa, 2 mesas e a porta) | v12.15 | feita em 30/12 (`docs/spec-v12.15.md`; `smoke144`; `thinkCami`, `camiMarca`, `gerentePode`) |
 
 ## Etapa 1a — Jogo justo: dá para não perder ninguém (v7.1)
 > **Feita em 15/10 (v7.1, `docs/spec-v7.1.md`).** Decisões: A + B; no Turno sem fim vale o ritmo da fila justa, sem o piso; ícone "aguardando mesa" sim. A medição mostrou que, com a equipe, a maior parte das perdas era a espera pelo prato, e não a fila. O que sobra é o limite de louça nos dias de 6 mesas: o bot afiado só chega ao alvo (0 perdidos em 94% dos dias) comprando o Jogo de pratos primeiro. A louça não mudou; se jogadores reclamarem da espera pelo prato, a etapa 1b pode rever `dishStock` ou a mecânica D. Metas sem mudança.

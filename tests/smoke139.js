@@ -88,7 +88,7 @@ bloco('CA9',()=>{ const src=fs.readFileSync(__dirname+'/game.js','utf8'), semCom
   const ruins=semCom.split('\n').filter(l=>/\bEfood\b/.test(l)); ok(!ruins.length,'CA9 (9): nenhum "Efood" no texto do jogo'+(ruins.length?' → '+ruins[0].trim().slice(0,80):''));
   ['Na garagem você','Foi você que me ensinou','quem escreve é você'].forEach(s=>ok(semCom.indexOf(s)<0,'CA9 (9): sem "'+s+'"'));
   ['Pus a gente no eFood, o aplicativo de entrega.','O eFood fica com um pedaço, mas','Pedido no eFood!',"'eFood −'"," (eFood −",
-   'Na garagem o senhor também não sabia pastel, tio, e aprendeu.','Foi o senhor que me ensinou.','Então quem escreve é o senhor, tio.',
+   'Na garagem o senhor também começou do zero, tio.','Foi o senhor que me ensinou.','Então quem escreve é o senhor, tio.',
    'O Bráulio veio jantar aqui ontem. Pediu o executivo.','Com alguém que faça o curso de barista, sai espresso daqui também.','Falta alguém aqui que faça o curso de confeitaria.','Pediram sobremesa de novo hoje, Bia...',
    'O drink demorou demais.','Esperava mais deste lugar.','Que tulipas lindas na entrada!','Vermelho vivo na entrada.','Fiquei um tempão na entrada.','A fila da entrada não andava.'].forEach(s=>ok(src.indexOf(s)>=0,'CA9 (9): está no jogo: '+s)); });
 

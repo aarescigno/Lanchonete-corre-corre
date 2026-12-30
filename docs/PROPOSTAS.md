@@ -20,12 +20,6 @@ Destino: v12.15.4 (atalho para o Salão no cartão da Cami; "Falta:" no quadro d
 
 ---
 
-## 30/12 — usuário: as falas precisam ter relação com a situação do jogo
-"precisa revisar a fala das personagens, a bia disse nota 4.5 no terraço, mas a nota estava em 4.8. as falas precisam ter relação com a situação do jogo"
-Destino: v12.15.5 (a planejar, etapa 30). O banquinho do trio ("mostrar o banquinho") e a estrela no menu da Equipe ("a estrelinha quero nesse menu aqui"), 30/12: v12.15.3.
-
----
-
 ## 23/12 — usuário: a revisão completa do código, e os postezinhos
 > "Agora que está com opus 5.6 e promoção de reset até natal, prepare um Spec de revisão completa de todo o código por possíveis melhoras e bugs com base em tudo já discutido."
 

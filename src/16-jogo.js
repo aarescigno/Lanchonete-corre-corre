@@ -1511,7 +1511,7 @@ class Game {
         if (!sv.convTeto && nota3 != null && nota3 >= avalMinimo(this.ponto)) sv.convTeto = 'pend';
       }
     }
-    if (!tomou && histLiga() && sv.histV === 1 && HIST_NOTA.on && !sv.convNota && (stars <= HIST_NOTA.estrelas || (avDia && avDia.n >= HIST_NOTA.n && Math.round(avDia.nota * 10) / 10 <= HIST_NOTA.ate))) sv.convNota = 'pend';   // v11.11.1: a 1ª nota baixa do dia: as estrelas do fim da fase (0 a 3) ou a nota do dia no Gúgou
+    if (!tomou && histLiga() && sv.histV === 1 && HIST_NOTA.on && !sv.convNota && sv.conversa !== 'depois' && (stars <= HIST_NOTA.estrelas || (avDia && avDia.n >= HIST_NOTA.n && Math.round(avDia.nota * 10) / 10 <= HIST_NOTA.ate))) sv.convNota = 'pend';   // v11.11.1: a 1ª nota baixa do dia: as estrelas do fim da fase (0 a 3) ou a nota do dia no Gúgou
     if (!tomou && histLiga() && sv.histV === 1 && d.n >= HIST_CARDAPIO.dia && !sv.convCard) sv.convCard = 'pend';   // v9.0.1: saves antigos que já passaram do dia 2 veem a conversa no próximo fim de dia
     if (!tomou && histLiga() && sv.histV === 1 && d.n >= HIST_ENTREGA.dia - 1 && !sv.convEnt) sv.convEnt = 'pend';   // v9.6.2: a conversa dos entregadores; v9.6.4: no fim do dia anterior ao 1º com motoboy (o >= cuida dos saves antigos)
     if (!tomou && histLiga() && sv.histV === 1 && this.stats.exigentes > 0 && !sv.convExig) sv.convExig = 'pend';   // v10.1: o 1º dia em que um exigente veio
@@ -1652,7 +1652,9 @@ class Game {
      de ponto (v9: o cap. 4 começa em mudarPonto) */
   avancaCap(){
     const sv = this.save;
+    if (sv.cap === 14) sv.arco.roda = 1;   // v12.15.5: a roda que não tocou não volta depois do final
     sv.cap++; sv.capDia = sv.dia; sv.capAzul = 0; sv.capFeito = 0; sv.capVezes = 0;
+    if (sv.cap === 3 && !sv.emp.resto) sv.convQuit = 1;   // v12.15.5: já quitada, a conversa de antes do cap. 3 diz isso
     const c = HISTORIA[sv.cap - 1], ativo = !!c && c.ponto === sv.salao.ponto && histLiga();
     sv.conversa = ativo ? 'antes' : null;
     if (sv.cap === 2){ sv.equipe.dani = Math.max(sv.equipe.dani, 1); this.dani.reset(); this.joca.reset(); this.cami.reset(); }

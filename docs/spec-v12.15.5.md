@@ -1,6 +1,6 @@
 # v12.15.5 — As falas seguem a situação do jogo (etapa 30)
 
-**Situação:** rascunho
+**Situação:** entregue em 30/12
 **Origem:** retorno do usuário em 30/12 (`docs/PROPOSTAS.md`): "a bia disse nota 4.5 no terraço, mas a nota estava em 4.8. as falas precisam ter relação com a situação do jogo".
 
 ## Objetivo
@@ -12,7 +12,9 @@ O que as personagens dizem bate com o que o jogador acabou de viver: a nota que 
 - Conferidos e sem mudança: abertura, final (já segue as estrelas), Missão zero, `DICAS`, avisos dos Desafios, falas do Bráulio na mesa, `HIST_SOCORRO`, `HIST_EXIGENTE`, `HIST_RECOMENDA`, `HIST_PLANTA`, `HIST_DIVULGA`, `HIST_CARDAPIO` e `HIST_VONTADE_*` (já têm versão por estado ou só tocam na hora certa).
 
 ## Regras (decisões tomadas)
-As linhas são as do `src/10-constantes.js` em 30/12, na v12.15.4 em andamento; ache pelo texto. O que não está citado (quem fala, `e`, `nota`, outras falas) não muda.
+Aprovado pelo usuário em 30/12: a nota falada é a da tela e o dinheiro vai sem número (R1), os textos de R1, R2 e R3, a conversa da equipe na abertura do cap. 14 (R4) e o aviso do dia (R5).
+
+As linhas são as do `src/10-constantes.js` em 30/12, durante a v12.15.4; ache pelo texto. O que não está citado (quem fala, `e`, `nota`, outras falas) não muda.
 
 ### R1. A nota falada é a do save
 Numa fala, `{nota}` vira a nota geral com uma casa e vírgula (`fmtNota(avalGeral(sv.aval).nota)`), a mesma do fim do dia. Sem nota no save (só ao assistir no modo dev), vale o `n0` da fala. Dinheiro não entra em número: a fala diz "o dinheiro da mudança".
@@ -71,7 +73,7 @@ Uma fala pode ter `b:{ s, e?, nota?, q? }`, que troca só esses campos quando a 
 - **`roda`:** toca logo depois da conversa de antes do cap. 14, sem contar no limite de 2 (`CONV_MAX`), se ainda não foi vista. Hoje ela só entra no fim de um dia do cap. 14: quem marca a noite logo no 1º dia ouve "Antes da noite da estrela" depois da noite, ou até depois do final.
 - **`roda`, save que já passou dessa conversa:** segue pelo fim do dia, só com `cap === 14` e sem estrela. Ao fechar o cap. 14 sem ela ter tocado, `sv.arco.roda` vai a 1.
 
-### R5. O aviso do dia não se desmente (depende da decisão 4)
+### R5. O aviso do dia não se desmente
 Na introdução, com `d.semana` e um acontecimento no dia (clima, evento de bairro, boato ou noite da estrela), a frase do dia da semana não aparece: ficam o título e o aviso do acontecimento. Hoje sai "Sábado: casa cheia!" junto de "Dia de chuva: vem menos gente".
 
 ### Geral
@@ -100,14 +102,14 @@ Na introdução, com `d.semana` e um acontecimento no dia (clima, evento de bair
 - `src/16-jogo.js`: `finishDay` (`convNota`) e `avancaCap` (`convQuit`, `roda`).
 
 ## Tarefas
-- [ ] T1 `smoke149` com os critérios de aceite (falhando) e a entrada dele no `run_all.sh`.
-- [ ] T2 `ultimoDia` e `falasDoEstado`, ligados no `falar`.
-- [ ] T3 Os textos de R1 e R2.
-- [ ] T4 As versões B de R3.
-- [ ] T5 A hora em que tocam (R4) e o aviso do dia (R5).
-- [ ] T6 O modo dev.
-- [ ] T7 Smokes antigos com o texto exato (ver Testes) e uma linha no topo do `docs/ARCO.md`: textos e gatilhos trocados na v12.15.5, valem os desta spec.
-- [ ] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
+- [x] T1 `smoke149` com os critérios de aceite (falhando) e a entrada dele no `run_all.sh`.
+- [x] T2 `ultimoDia` e `falasDoEstado`, ligados no `falar`.
+- [x] T3 Os textos de R1 e R2.
+- [x] T4 As versões B de R3.
+- [x] T5 A hora em que tocam (R4) e o aviso do dia (R5).
+- [x] T6 O modo dev.
+- [x] T7 Smokes antigos com o texto exato (ver Testes) e uma linha no topo do `docs/ARCO.md`: textos e gatilhos trocados na v12.15.5, valem os desta spec.
+- [x] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde; PR e merge ficam com a sessão-mãe.
 
 ## Avisos para a execução
 - `falasDoEstado` devolve a mesma lista quando não há nada a trocar: vários smokes comparam `g.conversa.falas === L.HISTORIA[n].depois`. Onde a lista muda (ex.: `smoke34`, cap. 3), compare pelo texto.
@@ -120,12 +122,13 @@ Na introdução, com `d.semana` e um acontecimento no dia (clima, evento de bair
 - `carreira.js`: não precisa de calibração (nada muda no salão nem no dinheiro).
 
 ## Decisões em aberto
-1. **Número na fala:** a nota sai com o valor da tela ("Nota 4,8, tio!") e o dinheiro sem número ("o dinheiro da mudança guardado"). *Sugestão: assim.* A outra saída é não falar número nenhum ("A nota chegou lá, tio!").
-2. **Textos novos:** aprovar os de R1, R2 e R3. Os que mais mexem na história são o Bráulio que saiu bravo e volta até a porta pelo cheiro do molho (cap. 14), a casa que não deu conta no dia do boato (cap. 13) e o cap. 7 com a Cami já conhecida. *Sugestão: aprovar como estão.*
-3. **A roda da equipe antes da noite da estrela:** tocar logo na abertura do cap. 14, emendada na conversa do capítulo (14 falas seguidas, contando as duas). *Sugestão: sim, é o único jeito de ela vir sempre antes da noite.* A outra saída é deixar no fim do dia e não tocar para quem marcar a noite logo no 1º dia.
-4. **O aviso do dia da semana (R5):** não é fala de personagem, mas se contradiz do mesmo jeito. *Sugestão: incluir nesta versão.*
+Nenhuma.
 
 ## Desvios
-(No fechamento.)
+- R5: a frase do dia da semana só sai quando é ela que ia aparecer (`nota === d.note`); o texto da 1ª vez da Efood segue.
+- CA11 e o modo dev usam `falasDoEstado` sobre `devCenas()` (a versão B entra como item próprio, `b:true`).
+- `falasDoEstado` aceita fala sem `s` (o `smoke137` passa listas de mentira).
+- Números: `smoke149` com 143 checagens; Versões com 65 linhas (`smoke86` e `menu_fit.py`).
+- PR e merge não foram feitos na execução.
 
-**Modelo:** planejar com o Opus antes (falta fechar as Decisões em aberto); a execução é da filha Sonnet, esforço médio (textos e condições já dados, 4 partes de `src/` e uns 15 smokes antigos para acertar)
+**Modelo:** Sonnet, esforço médio (filha: textos e condições já dados, 4 partes de `src/` e uns 15 smokes antigos para acertar)

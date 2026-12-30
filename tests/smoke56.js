@@ -15,7 +15,7 @@ const mostra=(H,id)=>H.els[id].classList.contains('show');
 // 1. a conversa toca antes dos resultados
 { const H=nova(), {g,els}=H, sv=base(H); sv.libera.bia='pend';
   g.startDay(2); joga(H,400);
-  ok(g.state==='dayend' && g.conversa && /freguês disse/.test(fala(H)),'fim do dia: a conversa pendente toca na hora');
+  ok(g.state==='dayend' && g.conversa && /corro pra lá e pra cá/.test(fala(H)),'fim do dia: a conversa pendente toca na hora');
   ok(mostra(H,'ov-conversa') && !mostra(H,'ov-end'),'e os resultados esperam por ela');
   ok(g.result && g.result.day===2 && /Lojinha e dia 3/.test(els['btn-next'].textContent),'o resultado do dia segue valendo durante a conversa');
   passa(H);

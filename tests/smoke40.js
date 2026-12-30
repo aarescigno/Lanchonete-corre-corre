@@ -51,7 +51,7 @@ const joga=(H,fat)=>{ const {g,els}=H; if(g.state==='shop') els['btn-shop-go'].f
   ok(sv.convDiv===1 && els['shop-sec'].textContent==='Divulgação','e a lojinha abre na Divulgação'); }
 { const H=nova(), {g,els}=H, sv=g.save;
   sv.conversa=null; sv.convCard='pend'; sv.convDiv="pend"; sv.convEnt=1; ['salao','manut','melhorias','luxo'].forEach(k=>{ sv.libera[k]=1; });
-  sv.libera.bia='pend'; sv.convPlanta=1; g.startDay(5); joga(H,400); ate(H,/./); ok(g.conversa && /freguês disse/.test(g.conversa.fala.s),'Bia, divulgação e cardápio pendentes: tocam só 2 por fim de dia'); passa(H);
+  sv.libera.bia='pend'; sv.convPlanta=1; g.startDay(5); joga(H,400); ate(H,/./); ok(g.conversa && /corro pra lá e pra cá/.test(g.conversa.fala.s),'Bia, divulgação e cardápio pendentes: tocam só 2 por fim de dia'); passa(H);
   ok(sv.libera.bia===1 && sv.convDiv===1 && sv.convCard==='pend' && g.state==='dayend','a Bia e a divulgação tocam; o cardápio fica para depois (ordem fixa)'); }
 console.log('smoke40: total =',total,' fails =',fails);
 process.exit(fails?1:0);
