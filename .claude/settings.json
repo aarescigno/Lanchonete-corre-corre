@@ -10,7 +10,6 @@
     "deny": [
       "Read(./lanchonete.html)",
       "Read(./versoes/**)",
-      "Read(./capturas/**)",
       "mcp__Gmail*",
       "mcp__Google_*",
       "mcp__Docusign*",
