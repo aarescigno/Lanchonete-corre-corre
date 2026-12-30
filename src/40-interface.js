@@ -734,7 +734,9 @@ function buildManual(){
     const ab = manualAberta(f.id), card = el('div', 'ficha' + (ab ? '' : ' trancada') + (novas.indexOf(f.id) >= 0 ? ' nova' : ''));
     card.setAttribute('data-id', f.id); card.setAttribute('role', 'listitem');
     card.appendChild(manualCanvas(f, ab));
-    card.appendChild(el('b', null, ab ? manualNome(f) : '???'));
+    const nome = el('b', null, ab ? manualNome(f) : '???');
+    if (ab && f.id === 'e-' + f.quem && fichaNoMax(f.quem, game.manualReal)){ const e = el('span', 'estrela', ' ★'); e.setAttribute('role', 'img'); e.setAttribute('aria-label', 'No máximo'); nome.appendChild(e); }
+    card.appendChild(nome);
     card.appendChild(el('span', 'linha', ab ? manualLinha(f, game.manualReal) : 'Aparece mais adiante na história.'));
     const tr = ab ? manualTracosDe(f) : [];
     if (tr.length){ const t = el('div', 'tracos'); tr.forEach(x => t.appendChild(el('i', 'tr', x))); card.appendChild(t); }

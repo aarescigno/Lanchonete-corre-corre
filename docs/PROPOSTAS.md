@@ -4,12 +4,6 @@ Registro das ideias e dos retornos de quem jogou, com o texto original, e de ond
 
 ---
 
-## 30/12 — usuário: estrelinha dourada na ficha de quem chegou ao máximo
-- "quando um personagem atingir o máximo de upgrades possível, na ficha deles em Equipe aparecer uma estrelinha dourada"
-- Destino: a planejar (próxima versão).
-
----
-
 ## 23/12 — usuário: a revisão completa do código, e os postezinhos
 > "Agora que está com opus 5.6 e promoção de reset até natal, prepare um Spec de revisão completa de todo o código por possíveis melhoras e bugs com base em tudo já discutido."
 
