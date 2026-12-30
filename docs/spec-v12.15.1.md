@@ -1,6 +1,6 @@
 # v12.15.1 — As pernas dos músicos e as fichas sem spoiler (etapa 27)
 
-**Situação:** aprovada (30/12)
+**Situação:** entregue em 30/12
 **Origem:** o retorno do usuário de 30/12 (`docs/PROPOSTAS.md`); decisões do usuário no mesmo dia.
 
 ## Objetivo
@@ -39,10 +39,10 @@ A da Bia não muda.
 - `src/10-constantes.js`: fichas `e-*` (texto por curso); `src/40-interface.js`: `buildManual`.
 
 ## Tarefas
-- [ ] T1 `smoke145`, no `run_all.sh`.
-- [ ] T2 Regra 1.
-- [ ] T3 Regra 2.
-- [ ] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, `docs/PLANO.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
+- [x] T1 `smoke145`, no `run_all.sh`.
+- [x] T2 Regra 1.
+- [x] T3 Regra 2.
+- [x] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, `docs/PLANO.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
 
 ## Testes
 - Novo: `smoke145`. Mudam os que contam as linhas das Versões.
@@ -51,6 +51,8 @@ A da Bia não muda.
 Nenhuma. (Textos da tabela aprovados pelo usuário em 30/12.)
 
 ## Desvios
-(No fechamento.)
+- CA4: conferido só pelo código (as três funções chamam `drawPernasBanco`); o desenho não foi olhado, porque `capturas/**` é bloqueada, e a captura `shot_v12_15_1.js` não foi escrita.
+- Sete checagens antigas com o texto velho das fichas (`smoke62`, `65`, `67`, `106`, `134`, `144`) e a contagem das Versões (`smoke86`, `menu_fit.py`) foram atualizadas.
+- `smoke145`: 21 checagens.
 
 **Modelo:** Sonnet, esforço médio (correção pequena, feita na própria sessão)

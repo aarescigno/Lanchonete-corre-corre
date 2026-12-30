@@ -138,7 +138,7 @@ const cinco=['neutra','insegura','firme','alegre','brava'];
   t=aba({ equipe:Object.assign({},EQ,{ lia:0 }), arco:{ liaRosa:1 } },null); ok(/Precisa da Lia contratada\./.test(t),'CA9 com a Lia fora da equipe: "Precisa da Lia contratada."');
   t=aba({ liaCursoDia:11, arco:{ liaRosa:1 } },null); const H=jogo({ arco:{ liaRosa:1 } }); H.g.save.liaCursoDia=H.g.shopNext; H.L.setShopGrupo('equipe'); H.L.setShopTab('lia'); ok(/Em curso/.test(txt(H.doc.getElementById('shop-grid')||{})),'CA9 depois de um curso no dia: "Em curso"');
   t=aba({ },null); ok(!/Curso de Chefe de praça/.test(t),'CA9 na História, o curso fica escondido antes da liaRosa');
-  const L=nova().L, f=L.MANUAL.find(q=>q.id==='e-lia'); ok(f && f.aba==='equipe' && f.quem==='lia' && f.linha==='Cozinheira: começa no pré-preparo; com cursos, cuida das entradas e cria um prato dela.','CA9 a ficha e-lia nova'); }
+  const L=nova().L, f=L.MANUAL.find(q=>q.id==='e-lia'); ok(f && f.aba==='equipe' && f.quem==='lia' && f.linha==='Cozinheira: ajuda no pré-preparo.','CA9 a ficha e-lia nova'); }
 
 console.log('\nsmoke106: '+total+' checagens, fails = '+fails);
 process.exit(fails?1:0);

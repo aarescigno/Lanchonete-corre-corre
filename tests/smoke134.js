@@ -45,5 +45,5 @@ bloco('CA7',()=>{ const {L}=load(); const a=L.normSave({ anselmoCursos:{ classic
   ok(L.normSave({}).balcaoV===1 && !L.normSave({}).up.balcaoDrinks,'CA7: save novo: balcaoV 1 e nada dado'); });
 bloco('CA8',()=>{ const {L}=load(), f=L.MANUAL.find(x=>x.id==='l-balcaoDrinks'), e=L.MANUAL.find(x=>x.id==='e-anselmo');
   ok(f && f.aba==='lojinha' && f.nome==='Balcão de drinks maior' && f.linha==='Cabem mais copos prontos no balcão do Anselmo.','CA8: ficha l-balcaoDrinks');
-  ok(e && e.linha==='Coqueteleiro: só o balcão de drinks. Com os cursos, prepara mais rápido; no Terraço, coquetéis de autor.','CA8: ficha e-anselmo'); });
+  ok(e && e.linha==='Coqueteleiro: cuida só do balcão de drinks.','CA8: ficha e-anselmo'); });
 console.log(`\n${total-fails}/${total} ok`); process.exit(fails?1:0);
