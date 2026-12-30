@@ -4,6 +4,24 @@ Registro das ideias e dos retornos de quem jogou, com o texto original, e de ond
 
 ---
 
+## 30/12 — usuário: no Terraço, a Cami faz tudo e sobra pouco para a Bia
+> "outro ponto, achei confuso com a Cami fazendo de tudo... dá impressão que o papel da Bia agora é só servir drinks... isso mata um pouco a graça do jogo nesse último nível"
+
+Conferido no código em 30/12 (`thinkMesas(true)`, `src/15-dani.js`): no modo "Ajuda em tudo" (curso Atendimento de salão), a Cami anota, leva o pedido, serve, cobra e recolhe em qualquer mesa depois de só 3 s de espera (`CAMI_TUDO.espera`); no nível 5 ela também senta a fila. O café é do Joca e os doces, da Dani; os drinks não entram no serviço dela.
+
+**Destino:** etapa 26 do `docs/PLANO.md` (a planejar com o usuário).
+
+---
+
+## 30/12 — usuário: o Anselmo sem upgrade e sem nível máximo
+> (com a tela da aba do Anselmo, dia 44, no Terraço: "nível 1 de 2" e "Curso feito") "como isso acontece? ele não tem upgrades aqui e ainda não tem nivel maximo?"
+
+O curso que leva ao nível 2 (Coquetelaria de autor) só aparecia no Cardápio; com a Lia era igual (Cozinha de autor). Decidido em 30/12: os dois cursos aparecem também na aba de cada um; na Avenida, o Anselmo mostra "nível 1 de 1".
+
+**Destino:** etapa 25 do `docs/PLANO.md` (v12.14.7).
+
+---
+
 ## 23/12 — usuário: a revisão completa do código, e os postezinhos
 > "Agora que está com opus 5.6 e promoção de reset até natal, prepare um Spec de revisão completa de todo o código por possíveis melhoras e bugs com base em tudo já discutido."
 
