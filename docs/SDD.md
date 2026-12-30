@@ -14,11 +14,13 @@ Desde 11/11/2026. Toda versão do jogo nasce de uma spec escrita **antes** do c�
 ## As três situações da spec
 | Situação | O que quer dizer | Quem mexe |
 |---|---|---|
-| `rascunho` | Ainda há decisão em aberto. | Sessão de planejar (Opus, esforço médio ou alto), com o usuário. |
-| `aprovada` | Tudo decidido; pronta para executar. | Sessão de executar (o modelo da linha **Modelo:**). |
+| `rascunho` | Ainda há decisão em aberto. | Filha Opus (esforço médio ou alto), com as dúvidas levadas ao usuário pela mãe; ou sessão direta com o Opus. |
+| `aprovada` | Tudo decidido; pronta para executar. | Filha com o modelo da linha **Modelo:** (o pequeno, a própria mãe). |
 | `entregue` | Versão fechada, testes verdes, desvios anotados. | Ninguém mais: mudança nova é versão nova, com spec nova. |
 
 ## O ciclo
+Quem faz o quê (a mãe Sonnet e as filhas): **Modelo e esforço** no `CLAUDE.md`. Abaixo, "a sessão" é a filha, ou a sessão direta; perguntar ao usuário, quando é a filha, é devolver a dúvida à mãe. O commit, o PR e o merge são da mãe.
+
 1. **Especificar** (planejar). `python3 ferramentas/spec.py nova v10.4 "Título" 4a-5` cria o rascunho a partir do `docs/modelo-spec.md`. A sessão escreve o Objetivo, as Regras e os Critérios de aceite, anota os Avisos para a execução, se houver, lista as Decisões em aberto (cada uma com sugestão) e fecha todas com o usuário (`AskUserQuestion`). Com a seção em "Nenhuma.", a situação vira `aprovada (dd/mm)` e a linha **Modelo:** passa a dizer o modelo da execução. No `PLANO.md`, a etapa fica só com o objetivo e o link. Esta sessão não programa.
 2. **Executar.** Para "a próxima etapa", a sessão acha a etapa na tabela Situação do `PLANO.md`, lê a spec dela (inteira: é curta; os Avisos para a execução primeiro) e só as partes de `src/` listadas em Partes. Ordem: primeiro o smoke novo, com uma checagem por critério de aceite, falhando; depois as Tarefas, marcando `[x]`; por fim o bot, o balanceamento e as capturas que a spec pede.
 3. **Fechar.** `tests/run_all.sh` verde. Na spec: os números medidos (checagens do smoke, calibração) em Testes, a seção Desvios preenchida, as Regras corrigidas onde o jogo saiu diferente, situação `entregue em dd/mm`. Depois, o de sempre: `VERSAO`, `vtag`, `#ov-ver`, `RESUMO.md`, a linha da tabela Situação, PR e merge.
