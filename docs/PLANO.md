@@ -17,9 +17,9 @@ Origem: retorno do Renan Martorelli (beta-tester) e conversa com o Arthur (15/10
 |---|---|---|---|
 | 5 | ~~Modo História, parte 1~~: juntou-se à 2f e aos capítulos da 3a, 3b e 4a (28/10) | — | — |
 | 14b | O bot humano, calibrado pelos relatórios | — (testes) | depois dos relatórios dos testers |
-| 25 | O curso de autor na aba de quem faz (Anselmo e Lia) | v12.14.7 | feita em 30/12 (`docs/spec-v12.14.7.md`; `smoke143`; `cardAnselmoCurso`, `cardLiaCurso`) |
 | 26 | A Bia no centro do salão (a Cami: a casa, 2 mesas e a porta) | v12.15 | feita em 30/12 (`docs/spec-v12.15.md`; `smoke144`; `thinkCami`, `camiMarca`, `gerentePode`) |
 | 27 | As pernas dos músicos e as fichas sem spoiler | v12.15.1 | feita em 30/12 (`docs/spec-v12.15.1.md`; `smoke145`; `drawPernasBanco`, `manualLinha`) |
+| 28 | A estrela de quem chegou ao máximo | v12.15.2 | feita em 30/12 (`docs/spec-v12.15.2.md`; `smoke146`; `fichaNoMax`) |
 
 ---
 

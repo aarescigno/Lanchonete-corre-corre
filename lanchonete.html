@@ -77,6 +77,7 @@ p{margin:calc(var(--u)*6) 0;font-size:max(12px,calc(var(--u)*16));line-height:1.
 .ficha{background:var(--creme);border:calc(var(--u)*3) solid var(--tinta);border-radius:calc(var(--u)*12);padding:calc(var(--u)*6) calc(var(--u)*10);display:grid;grid-template-columns:auto 1fr;column-gap:calc(var(--u)*10);row-gap:calc(var(--u)*2);align-items:start;align-content:start;position:relative}
 .ficha canvas{grid-row:1 / span 3;width:calc(var(--u)*60);height:calc(var(--u)*60);min-width:44px;min-height:44px}
 .ficha b{font-family:var(--fd);font-weight:400;font-size:max(14px,calc(var(--u)*18));align-self:end}
+.ficha .estrela{color:#D9A21B}
 .ficha .linha{font-size:max(11px,calc(var(--u)*13.5));font-weight:600;line-height:1.25}
 .ficha .tracos{display:flex;flex-wrap:wrap;gap:calc(var(--u)*4);margin-top:calc(var(--u)*3)}
 .ficha .tr{font-style:normal;font-weight:700;font-size:max(10px,calc(var(--u)*11.5));line-height:1.2;background:var(--cromo);color:var(--tinta);border-radius:99px;padding:calc(var(--u)*1.5) calc(var(--u)*8)}
@@ -854,7 +855,7 @@ table.rank tr.me td{background:#fbe7a8}
       <div class="panel">
         <h2>Versões</h2>
         <ul class="verlist">
-          <li><b>v12.15.2</b><span class="cur">versão atual</span><br>30/12/2026 &mdash; Quem da equipe chega ao máximo ganha uma estrela dourada na ficha.</li>
+          <li><b>v12.15.2</b><span class="cur">versão atual</span><br>30/12/2026 &mdash; A Bia e quem da equipe chegam ao máximo ganham uma estrela dourada na ficha.</li>
           <li><b>v12.15.1</b><br>30/12/2026 &mdash; Os músicos sentados ganharam pernas, e as fichas da equipe agora contam as novidades aos poucos, sem adiantar o que vem.</li>
           <li><b>v12.15</b><br>30/12/2026 &mdash; A Bia volta ao centro do salão: anota, serve e cobra. A Cami cuida da casa, das entregas em duas mesas e, como gerente, leva a freguesia da porta até a mesa.</li>
           <li><b>v12.14.7</b><br>30/12/2026 &mdash; O último curso do Anselmo e o da Lia agora também aparecem na aba deles, e o nível do Anselmo mostra até onde ele vai em cada ponto.</li>
@@ -3368,8 +3369,10 @@ const MANUAL_PONTO_NOME = { garagem:'Garagem', industrial:'Área industrial', av
 const MANUAL_CATS = { pf:'prato principal', frito:'fritos', assado:'assados', chapa:'lanches na chapa', pastel:'pastel' };
 function manualFicha(id){ return MANUAL.find(f => f.id === id) || null; }
 /* v12.15.1: a ficha da Equipe cresce com os cursos feitos (`mais`: [fez(save), frase]); no modo dev livre, o texto inteiro */
-/* v12.15.2: a personagem chegou ao máximo (a estrela da ficha): o último nível e, para a Dani e o Joca, também todos os cursos (a Bia não tem níveis) */
+/* v12.15.2: a personagem chegou ao máximo (a estrela da ficha): o último nível e, para a Dani e o Joca, também todos os cursos; a Bia, o melhor de cada item dela */
+const BIA_MAX = ['amortece', 'bandejaG', 'sudoku', 'pochete', 'luvas', 'gala'];
 function fichaNoMax(quem, sv){
+  if (quem === 'bia') return !!sv && BIA_MAX.every(id => (sv.up || {})[id]);
   if (!STAFF[quem] || !sv || !sv.equipe || (sv.equipe[quem] || 0) < STAFF[quem].levels.length - 1) return false;
   const c = { dani:[DANI_CURSOS, sv.daniCursos], joca:[JOCA_CURSOS, sv.jocaCursos] }[quem];
   return !c || c[0].every(x => (c[1] || {})[x.id]);

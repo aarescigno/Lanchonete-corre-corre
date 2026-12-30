@@ -12,7 +12,10 @@ const estrelas=extra=>{ g.save=L.normSave(Object.assign({ histV:1, cap:14, dia:8
   const r={}; todos(box).filter(n=>n.getAttribute&&/^e-/.test(n.getAttribute('data-id')||'')).forEach(c=>{ r[c.getAttribute('data-id').slice(2)]=todos(c).some(n=>n.className==='estrela'); }); return r; };
 let r=estrelas();
 ids.filter(q=>q!=='bia').forEach(q=>ok(r[q]===true,'CA1 '+q+' no máximo tem a estrela'));
-ok(r.bia===false,'CA3 a Bia não tem');
+const BIA=['amortece','bandejaG','sudoku','pochete','luvas','gala'], up=ids2=>Object.fromEntries(ids2.map(i=>[i,true]));
+ok(r.bia===false,'CA3 a Bia sem os itens não tem');
+ok(estrelas({ up:up(BIA) }).bia===true,'CA3 a Bia com os seis itens tem');
+BIA.forEach(x=>ok(estrelas({ up:up(BIA.filter(i=>i!==x)) }).bia===false,'CA3 a Bia sem '+x+' não tem'));
 ids.filter(q=>q!=='bia').forEach(q=>{ const e=Object.assign({},MAX.equipe); e[q]--; ok(estrelas({ equipe:e })[q]===false,'CA2 '+q+' um nível abaixo, sem estrela'); });
 ok(estrelas({ daniCursos:{ confCaseira:1, confGourmet:1, confAlta:1 } }).dani===false,'CA2 dani sem os dois cursos básicos');
 ok(estrelas({ jocaCursos:{ espresso:1, cafesEsp:1 } }).joca===false,'CA2 joca sem os dois cursos básicos');
