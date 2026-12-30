@@ -606,6 +606,9 @@ function buildCami(grid){
   if (lv && sp.mesas){   // v12.15: do nível 3 em diante, as mesas dela
     const n = camiMesasN(sv);
     c.appendChild(el('span', 'cursos-lista', n ? 'Mesas da Cami: ' + n + ' de ' + CAMI_MESAS_MAX : 'Marque as mesas dela no Salão.'));
+    const b = el('button', 'btn alt ir-salao', 'Escolher as mesas'); b.type = 'button';   // v12.15.4: o atalho para o Salão
+    b.addEventListener('click', () => { Sfx.init(); Sfx.tap(); shopAbrir('salao'); });
+    c.appendChild(b);
   }
   if (sp.gerente){   // v10.8: a gerente de salão leva à mesa quem espera na porta (dá para desligar)
     const fila = el('div', 'tasks'), on = eq.camiFila !== false;
@@ -1024,7 +1027,26 @@ function luxoQuadro(){
     const fi = el('i'); fi.style.width = Math.round(fr * 100) + '%'; b.appendChild(fi); q.appendChild(b); barras.appendChild(q);
   });
   box.appendChild(barras);
+  const falta = f < 0 ? luxoFalta(p, nv) : '';
+  if (falta) box.appendChild(el('span', 'luxo-falta', falta));
   return box;
+}
+/* v12.15.4: no Terraço, onde o nível 5 pede as cinco barras cheias, o que ainda falta; na Fama, o que fazer hoje */
+function luxoFalta(p, nv){
+  if (game.ponto.nivel !== 4 || nv >= 5) return '';
+  const nomes = [];
+  [p.end, p.dec, p.mov, p.amb, p.fama].forEach((v, i) => {
+    if (v >= LUXO.max[i]) return;
+    let dica = '';
+    if (i === 4){
+      const d = [], ge = avalGeral(game.save.aval || []);
+      if (divulgaAberta(game.shopNext, game.save) && !(game.div && game.div.id === 'redes')) d.push('Redes sociais');
+      if (!ge || Math.round(LUXO.nota * clamp(avalFrac(ge.nota, avalTeto(game.ponto)), 0, 1)) < LUXO.nota) d.push('nota no Gúgou');
+      if (d.length) dica = ' (' + listaE(d) + ')';
+    }
+    nomes.push(LUXO.nomes[i] + dica);
+  });
+  return nomes.length ? 'Falta: ' + listaE(nomes) + '.' : '';
 }
 function buildLuxo(grid){
   grid.appendChild(luxoQuadro());

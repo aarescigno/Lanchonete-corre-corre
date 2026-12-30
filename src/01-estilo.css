@@ -214,6 +214,7 @@ p{margin:calc(var(--u)*6) 0;font-size:max(12px,calc(var(--u)*16));line-height:1.
 .luxo-cab{display:flex;align-items:center;gap:calc(var(--u)*12)}
 .luxo-cab b{font-family:var(--fd);font-weight:400;font-size:max(16px,calc(var(--u)*22));color:var(--faixa);white-space:nowrap}
 .luxo-cab .guru-bar{flex:1}
+.luxo-falta{display:block;margin-top:calc(var(--u)*5);font-weight:700}
 .luxo-barras{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*10);margin-top:calc(var(--u)*4)}
 .luxo-b span{display:block;font-weight:700;font-size:max(10px,calc(var(--u)*12));line-height:1.1}
 @media (max-width:600px){.luxo-barras{grid-template-columns:repeat(2,1fr)}}
