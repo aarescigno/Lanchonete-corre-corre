@@ -1,6 +1,6 @@
 # v12.15.1 — As pernas dos músicos e as fichas sem spoiler (etapa 27)
 
-**Situação:** rascunho
+**Situação:** aprovada (30/12)
 **Origem:** o retorno do usuário de 30/12 (`docs/PROPOSTAS.md`); decisões do usuário no mesmo dia.
 
 ## Objetivo
@@ -48,7 +48,7 @@ A da Bia não muda.
 - Novo: `smoke145`. Mudam os que contam as linhas das Versões.
 
 ## Decisões em aberto
-- Aprovar os textos da tabela. Sugestão: como estão.
+Nenhuma. (Textos da tabela aprovados pelo usuário em 30/12.)
 
 ## Desvios
 (No fechamento.)

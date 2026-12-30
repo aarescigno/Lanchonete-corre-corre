@@ -735,7 +735,7 @@ function buildManual(){
     card.setAttribute('data-id', f.id); card.setAttribute('role', 'listitem');
     card.appendChild(manualCanvas(f, ab));
     card.appendChild(el('b', null, ab ? manualNome(f) : '???'));
-    card.appendChild(el('span', 'linha', ab ? f.linha : 'Aparece mais adiante na história.'));
+    card.appendChild(el('span', 'linha', ab ? manualLinha(f, game.manualReal) : 'Aparece mais adiante na história.'));
     const tr = ab ? manualTracosDe(f) : [];
     if (tr.length){ const t = el('div', 'tracos'); tr.forEach(x => t.appendChild(el('i', 'tr', x))); card.appendChild(t); }
     box.appendChild(card); manualEls[f.id] = card;

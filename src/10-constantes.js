@@ -2106,7 +2106,7 @@ const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.15';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.15.1';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */
@@ -2342,14 +2342,14 @@ const MANUAL = [
   { id:'c-exigente',   aba:'clientes', tipo:'exigente',   nome:'VIP exigente', linha:'Duas estrelas na plaquinha. Quer tudo no lugar e paga muito bem.' },   // v10.1
 
   { id:'e-bia',     aba:'equipe', quem:'bia',     sempre:true, nome:'Bia', linha:'A garçonete. Anota, leva, entrega, cobra e recolhe.' },
-  { id:'e-tonhao',  aba:'equipe', quem:'tonhao',  sempre:true, nome:'Tonhão', linha:'O chef. Em cada ponto, os cursos de lá ensinam pratos novos; com eles e com aumento, cozinha mais rápido, capricha mais e ajuda na pia.' },
+  { id:'e-tonhao',  aba:'equipe', quem:'tonhao',  sempre:true, nome:'Tonhão', linha:'O chef: faz os pratos da casa.', mais:[[sv => CURSOS.some(c => Object.keys(c.degraus).some(d => c.degraus[d].preco > 0 && ((sv.cursos || {})[c.id] || {})[d] > 0)), 'Com os cursos, aprende pratos novos, cozinha mais rápido e capricha mais.']] },
   { id:'e-estranho', aba:'equipe', quem:'tonhao', nome:'Cozinha nova', linha:'No ponto novo, o Tonhão já arrisca um prato de cada coisa que sabe, mas devagar e sem tanto capricho. O curso de lá resolve.' },   // v12.10.1
   { id:'e-emprata', aba:'equipe', quem:'tonhao', nome:'Empratamento', linha:'Prato caprichado na mesa de VIP: o VIP fica mais contente, deixa mais gorjeta e conta mais na nota.' },
-  { id:'e-dani',    aba:'equipe', quem:'dani',    nome:'Dani', linha:'Cuida da louça, do lixo e das mesas sujas; depois, dos doces. A freguesia da área industrial sente falta de sobremesa.' },
-  { id:'e-joca',    aba:'equipe', quem:'joca',    nome:'Joca', linha:'O básico da casa; depois, o café espresso e os cafés especiais. Na Avenida, a freguesia quer café de máquina.' },
-  { id:'e-cami',    aba:'equipe', quem:'cami',    nome:'Cami', linha:'Garçonete de rodízio: cuida da casa e, com cursos, das mesas dela e da porta.' },
-  { id:'e-anselmo', aba:'equipe', quem:'anselmo', nome:'Anselmo', linha:'Coqueteleiro: só o balcão de drinks. Com os cursos, prepara mais rápido; no Terraço, coquetéis de autor.' },
-  { id:'e-lia',     aba:'equipe', quem:'lia',     nome:'Lia', linha:'Cozinheira: começa no pré-preparo; com cursos, cuida das entradas e cria um prato dela.' },   // v10.2; v12.5
+  { id:'e-dani',    aba:'equipe', quem:'dani',    nome:'Dani', linha:'Cuida da louça, do lixo e das mesas sujas.', mais:[[sv => !!(sv.daniCursos || {}).confCaseira, 'Faz os doces da casa.'], [sv => !!(sv.daniCursos || {}).confGourmet, 'Faz também os doces gourmet.'], [sv => !!(sv.daniCursos || {}).confAlta, 'Chegou à alta confeitaria.']] },
+  { id:'e-joca',    aba:'equipe', quem:'joca',    nome:'Joca', linha:'Dá conta do básico da casa.', mais:[[sv => !!(sv.jocaCursos || {}).espresso, 'Tira café espresso na máquina.'], [sv => !!(sv.jocaCursos || {}).cafesEsp, 'Prepara também os cafés especiais.']] },
+  { id:'e-cami',    aba:'equipe', quem:'cami',    nome:'Cami', linha:'Garçonete de rodízio: cuida da casa.', mais:[[sv => !!(sv.camiCursos || {}).agil, 'Ficou mais rápida.'], [sv => !!(sv.camiCursos || {}).mesa, 'Leva os pratos das mesas dela.'], [sv => !!(sv.camiCursos || {}).salao, 'Leva também os drinks delas.'], [sv => !!(sv.camiCursos || {}).gerente, 'Recebe quem chega e leva até a mesa.']] },
+  { id:'e-anselmo', aba:'equipe', quem:'anselmo', nome:'Anselmo', linha:'Coqueteleiro: cuida só do balcão de drinks.', mais:[[sv => !!(sv.anselmoCursos || {}).festa || !!(sv.anselmoCursos || {}).classica, 'Aprendeu a preparar mais rápido.'], [sv => !!(sv.anselmoCursos || {}).autor, 'Cria coquetéis de autor.']] },
+  { id:'e-lia',     aba:'equipe', quem:'lia',     nome:'Lia', linha:'Cozinheira: ajuda no pré-preparo.', mais:[[sv => !!(sv.liaCursos || {}).praca, 'Cuida das entradas, na praça dela.'], [sv => !!(sv.liaCursos || {}).autor, 'Criou o próprio prato: o risoto de feijão-manteiguinha.']] },   // v10.2; v12.5
 
   { id:'l-tenis',      aba:'lojinha', nome:'Tênis novos', linha:'A Bia anda mais rápido.' },
   { id:'l-corrida',    aba:'lojinha', nome:'Tênis de corrida', linha:'A Bia anda bem mais rápido.' },
@@ -2421,6 +2421,8 @@ const MANUAL = [
 const MANUAL_PONTO_NOME = { garagem:'Garagem', industrial:'Área industrial', avenida:'Avenida Brasil', terraco:'Terraço Suíça' };
 const MANUAL_CATS = { pf:'prato principal', frito:'fritos', assado:'assados', chapa:'lanches na chapa', pastel:'pastel' };
 function manualFicha(id){ return MANUAL.find(f => f.id === id) || null; }
+/* v12.15.1: a ficha da Equipe cresce com os cursos feitos (`mais`: [fez(save), frase]); no modo dev livre, o texto inteiro */
+function manualLinha(f, sv){ return [f.linha].concat((f.mais || []).filter(m => devLivre() || (sv && m[0](sv))).map(m => m[1])).join(' '); }
 
 /* v12.14 (etapa 23b): uma ficha para cada item da lojinha. `item`: abre sem a marca de "novo"; `grupo`: a ficha do cartão de que ela é opção (o "?" dele destaca as duas); `ponto`: o nível do ponto em que
    a opção existe; `ico`: o desenho do cartão; `curso` e `eq`: os desenhos com a cabecinha; `bolas()`: [[rótulo, cheias, total]], calculadas das constantes; `onde()`: os pontos (ids). Spec: docs/spec-v12.14.md */

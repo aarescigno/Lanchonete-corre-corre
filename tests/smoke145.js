@@ -1,0 +1,28 @@
+// v12.15.1, etapa 27: as pernas dos músicos e as fichas sem spoiler. Spec: docs/spec-v12.15.1.md. CA1 a CA4.
+const load=require('./harness.js');
+let fails=0,total=0; const ok=(c,m)=>{ total++; if(!c){fails++;console.log('FAIL:',m);} else console.log('ok  :',m); };
+const txt=n=>(n.textContent||'')+(n.children||[]).map(txt).join(' ');
+const todos=n=>[n].concat(...(n.children||[]).map(todos));
+const H=load({historia:true}), {g,L}=H; H.doc.createTextNode=t=>({textContent:String(t),children:[]});
+const INI={ tonhao:'O chef: faz os pratos da casa.', dani:'Cuida da louça, do lixo e das mesas sujas.', joca:'Dá conta do básico da casa.', cami:'Garçonete de rodízio: cuida da casa.', anselmo:'Coqueteleiro: cuida só do balcão de drinks.', lia:'Cozinheira: ajuda no pré-preparo.' };
+const save=extra=>{ g.save=L.normSave(Object.assign({ histV:1, cap:11, dia:65, maxDay:65, manual:Object.keys(INI).map(q=>'e-'+q) },extra||{})); g.salvo=null; };
+const linha=q=>L.manualLinha(L.manualFicha('e-'+q), g.manualReal);
+save(); Object.keys(INI).forEach(q=>ok(linha(q)===INI[q],'CA1 '+q+' sem curso: '+linha(q)));
+save({ cursos:{ pastel:{ garagem:1 } } }); ok(linha('tonhao')===INI.tonhao+' Com os cursos, aprende pratos novos, cozinha mais rápido e capricha mais.','CA2 tonhão com curso');
+save({ daniCursos:{ confCaseira:1 } }); ok(linha('dani')===INI.dani+' Faz os doces da casa.','CA2 dani caseira: '+linha('dani'));
+save({ daniCursos:{ confCaseira:1, confGourmet:1, confAlta:1 } }); ok(linha('dani')===INI.dani+' Faz os doces da casa. Faz também os doces gourmet. Chegou à alta confeitaria.','CA2 dani as três');
+save({ jocaCursos:{ espresso:1, cafesEsp:1 } }); ok(linha('joca')===INI.joca+' Tira café espresso na máquina. Prepara também os cafés especiais.','CA2 joca');
+save({ camiCursos:{ agil:1, mesa:1 } }); ok(linha('cami')===INI.cami+' Ficou mais rápida. Leva os pratos das mesas dela.','CA2 cami 2 cursos: '+linha('cami'));
+save({ camiCursos:{ agil:1, mesa:1, salao:1, gerente:1 } }); ok(linha('cami')===INI.cami+' Ficou mais rápida. Leva os pratos das mesas dela. Leva também os drinks delas. Recebe quem chega e leva até a mesa.','CA2 cami todos');
+save({ anselmoCursos:{ festa:1 } }); ok(linha('anselmo')===INI.anselmo+' Aprendeu a preparar mais rápido.','CA2 anselmo festa');
+save({ anselmoCursos:{ festa:1, classica:1, autor:1 } }); ok(linha('anselmo')===INI.anselmo+' Aprendeu a preparar mais rápido. Cria coquetéis de autor.','CA2 anselmo, sem repetir');
+save({ liaCursos:{ praca:1, autor:1 } }); ok(linha('lia')===INI.lia+' Cuida das entradas, na praça dela. Criou o próprio prato: o risoto de feijão-manteiguinha.','CA2 lia');
+save();
+ok(linha('bia')===L.manualFicha('e-bia').linha,'CA1 a da Bia não muda');
+save(); L.DEV.on=true; L.DEV.real=false;
+ok(linha('lia')===INI.lia+' Cuida das entradas, na praça dela. Criou o próprio prato: o risoto de feijão-manteiguinha.','CA3 modo dev livre: o texto inteiro');
+ok(/Cria coquetéis de autor\./.test(linha('anselmo'))&&/Chegou à alta confeitaria\./.test(linha('dani')),'CA3 modo dev livre: anselmo e dani');
+L.DEV.on=false;
+const src=require('fs').readFileSync(__dirname+'/../src/21-cenario.js','utf8');
+['drawTrio','drawMusico','drawPianista'].forEach(n=>{ const a=src.indexOf('function '+n+'('), b=src.indexOf('\n}',a); ok(/drawPernasBanco\(/.test(src.slice(a,b)),'CA4 '+n+' desenha as pernas até o chão'); });
+console.log('smoke145: '+total+' checagens, fails = '+fails);
