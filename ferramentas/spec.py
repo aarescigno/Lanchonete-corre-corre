@@ -11,7 +11,7 @@ Situações: rascunho (ainda há decisão em aberto), aprovada (pronta para exec
 O que a conferência cobra:
 - sempre: as seções obrigatórias e uma situação válida;
 - aprovada e entregue: "Decisões em aberto" vazia ("Nenhuma."), ao menos um critério de aceite, cada critério
-  ("- **CA1** ...") apontando a prova (smokeN, balance, carreira, emprestimo, menu_fit, shot_ ou captura) e a
+  ("- **CA1** ...") apontando a prova (smokeN, balance, carreira, emprestimo, papeis, menu_fit, shot_ ou captura) e a
   linha "**Modelo:**" já com o modelo da execução;
 - entregue: nenhuma tarefa "- [ ]", todo smoke citado nos critérios existe em tests/ e está no run_all.sh, e a
   seção "Desvios" preenchida ("Nenhum." serve);
@@ -27,7 +27,7 @@ DOCS = RAIZ / 'docs'
 MODELO = DOCS / 'modelo-spec.md'
 OBRIGATORIAS = ['Objetivo', 'Regras', 'Critérios de aceite', 'Testes', 'Decisões em aberto', 'Desvios']
 SITUACOES = ('rascunho', 'aprovada', 'entregue')
-PROVA = re.compile(r'smoke\d+b?|balance|carreira|emprestimo|menu_fit|shot_|captura', re.I)
+PROVA = re.compile(r'smoke\d+b?|balance|carreira|emprestimo|papeis|menu_fit|shot_|captura', re.I)
 VAZIO = re.compile(r'^(nenhuma?|nada)\b', re.I)
 
 

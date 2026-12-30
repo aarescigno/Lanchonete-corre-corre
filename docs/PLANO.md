@@ -21,7 +21,7 @@ Origem: retorno do Renan Martorelli (beta-tester) e conversa com o Arthur (15/10
 | 24f | As cenas e a leveza | v12.14.5 | feita em 24/12 (`docs/spec-v12.14.5.md`; `smoke141`; `ab2EqFoto`, `iconeGuardado`) |
 | 24g | Só deitado, e as avaliações que faltavam | v12.14.6 | feita em 24/12 (`docs/spec-v12.14.6.md`; `smoke142`; `girarAplica`, `emPe`) |
 | 25 | O curso de autor na aba de quem faz (Anselmo e Lia) | v12.14.7 | **a próxima**; spec aprovada em 30/12 (`docs/spec-v12.14.7.md`; Sonnet, esforço baixo) |
-| 26 | A Bia no centro do Terraço (a Cami ajuda sem tomar o lugar dela) | a definir | a planejar com o Opus antes (retorno de 30/12 no `docs/PROPOSTAS.md`) |
+| 26 | A Bia no centro do salão (a Cami: a casa, 2 mesas e a porta) | v12.15 | depois da 25; spec aprovada em 30/12 (`docs/spec-v12.15.md`; Sonnet, esforço alto) |
 
 ---
 
