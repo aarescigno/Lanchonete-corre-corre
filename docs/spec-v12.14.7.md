@@ -1,6 +1,6 @@
 # v12.14.7 — O curso de autor na aba de quem faz (etapa 25)
 
-**Situação:** aprovada (30/12)
+**Situação:** entregue em 30/12
 **Origem:** o retorno do usuário de 30/12 (`docs/PROPOSTAS.md`), com a tela do dia 44 no Terraço: "ele não tem upgrades aqui e ainda não tem nivel maximo?"; decisões do usuário no mesmo dia.
 
 ## Objetivo
@@ -48,11 +48,11 @@ Quem abre a aba do Anselmo ou da Lia vê ali mesmo o curso que leva ao último n
 - `src/02-telas.html` (`vtag`, `#ov-ver`) e `src/10-constantes.js` (`VERSAO`), no fechamento.
 
 ## Tarefas
-- [ ] T1 `smoke143` com CA1 a CA8 (falhando), no `run_all.sh`.
-- [ ] T2 Regra 1.
-- [ ] T3 Regra 2.
-- [ ] T4 Os smokes de Testes e a captura (CA9).
-- [ ] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge.
+- [x] T1 `smoke143` com CA1 a CA8 (falhando), no `run_all.sh`.
+- [x] T2 Regra 1.
+- [x] T3 Regra 2.
+- [x] T4 Os smokes de Testes e a captura (CA9).
+- [x] Fechamento: `VERSAO`, `vtag`, `#ov-ver`, `docs/RESUMO.md`, `docs/TESTES.md`, esta spec como entregue, `tests/run_all.sh` verde, PR e merge (PR e merge ficam com a sessão mãe).
 
 ## Avisos para a execução
 - Só tela: `buyAnselmoCurso` e `buyLiaCurso` já sobem o nível e guardam o save; não mexa em `16-jogo.js`.
@@ -69,6 +69,10 @@ Quem abre a aba do Anselmo ou da Lia vê ali mesmo o curso que leva ao último n
 Nenhuma.
 
 ## Desvios
-(No fechamento.)
+- **CA9 sem conferência a olho:** as permissões da sessão bloqueiam a leitura de `capturas/**`. A `shot_v12_14_7.js` confere pelo DOM, em 1000×461 e 1280×720, que nenhum texto ou botão sai do cartão nem é cortado (0 falhas, sem erros de página); ninguém olhou as imagens.
+- A grade da lojinha já tinha 3 px de folga lateral em todas as abas (Bia e Dani também); a captura tolera até 4 px.
+
+## Números medidos
+`smoke143`: 20 checagens, 0 falhas (13 falhavam antes).
 
 **Modelo:** Sonnet, esforço baixo (só a tela da lojinha, com textos e valores fechados)

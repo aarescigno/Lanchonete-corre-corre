@@ -646,10 +646,11 @@ function buildAnselmo(grid){
   const eq = game.save.equipe, bank = game.save.bank, A = STAFF.anselmo.levels;
   const canPay = extra => payroll(eq, cursosPay(game.save)) + extra <= bank;
   const lv = eq.anselmo, sp = A[lv] || A[2];
-  const c = staffCard(upgradeIcon('anselmo'), lv ? 'Anselmo · nível ' + (lv - 1) + ' de ' + (A.length - 2) : 'Anselmo (coqueteleiro)',
+  const aMax = Math.max(lv, (game.ponto.nivel >= 4 || devLivre()) ? A.length - 1 : 2);   // v12.14.7: o nível 3 (Coquetelaria de autor) é do Terraço
+  const c = staffCard(upgradeIcon('anselmo'), lv ? 'Anselmo · nível ' + (lv - 1) + ' de ' + (aMax - 1) : 'Anselmo (coqueteleiro)',
     lv ? '' : '');
-  const rows = (a, b) => nivRows(A, [['Rapidez', 'speed', 1]], a, b);
-  c.appendChild(lv ? staffNext('Nível ' + (lv - 1) + ':', rows(null, sp)) : staffNext('Se contratar (nível 1):', rows(null, A[2])));
+  const rows = (a, b) => nivRows(A.slice(0, aMax + 1), [['Rapidez', 'speed', 1]], a, b);
+  c.appendChild(!lv ? staffNext('Se contratar (nível 1):', rows(null, A[2])) : lv < aMax ? staffNext('Com a Coquetelaria de autor:', rows(sp, A[lv + 1])) : staffNext('Nível máximo:', rows(null, sp)));
   const duo = el('div', 'duo');
   if (!lv) duo.appendChild(shopBtn('Contratar', 'btn', canPay(A[2].pay), () => game.setStaff('anselmo', 2)));
   c.appendChild(duo); grid.appendChild(c);
@@ -664,9 +665,10 @@ function buildAnselmo(grid){
     card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(pr), 'btn', (lv > 0 || devLivre()) && !game.anselmoCursoTrava && bank >= pr, () => game.buyAnselmoCurso(q.id), pr));
     grid.appendChild(card);
   });
+  ANSELMO_CURSOS.filter(q => q.item && anselmoCursoVis(q, game.ponto)).forEach(q => grid.appendChild(cardAnselmoCurso(q)));   // v12.14.7: o de autor também aqui
 }
 /* o cartão da Lia (v10.2): cozinheira, só no Terraço; contratar é definitivo. v12.5: por nível (1 + cursos feitos): o pré-preparo, as entradas na praça dela e o prato dela; a diária sobe com o nível.
-   Os cursos dela: o Chefe de praça aqui; o de cozinha de autor fica no Cardápio */
+   Os cursos dela: o Chefe de praça aqui; o de Cozinha de autor aqui e no Cardápio (v12.14.7) */
 const LIA_LINHAS = ['Ajuda no pré-preparo', 'Cuida das entradas', 'Faz o prato dela'];
 function buildLia(grid){
   const sv = game.save, eq = sv.equipe, bank = sv.bank, LV = STAFF.lia.levels, lv = eq.lia, cfg = LV[lv || 1];
@@ -691,6 +693,7 @@ function buildLia(grid){
     card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(q.preco), 'btn', (lv > 0 || devLivre()) && !game.liaCursoTrava && bank >= q.preco, () => game.buyLiaCurso(q.id), q.preco));
     grid.appendChild(card);
   });
+  LIA_CURSOS.filter(q => q.item && game.liaCursoVis(q)).forEach(q => grid.appendChild(cardLiaCurso(q)));   // v12.14.7: o de autor também aqui
 }
 function buildDaniCursos(grid){
   const sv = game.save, bank = sv.bank;
@@ -1159,30 +1162,32 @@ function buildCursosAjudantes(grid){
     card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(c.preco), 'btn', (sv.equipe.joca > 0 || devLivre()) && !falta && !game.jocaCursoTrava && bank >= c.preco, () => game.buyJocaCurso(c.id), c.preco));
     grid.appendChild(card);
   });
-  // v10.3: a coquetelaria de autor do Anselmo (só no Terraço, depois da clássica)
-  ANSELMO_CURSOS.filter(c => c.item && anselmoCursoVis(c, game.ponto) && game.cartaoAberto('anselmo')).forEach(c => {
-    const feito = !!sv.anselmoCursos[c.id], pr = anselmoCursoPreco(c, sv), card = el('div', 'item' + (feito ? ' own' : '')), falta = !!c.dep && !sv.anselmoCursos[c.dep];
-    card.setAttribute('data-ficha', 'k-anselmo-' + c.id);
-    card.appendChild(cursoCabeca(cursoItemIcon('drink', drinkIdx(DRINKS.autor[0].id)), 'anselmo'));
-    card.appendChild(el('b', null, 'Curso de ' + c.nome.charAt(0).toLowerCase() + c.nome.slice(1)));
-    if (!feito && !(sv.equipe.anselmo > 0) && !devLivre()) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa do Anselmo contratado.'));
-    if (!feito && falta) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa do curso de ' + ANSELMO_CURSOS.find(x => x.id === c.dep).nome + '.'));
-    if (!feito && game.anselmoCursoTrava) card.appendChild(el('span', 'cursos-lista', 'Em curso'));
-    card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(pr), 'btn', (sv.equipe.anselmo > 0 || devLivre()) && !falta && !game.anselmoCursoTrava && bank >= pr, () => game.buyAnselmoCurso(c.id), pr));
-    grid.appendChild(card);
-  });
-  // v12.5: a cozinha de autor da Lia (só no Terraço, depois do Chefe de praça; na História, depois da conversa liaPetala)
-  LIA_CURSOS.filter(c => c.item && game.liaCursoVis(c)).forEach(c => {
-    const feito = !!sv.liaCursos[c.id], card = el('div', 'item' + (feito ? ' own' : '')), falta = !!c.dep && !sv.liaCursos[c.dep];
-    card.setAttribute('data-ficha', 'k-lia-' + c.id);
-    card.appendChild(cursoCabeca(cursoItemIcon('dish'), 'lia'));
-    card.appendChild(el('b', null, 'Curso de ' + c.nome.charAt(0).toLowerCase() + c.nome.slice(1)));
-    if (!feito && !(sv.equipe.lia > 0) && !devLivre()) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa da Lia contratada.'));
-    if (!feito && falta) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa do curso de ' + LIA_CURSOS.find(x => x.id === c.dep).nome + '.'));
-    if (!feito && game.liaCursoTrava) card.appendChild(el('span', 'cursos-lista', 'Em curso'));
-    card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(c.preco), 'btn', (sv.equipe.lia > 0 || devLivre()) && !falta && !game.liaCursoTrava && bank >= c.preco, () => game.buyLiaCurso(c.id), c.preco));
-    grid.appendChild(card);
-  });
+  // v10.3: a coquetelaria de autor do Anselmo (só no Terraço, depois da clássica); v12.14.7: o mesmo cartão também na aba dele
+  ANSELMO_CURSOS.filter(c => c.item && anselmoCursoVis(c, game.ponto) && game.cartaoAberto('anselmo')).forEach(c => grid.appendChild(cardAnselmoCurso(c)));
+  // v12.5: a cozinha de autor da Lia (só no Terraço, depois do Chefe de praça; na História, depois da conversa liaPetala); v12.14.7: e na aba dela
+  LIA_CURSOS.filter(c => c.item && game.liaCursoVis(c)).forEach(c => grid.appendChild(cardLiaCurso(c)));
+}
+function cardAnselmoCurso(c){
+  const sv = game.save, bank = sv.bank, feito = !!sv.anselmoCursos[c.id], pr = anselmoCursoPreco(c, sv), card = el('div', 'item' + (feito ? ' own' : '')), falta = !!c.dep && !sv.anselmoCursos[c.dep];
+  card.setAttribute('data-ficha', 'k-anselmo-' + c.id);
+  card.appendChild(cursoCabeca(cursoItemIcon('drink', drinkIdx(DRINKS.autor[0].id)), 'anselmo'));
+  card.appendChild(el('b', null, 'Curso de ' + c.nome));
+  if (!feito && !(sv.equipe.anselmo > 0) && !devLivre()) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa do Anselmo contratado.'));
+  if (!feito && falta) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa do curso de ' + ANSELMO_CURSOS.find(x => x.id === c.dep).nome + '.'));
+  if (!feito && game.anselmoCursoTrava) card.appendChild(el('span', 'cursos-lista', 'Em curso'));
+  card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(pr), 'btn', (sv.equipe.anselmo > 0 || devLivre()) && !falta && !game.anselmoCursoTrava && bank >= pr, () => game.buyAnselmoCurso(c.id), pr));
+  return card;
+}
+function cardLiaCurso(c){
+  const sv = game.save, bank = sv.bank, feito = !!sv.liaCursos[c.id], card = el('div', 'item' + (feito ? ' own' : '')), falta = !!c.dep && !sv.liaCursos[c.dep];
+  card.setAttribute('data-ficha', 'k-lia-' + c.id);
+  card.appendChild(cursoCabeca(cursoItemIcon('dish'), 'lia'));
+  card.appendChild(el('b', null, 'Curso de ' + c.nome));
+  if (!feito && !(sv.equipe.lia > 0) && !devLivre()) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa da Lia contratada.'));
+  if (!feito && falta) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa do curso de ' + LIA_CURSOS.find(x => x.id === c.dep).nome + '.'));
+  if (!feito && game.liaCursoTrava) card.appendChild(el('span', 'cursos-lista', 'Em curso'));
+  card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(c.preco), 'btn', (sv.equipe.lia > 0 || devLivre()) && !falta && !game.liaCursoTrava && bank >= c.preco, () => game.buyLiaCurso(c.id), c.preco));
+  return card;
 }
 function cursoDaniNome(id){ const c = DANI_CURSOS.find(x => x.id === id); return c ? c.nome : id; }
 function buildDivulga(grid){

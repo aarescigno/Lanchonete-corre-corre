@@ -550,7 +550,7 @@ table.rank tr.me td{background:#fbe7a8}
 
     <div class="ov show" id="ov-menu">
       <div class="panel menu-panel">
-        <span class="vtag" id="vtag" aria-label="Versão 12.14.6">v12.14.6</span>
+        <span class="vtag" id="vtag" aria-label="Versão 12.14.7">v12.14.7</span>
         <h1 class="title">Lanchonete <br>Corre-Corre</h1>
         <p class="tag">Ajude a Bia a atender a freguesia da esquina antes que o cafezinho esfrie!</p>
         <div class="lbl" id="menu-dia">História</div>
@@ -854,7 +854,8 @@ table.rank tr.me td{background:#fbe7a8}
       <div class="panel">
         <h2>Versões</h2>
         <ul class="verlist">
-          <li><b>v12.14.6</b><span class="cur">versão atual</span><br>24/12/2026 &mdash; No celular e no tablet, o jogo é deitado: em pé, ele pausa e pede para virar a tela (no Android, um botão vira). E o Gúgou não perde mais avaliação em dia com pouca gente.</li>
+          <li><b>v12.14.7</b><span class="cur">versão atual</span><br>30/12/2026 &mdash; O último curso do Anselmo e o da Lia agora também aparecem na aba deles, e o nível do Anselmo mostra até onde ele vai em cada ponto.</li>
+          <li><b>v12.14.6</b><br>24/12/2026 &mdash; No celular e no tablet, o jogo é deitado: em pé, ele pausa e pede para virar a tela (no Android, um botão vira). E o Gúgou não perde mais avaliação em dia com pouca gente.</li>
           <li><b>v12.14.5</b><br>24/12/2026 &mdash; A abertura e o final sem defeitos (a mão da Bia no braço, os balões longe dos botões, o cartão do fim sempre aparece) e o jogo mais leve no celular.</li>
           <li><b>v12.14.4</b><br>24/12/2026 &mdash; Nada mais fica em cima de nada: corações, balões e avisos cada um no seu lugar, e postezinhos com bandeirinhas nos dias de festa.</li>
           <li><b>v12.14.3</b><br>24/12/2026 &mdash; A lojinha diz a verdade: contas com o aluguel, preços e cursos certos, quem faz o quê, e o &quot;?&quot; mais fácil de tocar.</li>
@@ -3056,7 +3057,7 @@ const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.14.6';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.14.7';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */
@@ -18143,10 +18144,11 @@ function buildAnselmo(grid){
   const eq = game.save.equipe, bank = game.save.bank, A = STAFF.anselmo.levels;
   const canPay = extra => payroll(eq, cursosPay(game.save)) + extra <= bank;
   const lv = eq.anselmo, sp = A[lv] || A[2];
-  const c = staffCard(upgradeIcon('anselmo'), lv ? 'Anselmo · nível ' + (lv - 1) + ' de ' + (A.length - 2) : 'Anselmo (coqueteleiro)',
+  const aMax = Math.max(lv, (game.ponto.nivel >= 4 || devLivre()) ? A.length - 1 : 2);   // v12.14.7: o nível 3 (Coquetelaria de autor) é do Terraço
+  const c = staffCard(upgradeIcon('anselmo'), lv ? 'Anselmo · nível ' + (lv - 1) + ' de ' + (aMax - 1) : 'Anselmo (coqueteleiro)',
     lv ? '' : '');
-  const rows = (a, b) => nivRows(A, [['Rapidez', 'speed', 1]], a, b);
-  c.appendChild(lv ? staffNext('Nível ' + (lv - 1) + ':', rows(null, sp)) : staffNext('Se contratar (nível 1):', rows(null, A[2])));
+  const rows = (a, b) => nivRows(A.slice(0, aMax + 1), [['Rapidez', 'speed', 1]], a, b);
+  c.appendChild(!lv ? staffNext('Se contratar (nível 1):', rows(null, A[2])) : lv < aMax ? staffNext('Com a Coquetelaria de autor:', rows(sp, A[lv + 1])) : staffNext('Nível máximo:', rows(null, sp)));
   const duo = el('div', 'duo');
   if (!lv) duo.appendChild(shopBtn('Contratar', 'btn', canPay(A[2].pay), () => game.setStaff('anselmo', 2)));
   c.appendChild(duo); grid.appendChild(c);
@@ -18161,9 +18163,10 @@ function buildAnselmo(grid){
     card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(pr), 'btn', (lv > 0 || devLivre()) && !game.anselmoCursoTrava && bank >= pr, () => game.buyAnselmoCurso(q.id), pr));
     grid.appendChild(card);
   });
+  ANSELMO_CURSOS.filter(q => q.item && anselmoCursoVis(q, game.ponto)).forEach(q => grid.appendChild(cardAnselmoCurso(q)));   // v12.14.7: o de autor também aqui
 }
 /* o cartão da Lia (v10.2): cozinheira, só no Terraço; contratar é definitivo. v12.5: por nível (1 + cursos feitos): o pré-preparo, as entradas na praça dela e o prato dela; a diária sobe com o nível.
-   Os cursos dela: o Chefe de praça aqui; o de cozinha de autor fica no Cardápio */
+   Os cursos dela: o Chefe de praça aqui; o de Cozinha de autor aqui e no Cardápio (v12.14.7) */
 const LIA_LINHAS = ['Ajuda no pré-preparo', 'Cuida das entradas', 'Faz o prato dela'];
 function buildLia(grid){
   const sv = game.save, eq = sv.equipe, bank = sv.bank, LV = STAFF.lia.levels, lv = eq.lia, cfg = LV[lv || 1];
@@ -18188,6 +18191,7 @@ function buildLia(grid){
     card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(q.preco), 'btn', (lv > 0 || devLivre()) && !game.liaCursoTrava && bank >= q.preco, () => game.buyLiaCurso(q.id), q.preco));
     grid.appendChild(card);
   });
+  LIA_CURSOS.filter(q => q.item && game.liaCursoVis(q)).forEach(q => grid.appendChild(cardLiaCurso(q)));   // v12.14.7: o de autor também aqui
 }
 function buildDaniCursos(grid){
   const sv = game.save, bank = sv.bank;
@@ -18656,30 +18660,32 @@ function buildCursosAjudantes(grid){
     card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(c.preco), 'btn', (sv.equipe.joca > 0 || devLivre()) && !falta && !game.jocaCursoTrava && bank >= c.preco, () => game.buyJocaCurso(c.id), c.preco));
     grid.appendChild(card);
   });
-  // v10.3: a coquetelaria de autor do Anselmo (só no Terraço, depois da clássica)
-  ANSELMO_CURSOS.filter(c => c.item && anselmoCursoVis(c, game.ponto) && game.cartaoAberto('anselmo')).forEach(c => {
-    const feito = !!sv.anselmoCursos[c.id], pr = anselmoCursoPreco(c, sv), card = el('div', 'item' + (feito ? ' own' : '')), falta = !!c.dep && !sv.anselmoCursos[c.dep];
-    card.setAttribute('data-ficha', 'k-anselmo-' + c.id);
-    card.appendChild(cursoCabeca(cursoItemIcon('drink', drinkIdx(DRINKS.autor[0].id)), 'anselmo'));
-    card.appendChild(el('b', null, 'Curso de ' + c.nome.charAt(0).toLowerCase() + c.nome.slice(1)));
-    if (!feito && !(sv.equipe.anselmo > 0) && !devLivre()) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa do Anselmo contratado.'));
-    if (!feito && falta) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa do curso de ' + ANSELMO_CURSOS.find(x => x.id === c.dep).nome + '.'));
-    if (!feito && game.anselmoCursoTrava) card.appendChild(el('span', 'cursos-lista', 'Em curso'));
-    card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(pr), 'btn', (sv.equipe.anselmo > 0 || devLivre()) && !falta && !game.anselmoCursoTrava && bank >= pr, () => game.buyAnselmoCurso(c.id), pr));
-    grid.appendChild(card);
-  });
-  // v12.5: a cozinha de autor da Lia (só no Terraço, depois do Chefe de praça; na História, depois da conversa liaPetala)
-  LIA_CURSOS.filter(c => c.item && game.liaCursoVis(c)).forEach(c => {
-    const feito = !!sv.liaCursos[c.id], card = el('div', 'item' + (feito ? ' own' : '')), falta = !!c.dep && !sv.liaCursos[c.dep];
-    card.setAttribute('data-ficha', 'k-lia-' + c.id);
-    card.appendChild(cursoCabeca(cursoItemIcon('dish'), 'lia'));
-    card.appendChild(el('b', null, 'Curso de ' + c.nome.charAt(0).toLowerCase() + c.nome.slice(1)));
-    if (!feito && !(sv.equipe.lia > 0) && !devLivre()) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa da Lia contratada.'));
-    if (!feito && falta) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa do curso de ' + LIA_CURSOS.find(x => x.id === c.dep).nome + '.'));
-    if (!feito && game.liaCursoTrava) card.appendChild(el('span', 'cursos-lista', 'Em curso'));
-    card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(c.preco), 'btn', (sv.equipe.lia > 0 || devLivre()) && !falta && !game.liaCursoTrava && bank >= c.preco, () => game.buyLiaCurso(c.id), c.preco));
-    grid.appendChild(card);
-  });
+  // v10.3: a coquetelaria de autor do Anselmo (só no Terraço, depois da clássica); v12.14.7: o mesmo cartão também na aba dele
+  ANSELMO_CURSOS.filter(c => c.item && anselmoCursoVis(c, game.ponto) && game.cartaoAberto('anselmo')).forEach(c => grid.appendChild(cardAnselmoCurso(c)));
+  // v12.5: a cozinha de autor da Lia (só no Terraço, depois do Chefe de praça; na História, depois da conversa liaPetala); v12.14.7: e na aba dela
+  LIA_CURSOS.filter(c => c.item && game.liaCursoVis(c)).forEach(c => grid.appendChild(cardLiaCurso(c)));
+}
+function cardAnselmoCurso(c){
+  const sv = game.save, bank = sv.bank, feito = !!sv.anselmoCursos[c.id], pr = anselmoCursoPreco(c, sv), card = el('div', 'item' + (feito ? ' own' : '')), falta = !!c.dep && !sv.anselmoCursos[c.dep];
+  card.setAttribute('data-ficha', 'k-anselmo-' + c.id);
+  card.appendChild(cursoCabeca(cursoItemIcon('drink', drinkIdx(DRINKS.autor[0].id)), 'anselmo'));
+  card.appendChild(el('b', null, 'Curso de ' + c.nome));
+  if (!feito && !(sv.equipe.anselmo > 0) && !devLivre()) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa do Anselmo contratado.'));
+  if (!feito && falta) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa do curso de ' + ANSELMO_CURSOS.find(x => x.id === c.dep).nome + '.'));
+  if (!feito && game.anselmoCursoTrava) card.appendChild(el('span', 'cursos-lista', 'Em curso'));
+  card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(pr), 'btn', (sv.equipe.anselmo > 0 || devLivre()) && !falta && !game.anselmoCursoTrava && bank >= pr, () => game.buyAnselmoCurso(c.id), pr));
+  return card;
+}
+function cardLiaCurso(c){
+  const sv = game.save, bank = sv.bank, feito = !!sv.liaCursos[c.id], card = el('div', 'item' + (feito ? ' own' : '')), falta = !!c.dep && !sv.liaCursos[c.dep];
+  card.setAttribute('data-ficha', 'k-lia-' + c.id);
+  card.appendChild(cursoCabeca(cursoItemIcon('dish'), 'lia'));
+  card.appendChild(el('b', null, 'Curso de ' + c.nome));
+  if (!feito && !(sv.equipe.lia > 0) && !devLivre()) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa da Lia contratada.'));
+  if (!feito && falta) card.appendChild(el('span', 'cursos-lista apagado', 'Precisa do curso de ' + LIA_CURSOS.find(x => x.id === c.dep).nome + '.'));
+  if (!feito && game.liaCursoTrava) card.appendChild(el('span', 'cursos-lista', 'Em curso'));
+  card.appendChild(feito ? shopBtn('Curso feito', 'btn', false, () => false) : shopBtn('Comprar ' + fmt(c.preco), 'btn', (sv.equipe.lia > 0 || devLivre()) && !falta && !game.liaCursoTrava && bank >= c.preco, () => game.buyLiaCurso(c.id), c.preco));
+  return card;
 }
 function cursoDaniNome(id){ const c = DANI_CURSOS.find(x => x.id === id); return c ? c.nome : id; }
 function buildDivulga(grid){
