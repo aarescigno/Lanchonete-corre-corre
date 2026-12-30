@@ -2422,13 +2422,13 @@ const MANUAL_PONTO_NOME = { garagem:'Garagem', industrial:'Área industrial', av
 const MANUAL_CATS = { pf:'prato principal', frito:'fritos', assado:'assados', chapa:'lanches na chapa', pastel:'pastel' };
 function manualFicha(id){ return MANUAL.find(f => f.id === id) || null; }
 /* v12.15.1: a ficha da Equipe cresce com os cursos feitos (`mais`: [fez(save), frase]); no modo dev livre, o texto inteiro */
-/* v12.15.2: a personagem chegou ao máximo (a estrela da ficha): o último nível e, para a Dani e o Joca, também todos os cursos; a Bia, o melhor de cada item dela */
+/* v12.15.2: a personagem chegou ao máximo (a estrela da ficha): o último nível e, para a Dani e o Joca, também os cursos com item (v12.15.4: os sem item somem da lojinha no nível máximo); a Bia, o melhor de cada item dela */
 const BIA_MAX = ['amortece', 'bandejaG', 'sudoku', 'pochete', 'luvas', 'gala'];
 function fichaNoMax(quem, sv){
   if (quem === 'bia') return !!sv && BIA_MAX.every(id => (sv.up || {})[id]);
   if (!STAFF[quem] || !sv || !sv.equipe || (sv.equipe[quem] || 0) < STAFF[quem].levels.length - 1) return false;
   const c = { dani:[DANI_CURSOS, sv.daniCursos], joca:[JOCA_CURSOS, sv.jocaCursos] }[quem];
-  return !c || c[0].every(x => (c[1] || {})[x.id]);
+  return !c || c[0].filter(x => x.item).every(x => (c[1] || {})[x.id]);
 }
 function manualLinha(f, sv){ return [f.linha].concat((f.mais || []).filter(m => devLivre() || (sv && m[0](sv))).map(m => m[1])).join(' '); }
 

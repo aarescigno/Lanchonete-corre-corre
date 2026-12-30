@@ -4,6 +4,16 @@ Registro das ideias e dos retornos de quem jogou, com o texto original, e de ond
 
 ---
 
+## 30/12 — usuário: sobra de dinheiro no Terraço
+"Outro ponto é essa sobra absurda de dinheiro aqui" (captura: dia 53, R$ 48.278, R$ 46.858 livres, nota 4,9).
+Destino: balanceamento, a planejar com o Opus (ainda sem versão).
+
+## 30/12 — usuário: Dani e Joca sem a estrela no Terraço
+"dani e joca estão sem estrela no terraço ainda, Lia eu entendo pq a historia dela tá rolando ainda."
+Destino: v12.15.4 (os cursos sem item deixam de ser exigidos).
+
+---
+
 ## 30/12 — usuário: escolher as mesas da Cami e saber o que falta para o Luxo 5
 "precisamos ter uma forma de delimitar quais das mesas Cami assume ao pegar essa função e no menu de luxo o que é necessário para atingir nivel 5?"
 Destino: v12.15.4 (atalho para o Salão no cartão da Cami; "Falta:" no quadro do Luxo do Terraço).
