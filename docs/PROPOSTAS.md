@@ -4,19 +4,6 @@ Registro das ideias e dos retornos de quem jogou, com o texto original, e de ond
 
 ---
 
-## 30/12 — usuário: no Terraço, a Cami faz tudo e sobra pouco para a Bia
-> "outro ponto, achei confuso com a Cami fazendo de tudo... dá impressão que o papel da Bia agora é só servir drinks... isso mata um pouco a graça do jogo nesse último nível"
-
-Conferido no código em 30/12 (`thinkMesas(true)`, `src/15-dani.js`): no modo "Ajuda em tudo" (curso Atendimento de salão), a Cami anota, leva o pedido, serve, cobra e recolhe em qualquer mesa depois de só 3 s de espera (`CAMI_TUDO.espera`); no nível 5 ela também senta a fila. O café é do Joca e os doces, da Dani; os drinks não entram no serviço dela.
-
-> "funções importantes para a Bia (jogador): pegar o pedido, levar à cozinha, servir os pratos e bebidas e cobrar no fim de tudo. a Cami pode ficar de maitre levando as pessoas de forma otimizada para as mesas e assumir o cuidado de 2 mesas no quesito entrega de bebidas e de pratos, que tal? fica pouco para a Cami?"
-
-Medido com o bot no ritmo de gente (`tests/papeis.js`): no "Ajuda em tudo", a Bia servia 1 de 31 pratos. Decidido em 30/12: a Cami de gerente leva o grupo da porta à mesa, entrega em 2 mesas e cuida da casa (só com a porta e as mesas, ficava ocupada 27% do dia); um passo por curso (pratos, drinks, porta); o "Ajuda em tudo" sai.
-
-**Destino:** etapa 26 do `docs/PLANO.md` (v12.15).
-
----
-
 ## 23/12 — usuário: a revisão completa do código, e os postezinhos
 > "Agora que está com opus 5.6 e promoção de reset até natal, prepare um Spec de revisão completa de todo o código por possíveis melhoras e bugs com base em tudo já discutido."
 

@@ -14,7 +14,7 @@ function camiCasa(g){
 }
 const DANI_HOME = { x:712, y:452 };
 /* v9.2, v9.3: quem cuida das tarefas básicas da casa (BASICAS) no dia: o ajudante mais novo que veio (Cami, depois Joca, depois Dani) */
-function donoBasico(g){ const eq = g.save.equipe; return eq.cami > 0 && !eq.camiFora && !camiModoMesas(g.save) && !camiModoTudo(g.save) ? 'cami'   /* v9.6: no modo "Minhas mesas" o básico volta para o Joca (ou a Dani) */ : eq.joca > 0 && !eq.jocaFora ? 'joca' : eq.dani > 0 ? 'dani' : null; }
+function donoBasico(g){ const eq = g.save.equipe; return eq.cami > 0 && !eq.camiFora ? 'cami' : eq.joca > 0 && !eq.jocaFora ? 'joca' : eq.dani > 0 ? 'dani' : null; }
 const AJUD_NOME = { dani:'Dani', joca:'Joca', cami:'Cami' };
 const DANI_HANDS = 2;   // 2 mãos: no máximo 2 itens por vez (cada pilha de louça, a de uma mesa, ocupa 1 mão)
 class Helper {
@@ -34,7 +34,7 @@ class Helper {
   get tasks(){
     if (!this.active) return [];
     const eq = this.g.save.equipe, up = this.g.up, dono = donoBasico(this.g), basica = t => BASICAS.indexOf(t) >= 0;
-    if (this.quem === 'cami') return camiModoMesas(this.g.save) || camiModoTudo(this.g.save) ? [] : eq.camiTasks.filter(t => daniTaskOk(t, up, this.g.ponto) && basica(t)).slice(0, this.spec.tasks);
+    if (this.quem === 'cami') return eq.camiTasks.filter(t => daniTaskOk(t, up, this.g.ponto) && basica(t)).slice(0, this.spec.tasks);
     if (this.quem === 'joca'){   // v9.3: com o espresso, o café (cafezinho e espresso) é dele, fixo na 1ª vaga; sem a Cami, o básico nas vagas que sobram
       const cafe = up.espresso ? ['cafe'] : [];
       return dono !== 'joca' ? cafe : cafe.concat(eq.jocaTasks.filter(t => daniTaskOk(t, up, this.g.ponto) && basica(t))).slice(0, this.spec.tasks);
@@ -85,43 +85,42 @@ class Helper {
     c.sort((a,b) => a.group.hearts - b.group.hearts);
     return c[0] || null;
   }
-  /* v9.6, "Minhas mesas": as mesas abertas dela (marcadas no editor do salão) */
-  get mesasModo(){ return this.quem === 'cami' && camiModoMesas(this.g.save); }
-  get tudoModo(){ return this.quem === 'cami' && camiModoTudo(this.g.save); }   // v10.3: "Ajuda em tudo"
-  mesasCami(){ return this.g.tables.filter(t => t.cami && t.open); }
-  /* v9.6: a Cami cuida do grupo de cada mesa dela do pedido à conta, com 2 itens nas mãos e sem bandeja: leva o prato de quem já pediu,
-     manda as comandas (1 ou 2) à janela, cobra a conta, pega o prato pronto e recolhe a louça suja (até a pia). Cada ação marca o
-     grupo (`group.cami`): a Bia não pega o prato dele. Suco, café, doce e drink seguem com quem faz */
-  /* v10.3, "Ajuda em tudo" (tudo = true): o mesmo serviço em qualquer mesa, mas só o que espera há CAMI_TUDO.espera s ou mais e que a Bia não pegou.
-     Não marca o grupo (`group.cami`): a Bia ainda pode pegar qualquer prato; só o que a Cami já está indo buscar (`p.camiVai`) é dela */
-  thinkMesas(tudo){
-    const g = this.g, k = g.kitchen, hs = this.hands, mine = tudo ? g.tables.filter(t => t.open && (t.group || t.dirty)) : this.mesasCami(), semBia = t => !this.biaWants(t);
-    const espera = x => !tudo || x >= CAMI_TUDO.espera, marca = grp => { if (!tudo) grp.cami = true; };
-    const dish = hs.find(h => h.kind === 'dish');
-    if (dish){
-      const grp = dish.group, t = grp && grp.table;
-      if (t && (tudo || t.cami) && grp.state === 'ordered'){ marca(grp); return this.go(this.nearestAp(t), { type:'entrega', t }); }
-      hs.splice(hs.indexOf(dish), 1); if (dish.tempo !== 0) k.sinkN++; return;   // sem destino: o prato vai para a pia
+  /* v12.15: as mesas abertas dela (marcadas no editor do salão), do nível que leva pratos em diante */
+  mesasCami(){ return this.spec.mesas ? this.g.tables.filter(t => t.cami && t.open) : []; }
+  /* v12.15: antes das tarefas da casa, a Cami vê, nesta ordem, o drink na mão, o prato na mão, a porta e os drinks e o prato prontos das mesas dela. true: já decidiu. Ela nunca anota pedido, leva
+     comanda nem cobra; o que vai buscar fica marcado (`camiVai`) */
+  thinkCami(){
+    const g = this.g, k = g.kitchen;
+    // o drink na mão vai à mesa do grupo; se o grupo saiu ou já tem todos, larga
+    this.hands = this.hands.filter(h => h.kind !== 'drink' || (h.group && h.group.table && h.group.drinkOpen));
+    const dk = this.hands.find(h => h.kind === 'drink');
+    if (dk){ this.go(this.nearestAp(dk.group.table), { type:'servedrink', t:dk.group.table }); return true; }
+    for (const d of this.hands.filter(h => h.kind === 'dish')){
+      const grp = d.group, t = grp && grp.table;
+      if (t && grp.state === 'ordered'){ this.go(this.nearestAp(t), { type:'entrega', t }); return true; }
+      if (t && grp.state === 'eating' && grp.tempos && !grp.principalDado) continue;   // comendo a entrada: espera com o prato na mão
+      this.hands.splice(this.hands.indexOf(d), 1); if (d.tempo !== 0) k.sinkN++;   // o grupo saiu: o prato vai para a pia
     }
-    const tks = hs.filter(h => h.kind === 'ticket');
-    const pedido = mine.filter(t => t.group && t.group.state === 'wantOrder' && espera(t.group.stateT) && semBia(t)).sort((a, b) => a.group.hearts - b.group.hearts)[0];
-    if (tks.length && (hs.length >= DANI_HANDS || !pedido)) return this.go(STATIONS.order.ap, { type:'pedidos' });
-    const conta = mine.filter(t => t.group && t.group.state === 'wantBill' && espera(t.group.stateT) && semBia(t)).sort((a, b) => a.group.hearts - b.group.hearts)[0];
-    if (conta){ marca(conta.group); return this.go(this.nearestAp(conta), { type:'conta', t:conta }); }
-    if (hs.length < DANI_HANDS){
-      const p = k.plates.filter(q => q && q.group && q.group.table && (tudo || q.group.table.cami) && espera(q.age) && !q.camiVai && !(q.casa && g.save.rosa)   // v10.8: com o molho, o prato da casa é da Bia (a pétala)
-        && (!q.group.tempos || q.group.state === 'ordered') && !g.bia.acts.some(a => a.type === 'plate' && a.pid === q.id)).sort((a, b) => b.age - a.age)[0];   // v10: o principal só quando o grupo já acabou a entrada; v9.6.5: o mais antigo dos dela   // a Bia já a caminho do prato: a Cami deixa
-      if (p){ p.camiVai = true; marca(p.group); return this.go(STATIONS.plates.ap, { type:'pegaPrato', p }); }
-      if (pedido){ marca(pedido.group); return this.go(this.nearestAp(pedido), { type:'anota', t:pedido }); }
-      const sujo = mine.filter(t => t.dirty && espera(t.sujaT) && semBia(t))[0];
-      if (sujo) return this.go(this.nearestAp(sujo), { type:'clear', t:sujo });
+    if (g.gerenteOn && !g.ending){
+      const grp = g.queue.find(q => g.gerentePode(q));
+      if (grp){ this.go(esperaAp(grp.slot), { type:'leva', grp }); return true; }
     }
-    if (hs.some(h => h.kind === 'dirty')) return this.go(STATIONS.sink.ap, { type:'sink' });
-    if (Math.hypot(this.x - this.home.x, this.y - this.home.y) > 4) return this.go(this.home, null);
+    const mine = this.mesasCami(), dela = grp => !!grp && mine.indexOf(grp.table) >= 0;
+    let livres = DANI_HANDS - this.hands.length;
+    if (livres > 0 && this.spec.drinks){
+      const biaVai = g.bia.acts.some(a => a.type === 'drinks') && !g.drinkPronto.some(o => !o.camiVai && !g.mesaCami(o.grp.table));   // sem outro copo pronto, a Bia vai pegar os dela
+      const copos = biaVai ? [] : g.drinkPronto.filter(o => !o.camiVai && dela(o.grp)).slice(0, livres);
+      if (copos.length){ copos.forEach(o => { o.camiVai = true; }); this.go(STATIONS.drinks.ap, { type:'pegaDrink', copos }); return true; }
+    }
+    if (livres > 0){
+      // o prato pronto há mais tempo (com o molho, o prato da casa é da Bia: a pétala); o que a Bia já vai pegar, a Cami deixa
+      const p = k.plates.filter(q => q && dela(q.group) && q.group.state === 'ordered' && !q.camiVai && !(q.casa && g.save.rosa) && !g.bia.acts.some(a => a.type === 'plate' && a.pid === q.id)).sort((a, b) => b.age - a.age)[0];
+      if (p){ p.camiVai = true; this.go(STATIONS.plates.ap, { type:'pegaPrato', p }); return true; }
+    }
+    return false;
   }
   think(){
-    if (this.mesasModo) return this.thinkMesas(false);
-    if (this.tudoModo) return this.thinkMesas(true);
+    if (this.quem === 'cami' && this.thinkCami()) return;
     const g = this.g, k = g.kitchen;
     const dirty = this.hands.filter(h => h.kind === 'dirty').length;
     const coffee = this.hands.find(h => h.kind === 'coffee');
@@ -192,28 +191,29 @@ class Helper {
       return (drop ? WASH.base : 0) + (st.wash ? WASH.perPile / this.spec.speed : 0);
     }
     if (st.type === 'trash') return TRASH.empty;
-    if (st.type === 'anota') return 0.6;   // v9.6: anotar o pedido leva o mesmo tempo que para a Bia
     if (st.type === 'maquina') return this.g.bebida.take;
     if (st.type === 'espresso') return st.ids.reduce((a, id) => a + cafeDe(id).prep, 0);   // v9.3: o tempo de tirar cada café
     return 0.35;
   }
   perform(st){
     const g = this.g;
-    if (st.type === 'anota'){   // v9.6: anota o pedido (a comanda vai na mão dela até a janela)
-      const t = st.t, grp = t.group;
-      if (!grp || grp.state !== 'wantOrder' || this.hands.length >= DANI_HANDS) return;
-      g.assignCmd(grp);
-      this.hands.push({ kind:'ticket', table:t.id, group:grp });
-      grp.setState('ordered'); g.drinkPedir(grp); grp.gain(1);
-      g.score('take', t.cx, t.cy - 40, 0, grp, true);
-      this.feitas++; Sfx.blip();
-    } else if (st.type === 'pedidos'){   // v9.6: as comandas na janela do Tonhão
-      const tk = this.hands.filter(h => h.kind === 'ticket');
-      if (!tk.length) return;
-      tk.forEach(q => g.kitchen.submit(q));
-      this.hands = this.hands.filter(h => h.kind !== 'ticket');
-      g.addText(this.x + 10, this.y - 82, tk.length > 1 ? 'Pedidos enviados!' : 'Pedido enviado!', PAL.faixa, 14);
-      this.feitas++; Sfx.ok();
+    if (st.type === 'leva'){   // v12.15: chegou ao grupo na fila: confere tudo de novo, chama a mesa, senta e vai junto
+      const grp = st.grp;
+      if (!g.gerenteOn || g.ending || g.queue.indexOf(grp) < 0 || !g.gerentePode(grp)) return;
+      const t = g.gerenteMesa(grp);
+      g.addText(grp.x, grp.y - 70, 'Mesa ' + t.id + '!', PAL.faixa, 15);
+      if (g.seatGroup(grp, t, true)){ this.feitas++; this.go(this.nearestAp(t), { type:'junto', t }); }
+    } else if (st.type === 'pegaDrink'){   // v12.15: os copos das mesas dela
+      st.copos.forEach(o => {
+        o.camiVai = false; const i = g.drinkPronto.indexOf(o);
+        if (i >= 0 && this.hands.length < DANI_HANDS){ g.drinkPronto.splice(i, 1); this.hands.push({ kind:'drink', id:o.id, group:o.grp }); }
+      });
+      if (this.hands.length) Sfx.blip();
+    } else if (st.type === 'servedrink'){
+      const t = st.t, grp = t.group, mine = this.hands.filter(h => h.kind === 'drink' && h.group === grp);
+      const n = grp && grp.drinkOpen ? Math.min(mine.length, grp.drinksFalta) : 0;
+      for (let i = 0; i < n; i++) this.hands.splice(this.hands.indexOf(mine[i]), 1);
+      if (n){ g.entregaDrinks(grp, n, t.cx, t.cy); this.feitas++; }
     } else if (st.type === 'pegaPrato'){   // v9.6: o prato pronto do grupo dela
       const p = st.p, slot = g.kitchen.plates.indexOf(p);
       p.camiVai = false;
@@ -227,10 +227,6 @@ class Helper {
       if (i < 0 || !grp || grp.state !== 'ordered') return;
       const dish = this.hands.splice(i, 1)[0];
       g.entregaPrato(grp, dish, t, true); this.feitas++;
-    } else if (st.type === 'conta'){   // v9.6
-      const t = st.t, grp = t.group;
-      if (!grp || grp.state !== 'wantBill') return;
-      g.collectBill(grp, t, true); this.feitas++;
     } else if (st.type === 'pegaMarmita'){
       // pega a marmita escolhida e, se houver, mais uma (as 2 mãos)
       st.p.dani = false;

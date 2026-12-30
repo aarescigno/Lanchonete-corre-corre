@@ -15,12 +15,14 @@ const pront=grp=>!grp||!grp.tempos||grp.state==='ordered';
 const casaPronta=g=>g.kitchen.plates.some(p=>p&&p.casa&&pront(p.group)), casaNaCozinha=g=>g.kitchen.queue.concat(g.kitchen.cooking).some(t=>t&&!t.marmita&&t.group&&t.group.exigente&&t.tempo!==0);
 const querPetala=(g,L,b)=>!!g.save.rosa&&process.env.ROSA!=='0'&&b.petalas<L.ROSA.max&&!b.acts.some(a=>a.type==='rosas')&&(casaPronta(g)||casaNaCozinha(g));
 // v10.1: o exigente cobra a bebida antes da entrada: com o drink já pronto ou a caminho, a entrada espera
-const bebPrimeiro=(g,grp,tempo)=>!!grp&&grp.exigente&&tempo===0&&grp.bebFalta>0&&(g.drinkPronto.some(o=>o.grp===grp)||g.drinkQ.some(o=>o.grp===grp)||(g.drinkJob&&g.drinkJob.grp===grp)||g.bia.hands.some(h=>h.kind==='drink'&&h.group===grp));
-// v9.6: a Cami em "Minhas mesas" cuida do pedido à conta das mesas dela: a Bia não mexe nelas (só entrega o prato que já pegou)
+const bebPrimeiro=(g,grp,tempo)=>!!grp&&grp.exigente&&tempo===0&&grp.bebFalta>0&&(g.drinkPronto.some(o=>o.grp===grp)||g.cami.hands.some(h=>h.kind==='drink'&&h.group===grp)||g.drinkQ.some(o=>o.grp===grp)||(g.drinkJob&&g.drinkJob.grp===grp)||g.bia.hands.some(h=>h.kind==='drink'&&h.group===grp));
+// v12.15: a Cami leva os pratos (nível 3 ou mais) e os drinks (4 ou mais) das mesas dela, e a Bia pula só eles (pedido, conta e louça são dela mesmo assim); com o molho, o prato da casa segue com a Bia
 function delaCami(g){ return t=>!!(t&&t.cami&&g.camiMesasOn&&g.cami&&g.cami.active); }
+function pratoDaCami(g){ const dela=delaCami(g); return p=>!!p.camiVai||(!!p.group&&dela(p.group.table)&&!(p.casa&&g.save.rosa)); }
+function drinkDaCami(g){ const dela=delaCami(g); return o=>!!o.camiVai||(dela(o.grp.table)&&!!g.cami.spec.drinks); }
 function baseBot(g,L,opts){
   if(opts&&opts.afiado) return afiado(g,L);
-  const dela=delaCami(g);
+  const pd=pratoDaCami(g), dd=drinkDaCami(g);
   return function botStep(){
     const b=g.bia;
     const can=k=>b.canTake?b.canTake(k):b.free()>0;
@@ -63,7 +65,7 @@ function baseBot(g,L,opts){
     // v9.5, drinks do Anselmo: leva os que carrega à mesa de cada um; pega os copos prontos no balcão quando cabe
     const dkt=g.tables.filter(t=>t.group&&t.group.drinkOpen&&b.hands.some(h=>h.kind==='drink'&&h.group===t.group));
     if(dkt.length){ const t=dkt.find(t=>!has(a=>a.type==='table'&&a.id===t.id)); if(t) return g.tapTable(t); }
-    else if(g.drinkPronto.length&&can('drink')&&!has(a=>a.type==='drinks')) return g.tapStation('drinks',650,120);
+    else if(g.drinkPronto.some(o=>!dd(o))&&can('drink')&&!has(a=>a.type==='drinks')) return g.tapStation('drinks',650,120);
     // sucos: leva os que estiver carregando e busca mais se alguma mesa ainda espera
     const jt=g.tables.filter(t=>t.group&&t.group.juiceOpen&&t.group.juicePending>0);
     if(b.hands.some(h=>h.kind==='juice')){ const t=jt.find(t=>!has(a=>a.type==='table'&&a.id===t.id)); if(t) return g.tapTable(t); }
@@ -75,11 +77,11 @@ function baseBot(g,L,opts){
     const helper=g.otherWasher!==undefined?g.otherWasher:(g.dani&&g.dani.does('lavar'));
     if(g.kitchen.sinkN>0 && (!helper || (g.kitchen.clean<=0 && g.kitchen.sinkN>=2)) && !has(a=>a.type==='sink') && !b.hands.some(h=>h.kind==='dirty') && !ajd(g,h=>h.washing)) return g.tapStation('sink',850,450);
     for(const t of g.tables){
-      if(!t.open||dela(t)||has(a=>a.type==='table'&&a.id===t.id)||ajd(g,h=>h.targets(t))) continue;
+      if(!t.open||has(a=>a.type==='table'&&a.id===t.id)||ajd(g,h=>h.targets(t))) continue;
       if(t.dirty||(t.group&&(t.group.state==='wantOrder'||t.group.state==='wantBill'))){ if(can(t.dirty?'dirty':'ticket')||t.group&&t.group.state==='wantBill') return g.tapTable(t); }
     }
     if(b.petalas===0&&querPetala(g,L,b)&&can('dish')) return g.tapStation('rosas');   // v10.8
-    for(let i=0;i<L.LAYOUT.PLATE_SLOTS.length;i++){ const p=g.kitchen.plates[i]; if(p&&!p.dani&&pront(p.group)&&!bebPrimeiro(g,p.group,p.tempo)&&!(p.group&&dela(p.group.table))&&can('dish')&&!has(a=>a.type==='plate'&&a.pid===p.id)) return g.tapStation('plates',L.LAYOUT.PLATE_SLOTS[i].x,L.LAYOUT.PLATE_SLOTS[i].y); }
+    for(let i=0;i<L.LAYOUT.PLATE_SLOTS.length;i++){ const p=g.kitchen.plates[i]; if(p&&!p.dani&&pront(p.group)&&!bebPrimeiro(g,p.group,p.tempo)&&!pd(p)&&can('dish')&&!has(a=>a.type==='plate'&&a.pid===p.id)) return g.tapStation('plates',L.LAYOUT.PLATE_SLOTS[i].x,L.LAYOUT.PLATE_SLOTS[i].y); }
     const need=jt.reduce((n,t)=>n+t.group.juicePending,0), carry=b.hands.filter(h=>h.kind==='juice').length+b.acts.filter(a=>a.type==='juice').length;
     // busca de uma vez todos os sucos que couberem (a fila de ações conta como já nas mãos)
     if(need>carry && !has(a=>a.type==='juice')){
@@ -100,7 +102,7 @@ function ajd(g,fn){ return (g.ajud||(g.dani?[g.dani]:[])).some(fn); }
 // (o mais apressado primeiro, na menor mesa), serve cafezinho a quem está por um fio e lava a louça
 // quando faltam pratos. Serve para medir se dá para não perder ninguém jogando muito bem.
 function afiado(g,L){
-  const dela=delaCami(g);
+  const pd=pratoDaCami(g), dd=drinkDaCami(g);
   const ST=L.LAYOUT.STATIONS, SL=L.LAYOUT.PLATE_SLOTS;
   const ttl=grp=>{ if(!grp) return Infinity; const p=grp.patPer(); return isFinite(p)?grp.patLeft+(grp.hearts-1)*p:Infinity; };
   const walk=(x0,y0,x1,y1)=>Math.hypot(x1-x0,y1-y0)*1.25/g.bia.speed;
@@ -137,13 +139,13 @@ function afiado(g,L){
     const tk=b.hands.filter(h=>h.kind==='ticket');
     if(tk.length) add(Math.min(...tk.map(h=>ttl(h.group)))-sw('order')-6,()=>g.tapStation('order',800,150));
     // pratos prontos no balcão
-    k.plates.forEach((p,i)=>{ if(!p||!can('dish')||!pront(p.group)||bebPrimeiro(g,p.group,p.tempo)) return; const t=tableOf(p.group); if(!t||dela(t)) return;
+    k.plates.forEach((p,i)=>{ if(!p||!can('dish')||!pront(p.group)||bebPrimeiro(g,p.group,p.tempo)) return; const t=tableOf(p.group); if(!t||pd(p)) return;
       add(ttl(p.group)-sw('plates')-walk(ST.plates.ap.x,ST.plates.ap.y,t.cx,t.cy),()=>g.tapStation('plates',SL[i].x,SL[i].y)); });
     // grupos esperando nas mesas (pedido, conta) e mesas sujas
     const ordered=g.tables.filter(t=>t.group&&t.group.state==='ordered').map(t=>ttl(t.group));
     const plateNeed=k.clean<=0?Math.min(Infinity,...ordered):Infinity;
     for(const t of g.tables){
-      if(!t.open||dela(t)||ajd(g,h=>h.targets(t))) continue;
+      if(!t.open||ajd(g,h=>h.targets(t))) continue;
       const grp=t.group;
       if(grp&&grp.state==='wantOrder'&&can('ticket')) add(ttl(grp)-tw(t),()=>g.tapTable(t));
       else if(grp&&grp.state==='wantBill'){
@@ -185,7 +187,7 @@ function afiado(g,L){
     // v9.5, drinks do Anselmo: leva os que carrega; busca os prontos no balcão
     const dkb=g.tables.filter(t=>t.group&&t.group.drinkOpen&&b.hands.some(h=>h.kind==='drink'&&h.group===t.group));
     if(dkb.length) add(ttl(dkb[0].group)-tw(dkb[0]),()=>g.tapTable(dkb[0]));
-    if(g.drinkPronto.length&&can('drink')&&!has(a=>a.type==='drinks')){ const o=g.drinkPronto[0], to=g.tables.find(t=>t.group===o.grp); add((to?ttl(o.grp):20)-sw('drinks')-(to?walk(ST.drinks.ap.x,ST.drinks.ap.y,to.cx,to.cy):0),()=>g.tapStation('drinks',650,120)); }
+    const o=g.drinkPronto.find(x=>!dd(x)); if(o&&can('drink')&&!has(a=>a.type==='drinks')){ const to=g.tables.find(t=>t.group===o.grp); add((to?ttl(o.grp):20)-sw('drinks')-(to?walk(ST.drinks.ap.x,ST.drinks.ap.y,to.cx,to.cy):0),()=>g.tapStation('drinks',650,120)); }
     // louça: largar na pia a que está na mão; lavar quando faltam pratos (ou se ninguém mais lava)
     if(dirtyN) add(Math.min(10,plateNeed-6)+sw('sink'),()=>g.tapStation('sink',850,450));
     else if(k.sinkN>0&&!ajd(g,h=>h.washing)){

@@ -1,4 +1,4 @@
-// v10.3, etapa 4a-4: o salão e o bar do Terraço. Cami (curso de salão, nível 4, "Ajuda em tudo"), Joca (cafés especiais: coado, prensa e cold brew) e Anselmo
+// v10.3, etapa 4a-4: o salão e o bar do Terraço. Cami (curso de salão, nível 4: v12.15, os drinks das mesas dela; "Ajuda em tudo" saiu), Joca (cafés especiais: coado, prensa e cold brew) e Anselmo
 // (coquetelaria clássica e de autor, o carrinho de boas-vindas do foyer). (O plano chamava de smoke63; o número já era do modo dev, D-1.)
 const load=require('./harness.js');
 let fails=0,total=0; const ok=(c,m)=>{ total++; if(!c){fails++;console.log('FAIL:',m);} else console.log('ok  :',m); };
@@ -8,7 +8,7 @@ const jogo=(cap,ponto,sv,o)=>{ const H=nova(o), {g,L}=H;
   g.save=L.normSave(Object.assign({ histV:1, cap, dia:10, maxDay:10, bank:9000, v10:1, up:{ tenis:true }, equipe:{ tonhao:1, dani:2 }, salao:{ ponto:ponto||'terraco' }, convCard:1, convDiv:1 }, sv||{}));
   g.up=g.save.up; g.tablesKey=''; g.buildTables(); g.goShop(10); return H; };
 const CUR={ agil:1, mesa:1, salao:1 };
-const EQ={ tonhao:2, dani:3, joca:3, cami:4, camiModo:'tudo', anselmo:2 };
+const EQ={ tonhao:2, dani:3, joca:3, cami:4, anselmo:2 };
 const aberto=(sv)=>{ const H=jogo(9,'terraco',Object.assign({ pontoDia:5, equipe:EQ, camiCursos:CUR, libera:{ confeitaria:2, joca:2, cami:2, anselmo:2 } },sv||{})), {g}=H;
   g.begin(); g.tables.forEach(t=>{ t.open=true; }); g.mode='carreira'; g.schedule.forEach(s=>{ s.t=9999; }); return H; };
 const grupo=(H,t,estado)=>{ const {g,L}=H; const m=new L.Group(g,'executiva',++g.gid,0,false); m.juiceWant=0; m.cafePede=false; m.drinks=[]; m.size=Math.min(m.size,t.seats); m.people=m.people.slice(0,m.size); m.dishes=m.dishes.slice(0,m.size);
@@ -18,8 +18,7 @@ const roda=(H,seg,fn)=>{ const {g}=H; for(let i=0;i<seg*20;i++){ g.update(0.05);
 // ---------- 1. o curso de salão e o nível 4 da Cami ----------
 { const {L}=nova(), S=L.STAFF.cami.levels[4], c=L.CAMI_CURSOS.find(x=>x.id==='salao');
   ok(c && c.nome==='Atendimento de salão' && c.preco===900 && c.nivel===4 && c.dep==='mesa','CAMI_CURSOS: Atendimento de salão, R$ 900, nível 4, depois do de mesa');
-  ok(S && S.speed===1.35 && S.tasks===4 && S.pay===160 && S.mesas===true && S.tudo===true && L.STAFF.cami.levels.length===6,'nível 4 da Cami: rapidez 1,35, 4 tarefas, R$ 160 (v10.5), mesas e "Ajuda em tudo"');
-  ok(L.CAMI_TUDO.espera===3,'CAMI_TUDO.espera = 3 s');
+  ok(S && S.speed===1.35 && S.tasks===4 && S.pay===160 && S.mesas===true && S.drinks===true && !S.tudo && L.STAFF.cami.levels.length===6,'nível 4 da Cami: rapidez 1,35, 4 tarefas, R$ 160 (v10.5), os pratos e os drinks das mesas dela');
   ok(L.camiNivelCursos({ camiCursos:{ agil:1, mesa:1, salao:1 } })===4 && L.camiNivelCursos({ camiCursos:{ salao:1 } })===1,'o nível pelos cursos: 4 com os três, e o de salão sozinho não conta');
   let H=jogo(9,'terraco',{ pontoDia:5, equipe:{ tonhao:2, dani:3, joca:3, cami:3 }, camiCursos:{ agil:1, mesa:1 }, libera:{ cami:2 } }), g=H.g;
   ok(g.buyCamiCurso('salao') && g.save.camiCursos.salao===1 && g.save.equipe.cami===4 && g.save.bank===9000-900,'no Terraço: o curso de salão custa R$ 900 e leva a Cami ao nível 4');
@@ -27,39 +26,29 @@ const roda=(H,seg,fn)=>{ const {g}=H; for(let i=0;i<seg*20;i++){ g.update(0.05);
   H=jogo(8,'avenida',{ pontoDia:5, equipe:{ tonhao:2, dani:3, joca:3, cami:3 }, camiCursos:{ agil:1, mesa:1 }, libera:{ cami:2 } }); ok(!H.g.buyCamiCurso('salao'),'na Avenida, o curso de salão não aparece');
   ok(H.L.normSave({ equipe:{ cami:4 }, salao:{ ponto:'avenida' } }).equipe.cami===3 && H.L.normSave({ equipe:{ cami:4 }, salao:{ ponto:'terraco' } }).equipe.cami===4,'normEquipe: o nível 4 só vale no Terraço');
   H=jogo(9,'terraco',{ pontoDia:5, equipe:EQ, camiCursos:CUR, libera:{ cami:2 } }); g=H.g;
-  ok(g.setCamiModo('tudo') && g.save.equipe.camiModo==='tudo' && g.save.equipe.camiModo!=='tarefas' && H.L.camiModoTudo(g.save),'o modo "Ajuda em tudo" liga');
-  const H3=jogo(9,'terraco',{ pontoDia:5, equipe:Object.assign({},EQ,{ cami:3, camiModo:'tarefas' }), camiCursos:{ agil:1, mesa:1 }, libera:{ cami:2 } }); ok(!H3.g.setCamiModo('tudo') && !H3.L.camiModoTudo(H3.g.save),'sem o nível 4, o modo não liga');
   H.L.setShopGrupo('equipe'); H.L.setShopTab('cami'); const t=txt(H.els['shop-grid']||H.doc.getElementById('shop-grid')||{});
-  ok(/Ajuda em tudo/.test(t) && /Minhas mesas/.test(t) && /Tarefas/.test(t),'o cartão da Cami tem os 3 modos'); }
+  ok(!/Ajuda em tudo|Minhas mesas|Modo:/.test(t) && /Tarefas \(/.test(t) && /Marque as mesas dela no Salão/.test(t),'o cartão da Cami não tem modos'); }
 
-// ---------- 2. "Ajuda em tudo" ----------
-{ const H=aberto(), {g,L}=H; const t1=g.tables[0], t2=g.tables[1];
-  ok(g.cami.tudoModo && !g.cami.mesasModo && L.donoBasico(g)==='joca' && g.cami.tasks.length===0,'a Cami em "Ajuda em tudo": sem tarefas básicas, e o básico volta para o Joca');
-  const m1=grupo(H,t1,'wantOrder'); m1.stateT=0;
-  g.bia.acts=[]; g.bia.hands=[]; g.cami.phase='idle'; g.cami.thinkT=0;
-  roda(H,2.2); ok(m1.state==='wantOrder' && !g.cami.plan,'antes de 3 s de espera, ela não pega o pedido');
-  roda(H,3); ok(m1.state!=='wantOrder' || g.cami.plan,'depois de 3 s numa mesa qualquer (não marcada), ela vai anotar');
-  // a Bia na fila de ações da mesa: a Cami não mexe
-  const H2=aberto(), g2=H2.g, m2=grupo(H2,g2.tables[2],'wantOrder'); m2.stateT=10;
-  g2.bia.enqueue({ type:'table', id:g2.tables[2].id }); g2.cami.thinkT=0; g2.cami.think();
-  ok(!(g2.cami.plan && g2.cami.plan.t===g2.tables[2]),'a mesa que está na fila da Bia, a Cami deixa');
-  // conta e louça suja
-  const H3=aberto(), g3=H3.g, m3=grupo(H3,g3.tables[0],'wantBill'); m3.stateT=4; g3.cami.thinkT=0; g3.cami.think();
-  ok(g3.cami.plan && g3.cami.plan.type==='conta' && g3.cami.plan.t===g3.tables[0] && !m3.cami,'ela cobra a conta que espera há 3 s ou mais, sem marcar o grupo (a Bia ainda pode pegar o prato)');
-  const H4=aberto(), g4=H4.g, tb=g4.tables[1]; tb.dirty=true; tb.dirtyN=1; tb.sujaT=1; g4.cami.thinkT=0; g4.cami.think(); ok(!g4.cami.plan,'mesa suja há 1 s: ainda não');
-  tb.sujaT=3.5; g4.cami.thinkT=0; g4.cami.think(); ok(g4.cami.plan && g4.cami.plan.type==='clear' && g4.cami.plan.t===tb,'suja há mais de 3 s: ela recolhe a louça');
-  // o prato pronto: a Cami busca o antigo; a Bia pode pegar outro; o que a Cami busca é "da Cami"
-  const H5=aberto(), g5=H5.g, m5=grupo(H5,g5.tables[0],'ordered'), m6=grupo(H5,g5.tables[1],'ordered');
-  const mk=(grp,age)=>({ id:++g5.gid, group:grp, table:grp.table, dish:'pf', age, q:1, crit:false, tempo:0, casa:false, slot:0 });
-  const p1=mk(m5,4), p2=mk(m6,1); g5.kitchen.plates[0]=p1; g5.kitchen.plates[1]=p2; p2.slot=1;
+// ---------- 2. os drinks e os pratos das mesas dela ----------
+{ const marca=H=>{ H.g.save.salao.mesas.forEach((m,i)=>{ if(i<2) m.cami=1; else delete m.cami; }); H.g.tablesKey=''; H.g.buildTables(); H.g.tables.forEach(t=>{ t.open=true; }); return H; };
+  const H=marca(aberto()), {g,L}=H; const t1=g.tables[0];
+  ok(L.donoBasico(g)==='cami' && g.cami.tasks.length>0,'o básico é dela');
+  const m1=grupo(H,t1,'ordered'); m1.tempos=null; m1.drinks=['por']; m1.drinksPedidos=true; m1.drinksDados=0; g.drinkPronto=[{ grp:m1, id:'por' }];
+  g.cami.phase='idle'; g.cami.thinkT=0; g.cami.think(); ok(g.cami.plan && g.cami.plan.type==='pegaDrink' && g.drinkPronto[0].camiVai===true,'ela reserva o copo da mesa dela');
+  g.bia.perform({ type:'drinks' }); ok(!g.bia.hands.length,'a Bia não leva o copo reservado');
+  roda(H,20,()=>{ m1.hearts=4; m1.patLeft=m1.patPer(); }); ok(m1.drinksDados===1 && !g.drinkPronto.length,'e o drink chega à mesa');
+  // a mesa comum: a Bia leva
+  const H5=marca(aberto()), g5=H5.g, m5=grupo(H5,g5.tables[0],'ordered'), m6=grupo(H5,g5.tables[2],'ordered'); m5.tempos=null; m6.tempos=null;
+  const mk=(grp,age,slot)=>({ id:++g5.gid, group:grp, table:grp.table.id, dish:'pf', age, q:1, crit:false, tempo:0, casa:false, slot });
+  const p1=mk(m5,4,0), p2=mk(m6,9,1); g5.kitchen.plates[0]=p1; g5.kitchen.plates[1]=p2;
   g5.cami.thinkT=0; g5.cami.think();
-  ok(g5.cami.plan && g5.cami.plan.type==='pegaPrato' && g5.cami.plan.p===p1 && p1.camiVai===true && !m5.cami,'ela busca o prato pronto há mais de 3 s (o do prato antigo)');
+  ok(g5.cami.plan && g5.cami.plan.type==='pegaPrato' && g5.cami.plan.p===p1 && p1.camiVai===true,'ela busca o prato pronto da mesa dela, não o (mais antigo) da comum');
   g5.bia.acts=[{ type:'plate', pid:p1.id }]; g5.bia.phase='do'; g5.bia.doing=g5.bia.acts[0]; g5.bia.perform(g5.bia.acts[0]);
   ok(g5.kitchen.plates[0]===p1,'a Bia não leva o prato que a Cami já foi buscar ("É da Cami!")');
   const ok2=g5.bia.enqueue({ type:'plate', pid:p2.id }); ok(ok2 && !p2.camiVai,'a Bia pode pegar qualquer outro prato');
-  // sem o nível 4 / modo "tarefas", nada disso
-  const H6=aberto({ equipe:Object.assign({},EQ,{ camiModo:'tarefas' }) }), g6=H6.g; grupo(H6,g6.tables[0],'wantOrder').stateT=10; g6.cami.thinkT=0; g6.cami.think();
-  ok(!g6.cami.tudoModo && !(g6.cami.plan && g6.cami.plan.type==='anota'),'no modo "Tarefas", a Cami não ajuda nas mesas'); }
+  // no nível 3 os drinks ficam com a Bia
+  const H6=marca(aberto({ equipe:Object.assign({},EQ,{ cami:3 }), camiCursos:{ agil:1, mesa:1 } })), g6=H6.g, m8=grupo(H6,g6.tables[0],'ordered'); m8.tempos=null; m8.drinks=['por']; m8.drinksPedidos=true; m8.drinksDados=0; g6.drinkPronto=[{ grp:m8, id:'por' }];
+  g6.cami.thinkT=0; g6.cami.think(); ok(!(g6.cami.plan && g6.cami.plan.type==='pegaDrink'),'no nível 3, ela não pega drink'); }
 
 // ---------- 3. cafés especiais do Joca ----------
 { const {L}=nova(), c=L.JOCA_CURSOS.find(x=>x.id==='cafesEsp');
@@ -138,7 +127,7 @@ const roda=(H,seg,fn)=>{ const {g}=H; for(let i=0;i<seg*20;i++){ g.update(0.05);
 
 // ---------- 8. save da v10.2 ----------
 { const L0=nova().L; const S=L0.normSave({ histV:1, cap:9, dia:50, bank:3000, v10:1, salao:{ ponto:'terraco' }, equipe:{ tonhao:2, dani:3, joca:3, cami:3, anselmo:3, lia:1 }, camiCursos:{ agil:1, mesa:1 }, jocaCursos:{ espresso:1 }, up:{ tenis:true } });
-  ok(S.equipe.cami===3 && S.equipe.camiModo==='tarefas' && S.equipe.anselmo===3 && !S.up.cafesEsp && !S.up.coqAutor && !S.up.coqClassica && !S.up.maquina && JSON.stringify(S.anselmoCursos)==='{}' && S.anselmoCursoDia===0,'save da v10.2: carrega igual, sem os cursos novos');
+  ok(S.equipe.cami===3 && !('camiModo' in S.equipe) && S.equipe.anselmo===3 && !S.up.cafesEsp && !S.up.coqAutor && !S.up.coqClassica && !S.up.maquina && JSON.stringify(S.anselmoCursos)==='{}' && S.anselmoCursoDia===0,'save da v10.2: carrega igual, sem os cursos novos');
   const H=jogo(9,'terraco',{ pontoDia:5, equipe:{ tonhao:2, dani:3, joca:3, cami:3, anselmo:3, lia:1 }, camiCursos:{ agil:1, mesa:1 }, jocaCursos:{ espresso:1 }, libera:{ cami:2, joca:2, anselmo:2 } }); H.g.begin(); roda(H,5); ok(H.g.cami.active,'o dia do save da v10.2 roda'); }
 
 // ---------- 9. o modo dev ----------

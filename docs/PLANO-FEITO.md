@@ -204,6 +204,7 @@ A cena final animada (oito cenas, no motor da abertura), os créditos, a placa n
 | 21a | As melhorias novas da Bia | v12.13 | feita em 01/12 (`docs/spec-v12.13.md`; `smoke131`; `upPreco`, `upSai`, `handLayout` com a Pochete) |
 | 24d | A lojinha e os textos certos | v12.14.3 | feita em 24/12 (`docs/spec-v12.14.3.md`; `smoke139`; `shopFoco`, `avisoCurso`) |
 | 24e | Tudo no lugar | v12.14.4 | feita em 24/12 (`docs/spec-v12.14.4.md`; `smoke140`; `drawPostesFesta`, `camiCasa`, `lustreX`, `trilhaX`) |
+| 24f | As cenas e a leveza | v12.14.5 | feita em 24/12 (`docs/spec-v12.14.5.md`; `smoke141`; `ab2EqFoto`, `iconeGuardado`) |
 
 ## Etapa 1a — Jogo justo: dá para não perder ninguém (v7.1)
 > **Feita em 15/10 (v7.1, `docs/spec-v7.1.md`).** Decisões: A + B; no Turno sem fim vale o ritmo da fila justa, sem o piso; ícone "aguardando mesa" sim. A medição mostrou que, com a equipe, a maior parte das perdas era a espera pelo prato, e não a fila. O que sobra é o limite de louça nos dias de 6 mesas: o bot afiado só chega ao alvo (0 perdidos em 94% dos dias) comprando o Jogo de pratos primeiro. A louça não mudou; se jogadores reclamarem da espera pelo prato, a etapa 1b pode rever `dishStock` ou a mecânica D. Metas sem mudança.

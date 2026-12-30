@@ -59,7 +59,7 @@ bloco('CA3',()=>{
   const {g,L}=mk(), t=h=>h.tasks.slice();
   g.startTeste('garagem'); ok(arr(t(g.dani))===arr(['pratos','lavar','suco']) && !g.joca.active && !g.cami.active,'CA3: Garagem: a Dani faz pratos, lavar e suco ('+t(g.dani)+')'); g.setState('menu');
   g.startTeste('industrial'); ok(arr(t(g.joca))===arr(['lixo','lavar','pratos']) && arr(t(g.dani))===arr(['cafe','doce']),'CA3: área industrial: o Joca com lixo, lavar e pratos; a Dani com cafezinho e doce ('+t(g.joca)+' / '+t(g.dani)+')'); g.setState('menu');
-  ['avenida','terraco'].forEach(id=>{ g.startTeste(id); ok(g.save.equipe.camiModo==='tarefas' && arr(t(g.cami))===arr(['lixo','lavar','pratos','suco']) && arr(t(g.joca))===arr(['cafe']) && arr(t(g.dani))===arr(['doce']),'CA3: '+id+': a Cami nas tarefas (lixo, lavar, pratos, suco), o Joca com o café e a Dani com o doce ('+t(g.cami)+' / '+t(g.joca)+' / '+t(g.dani)+')'); g.setState('menu'); });
+  ['avenida','terraco'].forEach(id=>{ g.startTeste(id); ok(g.tables[0].cami===true && g.tables[1].cami===true && !g.tables[2].cami && arr(t(g.cami))===arr(['lixo','lavar','pratos','suco']) && arr(t(g.joca))===arr(['cafe']) && arr(t(g.dani))===arr(['doce']),'CA3: '+id+': a Cami nas tarefas (lixo, lavar, pratos, suco), o Joca com o café e a Dani com o doce ('+t(g.cami)+' / '+t(g.joca)+' / '+t(g.dani)+')'); g.setState('menu'); });
   ok(arr(L.testeEqPadrao(L.TESTES[3])) === arr(L.TESTE_EQ_PADRAO.terraco) ,'CA3: a constante TESTE_EQ_PADRAO é a equipe padrão de cada ponto');
   g.startDesafio('semBravo'); ok(arr(t(g.cami))===arr(['lixo','lavar','pratos','suco']) && g.save.cap===8 && g.save.equipe.cami===3,'CA3: o Desafio também usa a equipe padrão (e o máximo do ponto: Avenida, Cami 3)'); g.setState('menu');
   g.startDesafio('soBia'); ok(['dani','joca','cami','anselmo','lia'].every(q=>g.save.equipe[q]===0) && g.save.equipe.tonhao===2*g.ponto.nivel,'CA3: o mod.sem do Desafio vale por cima do máximo (Só a Bia: ninguém, o Tonhão no teto do ponto)'); });
@@ -85,20 +85,21 @@ bloco('CA4',()=>{
     clica(H,{'data-tarefa':'cafe'}); ok(!bot(H,{'data-tarefa':'lavar'}).disabled,'CA4: tirar uma tarefa abre a vaga');
     jogar(H);
     ok(g.state==='intro' && g.teste && g.teste.id==='industrial' && g.save.equipe.joca===0 && !g.joca.active && g.dani.tasks.indexOf('lixo')>=0 && g.dani.tasks.indexOf('cafe')<0 && arr(g.save.equipe.daniTasks)===arr(['doce','lixo']),'CA4: "Jogar" começa o teste com a equipe do dia: sem o Joca e a Dani com doce e lixo ('+arr(g.dani.tasks)+')'); }
-  // a Cami em "Minhas mesas" e o "Padrão"
+  // v12.15: a Cami sem modo (as tarefas da casa) e o "Padrão"
   { const H=mk(), {g,els}=H; abre(H,'avenida');
-    ok(['dani','joca','cami','anselmo'].every(q=>lin(H,q)) && !lin(H,'lia') && !!bot(H,{'data-modo':'mesas'}) && !bot(H,{'data-modo':'tudo'}),'CA4: Avenida: Dani, Joca, Cami e Anselmo; a Cami com "Tarefas" e "Minhas mesas" (sem "Ajuda em tudo")');
-    clica(H,{'data-modo':'mesas'}); ok(!todos(lin(H,'cami'),n=>n.getAttribute&&n.getAttribute('data-tarefa')).length && bot(H,{'data-modo':'mesas'}).getAttribute('aria-pressed')==='true','CA4: no "Minhas mesas" a Cami não mostra as tarefas');
-    jogar(H); const sv=g.save;
-    ok(g.tables[0].cami===true && g.tables[1].cami===true && !g.tables[2].cami && H.L.camiModoMesas(sv) && H.L.donoBasico(g)==='joca','CA4: "Minhas mesas" marca as duas primeiras mesas (tables[0] e tables[1]) e o básico volta para o Joca');
-    g.setState('teste'); abre(H,'avenida'); ok(bot(H,{'data-modo':'mesas'}).getAttribute('aria-pressed')==='true','CA4: ao reabrir a fase a escolha continua');
-    els['btn-teste-fase-padrao'].fire('click'); ok(bot(H,{'data-modo':'tarefas'}).getAttribute('aria-pressed')==='true' && !JSON.parse(H.store['lcc-teste'])['eq-avenida'],'CA4: "Padrão" volta à equipe padrão da fase e apaga a escolha guardada');
+    ok(['dani','joca','cami','anselmo'].every(q=>lin(H,q)) && !lin(H,'lia') && !bot(H,{'data-modo':'mesas'}) && !bot(H,{'data-modo':'tudo'}),'CA4: Avenida: Dani, Joca, Cami e Anselmo; a Cami sem modos');
+    ok(todos(lin(H,'cami'),n=>n.getAttribute&&n.getAttribute('data-tarefa')).length===H.L.testeTarefas('cami',3).length,'CA4: a Cami mostra as tarefas');
+    const daCami=()=>todos(lin(H,'cami'),n=>n.getAttribute&&n.getAttribute('data-tarefa')==='lixo')[0];
+    daCami().fire('click'); jogar(H);
+    ok(g.tables[0].cami===true && g.tables[1].cami===true && !g.tables[2].cami && H.L.camiComMesas(g.save) && H.L.donoBasico(g)==='cami','CA4: com a Cami no dia, as duas primeiras mesas são dela e a casa também');
+    g.setState('teste'); abre(H,'avenida'); ok(daCami().getAttribute('aria-pressed')==='false','CA4: ao reabrir a fase a escolha continua');
+    els['btn-teste-fase-padrao'].fire('click'); ok(daCami().getAttribute('aria-pressed')==='true' && !JSON.parse(H.store['lcc-teste'])['eq-avenida'],'CA4: "Padrão" volta à equipe padrão da fase e apaga a escolha guardada');
     els['btn-teste-fase-volta'].fire('click'); ok(g.state==='teste' && els['ov-teste'].classList.contains('show') && !els['ov-teste-fase'].classList.contains('show'),'CA4: "Voltar" vai à tela do Teste'); }
-  // o Terraço: as cinco pessoas; a Cami com os três modos; Anselmo e Lia só "Vem"
+  // o Terraço: as cinco pessoas; Anselmo e Lia só "Vem"
   { const H=mk(), {g}=H; abre(H,'terraco');
-    ok(['dani','joca','cami','anselmo','lia'].every(q=>lin(H,q)) && !!bot(H,{'data-modo':'tudo'}) && !todos(lin(H,'anselmo'),n=>n.getAttribute&&n.getAttribute('data-tarefa')).length && !todos(lin(H,'lia'),n=>n.getAttribute&&n.getAttribute('data-tarefa')).length,'CA4: Terraço: as cinco pessoas, a Cami com "Ajuda em tudo" e o Anselmo e a Lia só com "Vem"');
-    clica(H,{'data-vem':'anselmo'}); clica(H,{'data-vem':'lia'}); clica(H,{'data-modo':'tudo'}); jogar(H);
-    ok(g.save.equipe.anselmo===0 && g.save.equipe.lia===0 && H.L.camiModoTudo(g.save) && g.save.equipe.cami===4,'CA4: sem o Anselmo e a Lia, e a Cami em "Ajuda em tudo" no dia'); } });
+    ok(['dani','joca','cami','anselmo','lia'].every(q=>lin(H,q)) && !todos(lin(H,'anselmo'),n=>n.getAttribute&&n.getAttribute('data-tarefa')).length && !todos(lin(H,'lia'),n=>n.getAttribute&&n.getAttribute('data-tarefa')).length,'CA4: Terraço: as cinco pessoas; o Anselmo e a Lia só com "Vem"');
+    clica(H,{'data-vem':'anselmo'}); clica(H,{'data-vem':'lia'}); jogar(H);
+    ok(g.save.equipe.anselmo===0 && g.save.equipe.lia===0 && g.tables[0].cami===true && g.save.equipe.cami===4,'CA4: sem o Anselmo e a Lia, com a Cami e as mesas dela no dia'); } });
 
 // ---------- CA5: a equipe guardada ----------
 bloco('CA5',()=>{
@@ -113,13 +114,13 @@ bloco('CA5',()=>{
 
 // ---------- CA6: o relatório (formato 3) e o relatorios.py ----------
 bloco('CA6',()=>{
-  const eqAv={ dani:{ vem:1, tasks:['doce'] }, joca:{ vem:0 }, cami:{ vem:1, modo:'mesas' }, anselmo:{ vem:1 } };
+  const eqAv={ dani:{ vem:1, tasks:['doce'] }, joca:{ vem:0 }, cami:{ vem:1 }, anselmo:{ vem:1 } };
   { const {g,L}=mk({ lcc2_name:'Ana' }); g.setDev(true); g.startTeste('avenida',eqAv); fecha(g); const l=g.testeRel.split('\n');
     ok(l[0]==='LCC-TESTE 3 · '+L.VERSAO+' · Avenida Brasil · dia 38 · semente 7003' && /^Jogador: Ana · tentativa 1 /.test(l[1]),'CA6: a 1ª linha é "LCC-TESTE 3 · <VERSAO> · Avenida ..." e o Jogador vem em seguida');
-    ok(l[2]==='Equipe: Dani (doce) · Joca não vem · Cami (minhas mesas) · Anselmo' && /^Resultado: /.test(l[3]),'CA6: a linha Equipe (Joca fora, Cami em "Minhas mesas", Anselmo) vem depois do Jogador ('+l[2]+')'); }
+    ok(l[2]==='Equipe: Dani (doce) · Joca não vem · Cami (lixo, lavar, recolher, água; 2 mesas) · Anselmo' && /^Resultado: /.test(l[3]),'CA6: a linha Equipe (Joca fora, Cami com 2 mesas, Anselmo) vem depois do Jogador ('+l[2]+')'); }
   { const {g}=mk(); g.startTeste('avenida',{ cami:{ vem:0 }, anselmo:{ vem:0 }, dani:{ vem:1, tasks:['doce'] }, joca:{ vem:1, tasks:['lixo','lavar'] } }); const l=g.eqLinha;
     ok(l==='Dani (doce) · Joca (cafezinho, lixo, lavar) · Cami não vem · Anselmo não vem','CA6: Cami e Anselmo fora (o Joca fica com o básico): "Cami não vem · Anselmo não vem" ('+l+')'); }
-  { const {g}=mk(); g.startTeste('terraco',{ cami:{ vem:1, modo:'tudo' }, lia:{ vem:0 } }); ok(/ · Cami \(ajuda em tudo\) · Anselmo · Lia não vem$/.test(g.eqLinha),'CA6: Terraço: "Cami (ajuda em tudo) · Anselmo · Lia não vem" ('+g.eqLinha+')'); }
+  { const {g}=mk(); g.startTeste('terraco',{ cami:{ vem:1 }, lia:{ vem:0 } }); ok(/ · Cami \(lixo, lavar, recolher, coquetel; 2 mesas\) · Anselmo · Lia não vem$/.test(g.eqLinha),'CA6: Terraço: "Cami (...; 2 mesas) · Anselmo · Lia não vem" ('+g.eqLinha+')'); }
   { const {g}=mk(); g.startTeste('garagem'); ok(g.eqLinha==='Dani (recolher, lavar, água)','CA6: Garagem: só a Dani ('+g.eqLinha+')'); }
   { const {g}=mk(); g.setDev(true); g.startDesafio('semBravo'); fecha(g); const l=g.testeRel.split('\n');
     ok(/^LCC-TESTE 3 · /.test(l[0]) && l[2]==='Equipe: Dani (doce) · Joca (cafezinho) · Cami (lixo, lavar, recolher, água) · Anselmo','CA6: o relatório do Desafio também tem a linha Equipe, com a equipe padrão ('+l[2]+')'); }

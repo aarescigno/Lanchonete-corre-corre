@@ -590,30 +590,7 @@ function buildCami(grid){
   const cRows = (a, b) => nivRows(C, [['Rapidez', 'speed', 1], ['Tarefas', 'tasks', 1]], a, b);
   const c = staffCard(upgradeIcon('cami'), lv ? 'Cami · nível ' + lv + ' de ' + cMax : 'Cami (ajudante)',
     lv ? '' : '');
-  const temMesa = !!(lv && sp.mesas), nMesas = camiMesasN(sv), emMesas = camiModoMesas(sv), emTudo = camiModoTudo(sv);
-  if (temMesa){   // v9.6: o curso de mesa abre o 2º modo; v10.3: o de salão, o 3º ("Ajuda em tudo")
-    const modos = el('div', 'tasks'), atual = emTudo ? 'tudo' : emMesas ? 'mesas' : 'tarefas';
-    [['tarefas', 'Tarefas', true], ['mesas', 'Minhas mesas', nMesas > 0]].concat(sp.tudo ? [['tudo', 'Ajuda em tudo', true]] : []).forEach(m => {
-      const b = el('button', null, m[1]); b.type = 'button'; b.setAttribute('aria-pressed', m[0] === atual ? 'true' : 'false');
-      if (!m[2]) b.disabled = true;
-      b.addEventListener('click', () => { Sfx.tap(); game.setCamiModo(m[0]); buildShop(); });
-      modos.appendChild(b);
-    });
-    c.appendChild(el('span', 'full', 'Modo:'));
-    c.appendChild(modos);
-    c.appendChild(el('span', 'cursos-lista', emTudo ? 'Ela ajuda em qualquer mesa que ficou esperando.' : nMesas ? 'Mesas da Cami: ' + nMesas + ' de ' + CAMI_MESAS_MAX : 'Marque as mesas dela no Salão.'));
-  }
-  if (sp.gerente){   // v10.8: a gerente de salão leva à mesa quem espera na porta (dá para desligar)
-    const fila = el('div', 'tasks'), on = eq.camiFila !== false;
-    [['Sim', true], ['Não', false]].forEach(m => {
-      const b = el('button', null, m[0]); b.type = 'button'; b.setAttribute('aria-pressed', m[1] === on ? 'true' : 'false');
-      b.addEventListener('click', () => { Sfx.tap(); game.setCamiFila(m[1]); buildShop(); });
-      fila.appendChild(b);
-    });
-    c.appendChild(el('span', 'full', 'Organiza a fila:'));
-    c.appendChild(fila);
-  }
-  if (lv && !emMesas && !emTudo){
+  if (lv){
     const sel = eq.camiTasks.filter(id => daniTaskOk(id, game.up, game.ponto)).length, tasks = el('div', 'tasks');
     avail.forEach(t => {
       const on = eq.camiTasks.indexOf(t.id) >= 0;
@@ -624,6 +601,20 @@ function buildCami(grid){
     });
     c.appendChild(el('span', 'full', 'Tarefas (' + Math.min(sel, sp.tasks) + ' de ' + sp.tasks + '):'));
     c.appendChild(tasks);
+  }
+  if (lv && sp.mesas){   // v12.15: do nível 3 em diante, as mesas dela
+    const n = camiMesasN(sv);
+    c.appendChild(el('span', 'cursos-lista', n ? 'Mesas da Cami: ' + n + ' de ' + CAMI_MESAS_MAX : 'Marque as mesas dela no Salão.'));
+  }
+  if (sp.gerente){   // v10.8: a gerente de salão leva à mesa quem espera na porta (dá para desligar)
+    const fila = el('div', 'tasks'), on = eq.camiFila !== false;
+    [['Sim', true], ['Não', false]].forEach(m => {
+      const b = el('button', null, m[0]); b.type = 'button'; b.setAttribute('aria-pressed', m[1] === on ? 'true' : 'false');
+      b.addEventListener('click', () => { Sfx.tap(); game.setCamiFila(m[1]); buildShop(); });
+      fila.appendChild(b);
+    });
+    c.appendChild(el('span', 'full', 'Organiza a fila:'));
+    c.appendChild(fila);
   }
   c.appendChild(lv < cMax ? staffNext(lv ? 'Com o próximo curso:' : 'Se contratar (nível 1):', cRows(C[lv] || null, C[lv ? lv + 1 : 1])) : staffNext('Nível máximo:', cRows(null, C[cMax])));
   const duo = el('div', 'duo');

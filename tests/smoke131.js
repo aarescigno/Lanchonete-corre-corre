@@ -39,7 +39,7 @@ const vip=(vipOn,tCami,upGala,ponto)=>{ const H=jogo(ponto||'terraco',upGala?{ g
 bloco('CA7',()=>{ const a=vip(true,false,false), b=vip(true,false,true); ok(a.vip && b.ganho===a.ganho+1 && b.grp.gala===true && !a.grp.gala,'CA7: no Terraço, a mesa VIP com o Uniforme ganha 1 coração a mais ao anotar ('+a.ganho+' → '+b.ganho+')');
   ok(Math.abs((b.gor-a.gor)-b.bill*0.05)<=1.01 && b.gor>a.gor,'CA7: a gorjeta da conta fica 5% do valor acima ('+a.gor+' → '+b.gor+')'); });
 bloco('CA8',()=>{ const c=vip(true,true,true), c0=vip(true,true,false), n=vip(false,false,true), n0=vip(false,false,false);
-  ok(c.ganho===c0.ganho && !c.grp.gala && c.gor===c0.gor,'CA8: mesa VIP da Cami: o uniforme não dá nada');
+  ok(c.ganho===c0.ganho+1 && c.grp.gala===true && c.gor>c0.gor,'CA8: mesa VIP da Cami (v12.15): o uniforme vale como nas outras');
   ok(n.ganho===n0.ganho && !n.grp.gala && n.gor===n0.gor,'CA8: mesa que não é VIP: o uniforme não dá nada'); });
 // CA9
 bloco('CA9',()=>{ const H=jogo('industrial',{ luvas:true, bandejaG:true, bandeja:true, amortece:true, corrida:true, tenis:true, pochete:true, gala:true }), {g}=H; g.trocaPonto(H.L.PONTOS[2]);
