@@ -60,7 +60,7 @@ const passos=(g,n)=>{ for(let i=0;i<n;i++) g.update(0.05); };
   g.angryLeave(g.queue.find(x=>x.size>=3)||f); ok(g.stats.lostGrande===1,'a família que desiste na fila conta em `lostGrande`');
   g.money=400; g.custo=0; g.finishDay();
   ok(sv.libera.salao==='pend','no dia 2 com a família perdida, o cartão Salão fica pendente (a conversa vem na troca de dia)');
-  els['btn-next'].fire('click'); let ach=false,n=0; while(g.conversa && n<60){ if(/uma família foi embora da fila: só tem uma mesa de quatro/.test(g.conversa.fala.s)) ach=true; toque(els); n++; }
+  els['btn-next'].fire('click'); let ach=false,n=0; while(g.conversa && n<60){ if(/família grande só cabe numa mesa: a de quatro/.test(g.conversa.fala.s)) ach=true; toque(els); n++; }
   ok(ach && sv.libera.salao===1,'toca a conversa nova da Bia e o Salão abre'); }
 { const H=nova(), {g,els}=H, sv=g.save; sv.conversa=null; sv.bank=5000; sv.convCard=1; sv.convEnt=1; sv.convDiv=1;
   g.startDay(2); if(g.state==='intro') els['btn-start'].fire('click'); g.schedule=[]; g.nextIdx=0; g.money=400; g.custo=0; g.finishDay();

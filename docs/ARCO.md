@@ -1,5 +1,7 @@
 # O arco das personagens (Etapa 8, v11.1 a v11.8)
 
+**Textos e gatilhos trocados na v12.15.5:** onde divergirem daqui, valem os de `docs/spec-v12.15.5.md`.
+
 Roteiro fechado na entrevista de 14/11 (pedido em `docs/PROPOSTAS.md`). É a fonte dos textos e das regras da Etapa 8: a sessão de cada versão **copia a sua seção para a spec** (`docs/spec-vN.md`) sem decidir nada, como as etapas de antes de 11/11. Leia por faixa: `tests/indice.sh ARCO`.
 
 Notação das falas: `quem [expressão] (nota): texto`. A expressão vira o campo `e` da fala (`{ q, s, nota?, e? }`); sem colchete, é `neutra`. O campo `e` já entra no texto desde a v11.1 e só passa a ser desenhado na v11.5.

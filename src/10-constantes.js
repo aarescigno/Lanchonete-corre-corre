@@ -1407,17 +1407,17 @@ const HISTORIA = [
       { q:'bia', e:'alegre', s:'Então somos duas aprendendo.' }],
     depois:[
       { q:'dani', e:'alegre', s:'Ouvi um freguês dizer que aqui é tudo limpinho!' },
-      { q:'bia', e:'alegre', s:'O Gúgou subiu, tio! Já tá em 2,4.' },
+      { q:'bia', e:'alegre', s:'O Gúgou subiu, tio! Já tá em {nota}.', n0:2.4 },
       { q:'tonhao', s:'Devagar e sempre.' }] },
-  { cap:3, titulo:'Casa cheia', ponto:'garagem', obj:{ quitar:true, nota:2.7, caixa:800 },
+  { cap:3, titulo:'Casa cheia', ponto:'garagem', obj:{ quitar:true, nota:2.7, caixa:800 }, antesB:(sv) => !sv.emp.resto,
     fim:{ h:'Fim dos capítulos da Garagem', p:'Quando quiser, a mudança para a área industrial está na lojinha.' },   // v9.1: o cartão de fim do último capítulo de cada ponto
     antes:[
       { q:'bia', s:'O Gúgou tá cheio de comentário sobre a gente!' },
       { q:'dani', s:'Tem freguês perguntando se a gente vai abrir num lugar maior.' },
-      { q:'bia', e:'insegura', s:'Lugar maior? A gente mal paga a reforma...' },
-      { q:'tonhao', s:'Primeiro quita a reforma. Depois junta pra mudança.' }],
+      { q:'bia', e:'insegura', s:'Lugar maior? A gente mal paga a reforma...', b:{ s:'Lugar maior? A gente acabou de pagar a reforma...' } },
+      { q:'tonhao', s:'Primeiro quita a reforma. Depois junta pra mudança.', b:{ s:'E pagou. Agora junta pra mudança.' } }],
     depois:[
-      { q:'bia', e:'firme', s:'Reforma quitada e R$ 800 guardados. Fui eu que juntei, tio!' },
+      { q:'bia', e:'firme', s:'Reforma quitada e o dinheiro da mudança guardado. Fui eu que juntei, tio!' },
       { q:'tonhao', nota:'cheirando o pote de cominho', s:'Cominho com açafrão... a Rosa ia rir de mim agora.' },
       { q:'bia', s:'Por quê, tio?' },
       { q:'tonhao', s:'Um dia eu te conto da Casa Aurora.' },
@@ -1425,7 +1425,7 @@ const HISTORIA = [
   // v9: os capítulos do primeiro ponto novo. O cap. 4 só começa na mudança (na lojinha); até lá save.cap fica em 4, "à espera" (v9.1: o `fim` do último capítulo de cada ponto é o cartão de fim)
   { cap:4, titulo:'Ponto novo', ponto:'industrial', obj:{ azul:3 },
     antes:[
-      { q:'bia', e:'alegre', nota:'pondo a foto da mãe na parede', s:'Olha só, mãe: vinte lugares!' },
+      { q:'bia', e:'alegre', nota:'segurando a foto da mãe', s:'Olha só, mãe: aqui cabem vinte lugares!' },
       { q:'tonhao', s:'E aluguel todo dia. O pessoal da fábrica tem hora pra voltar.' },
       { q:'bia', e:'firme', s:'Então eu sirvo rápido e a gente fecha no azul. Já fiz isso na garagem.' }],
     depois:[
@@ -1435,9 +1435,9 @@ const HISTORIA = [
     antes:[
       { q:'dani', s:'Os motoqueiros já sabem o meu nome!' },
       { q:'tonhao', s:'Marmita bem fechada e na hora. Quem sai da fábrica volta amanhã.' },
-      { q:'bia', e:'firme', s:'E eu tô de olho na nota. Subindo, a gente vai pra Avenida Brasil.' }],
+      { q:'bia', e:'firme', s:'E eu tô de olho na nota. Com ela boa, a gente vai pra Avenida Brasil.' }],
     depois:[
-      { q:'bia', e:'alegre', s:'R$ 2.000 guardados! Dá pra Avenida Brasil, tio.' },
+      { q:'bia', e:'alegre', s:'Juntei o dinheiro da mudança, tio! Agora é a Avenida Brasil.' },
       { q:'tonhao', e:'insegura', nota:'largando a colher', s:'Lá fica a Casa Aurora, do Bráulio. Vamos pra outro bairro, Bia.' },
       { q:'tonhao', s:'A estrela dele veio do molho da sua mãe. Eu não quero olhar pra aquela porta todo dia.' },
       { q:'bia', e:'firme', s:'Eu quero. Não, tio: a gente não vai se esconder dele.' },
@@ -1451,7 +1451,7 @@ const HISTORIA = [
       { q:'tonhao', e:'insegura', nota:'olhando pela janela', s:'E ali, do outro lado da rua... a Casa Aurora.' },
       { q:'bia', e:'firme', nota:'virando a foto da mãe pra janela', s:'Daqui ela vê tudo. E ele vai ver a gente crescer.' },
       { q:'dani', s:'E aqui cabe até música ao vivo!' },
-      { q:'tonhao', e:'insegura', nota:'segurando a cortina de chita', s:'E as nossas coisinhas? A chita, o pisca-pisca...' },
+      { q:'tonhao', e:'insegura', nota:'olhando as caixas da mudança', s:'E as nossas coisinhas da garagem?' },
       { q:'bia', e:'firme', s:'Aqui é outro nível, tio. O que não combina, eu vendo. O novo tá no Luxo.' },
       { q:'dani', s:'Espelho, quadro de artista... Bi, eu vou ter medo de encostar em tudo!' },
       { q:'tonhao', s:'Casa nova, avental novo. Mas o tempero é o mesmo.' },
@@ -1464,17 +1464,17 @@ const HISTORIA = [
       { q:'tonhao', e:'brava', s:'Atrevidos...' },
       { q:'bia', e:'alegre', s:'Deixa espiar, tio. Tem lugar na fila.' }] },
   // v10.5.2: um capítulo a mais na Avenida, para usar a Cami e os VIPs antes da nota de restaurante. Objetivo: contratar a Cami e 3 VIPs bem atendidos num dia, 3 vezes
-  { cap:7, titulo:'Salão de gente grande', ponto:'avenida', obj:{ equipe:'cami', vip:3, vezes:3 },
+  { cap:7, titulo:'Salão de gente grande', ponto:'avenida', obj:{ equipe:'cami', vip:3, vezes:3 }, antesB:(sv) => !!(sv.libera && sv.libera.cami !== 0 && sv.libera.cami != null) || !!(sv.equipe && sv.equipe.cami > 0),   // a Cami já apareceu
     antes:[
-      { q:'bia', e:'firme', s:'Vinte e quatro lugares. Preciso de mais gente no salão, tio.' },
-      { q:'tonhao', s:'O rapaz do café falou de uma colega do curso dele. Garçonete de rodízio.' },
-      { q:'bia', e:'firme', s:'Então eu chamo. E VIP nenhum sai daqui de cara feia.' },
+      { q:'bia', e:'firme', s:'Olha o tamanho desse salão. Preciso de mais gente, tio.', b:{ s:'Olha o tamanho desse salão. Com a Cami, dá pra cuidar de todo mundo.' } },
+      { q:'tonhao', s:'Dizem que tem uma garçonete de rodízio procurando serviço por aqui.', b:{ s:'Garçonete de rodízio. Essa não cansa.' } },
+      { q:'bia', e:'firme', s:'Então eu chamo. E VIP nenhum sai daqui de cara feia.', b:{ s:'E VIP nenhum sai daqui de cara feia.' } },
       { q:'dani', s:'Aqui vem gente importante mesmo!' }],
     depois:[
       { q:'bia', e:'alegre', s:'Três dias de VIP saindo feliz!' },
       { q:'dani', s:'A Cami é um foguete!' },
       { q:'tonhao', e:'alegre', s:'Salão redondo. E agora, Bia?' },
-      { q:'bia', e:'firme', s:'Agora é a nota subir.' }] },
+      { q:'bia', e:'firme', s:'Agora é cuidar da nota.' }] },
   { cap:8, titulo:'Nota de restaurante', ponto:'avenida', obj:{ nota:3.9, caixa:5000 },
     antes:[
       { q:'bia', s:'Aqui o Gúgou é mais exigente. Restaurante é outra régua.' },
@@ -1482,7 +1482,7 @@ const HISTORIA = [
       { q:'bia', e:'firme', s:'Prato bonito, mesa limpa e ninguém esperando.' },
       { q:'dani', s:'E guardar dinheiro. Ouvi falar de um terraço lá no alto...' }],
     depois:[
-      { q:'bia', e:'alegre', s:'Nota 3,9 e R$ 5.000 guardados!' },
+      { q:'bia', e:'alegre', s:'Nota {nota}, e o dinheiro da mudança guardado!', n0:3.9 },
       { q:'tonhao', nota:'tirando o avental', s:'O Bráulio veio jantar aqui ontem. Pediu o executivo.' },
       { q:'bia', e:'firme', s:'Eu vi. Fui eu que servi.' },
       { q:'tonhao', s:'E ele?' },
@@ -1490,17 +1490,17 @@ const HISTORIA = [
       { q:'dani', s:'Próxima parada: o Terraço Suíça!' }],
     fim:{ h:'Fim dos capítulos da Avenida Brasil', p:'Quando quiser, a mudança para o Terraço Suíça está na lojinha.' } },
   // v10: os capítulos do Terraço Suíça. O cap. 9 só começa na mudança (na lojinha); até lá save.cap fica em 9, "à espera" (v10.5.2: eram 8 e 9)
-  { cap:9, titulo:'Lá no alto', ponto:'terraco', obj:{ azul:3 },
+  { cap:9, titulo:'Lá no alto', ponto:'terraco', obj:{ azul:3 }, depoisB:(sv) => !(sv.daniCursos && sv.daniCursos.confCaseira),
     antes:[
       { q:'bia', e:'alegre', s:'Último andar, tio! Dá pra ver a cidade inteira.' },
       { q:'tonhao', nota:'olhando o piano no canto', s:'E esse piano de cauda?' },
       { q:'bia', s:'Veio com o ponto. Um dia eu acho quem toque.' },
       { q:'tonhao', s:'Aqui ninguém vem com pressa. Vem pra comer do começo ao fim: bebida, entrada, prato e sobremesa.' },
-      { q:'bia', e:'firme', nota:'pendurando a foto da mãe', s:'Obrigada por me trazer até aqui, mãe. Daqui eu levo.' }],
+      { q:'bia', e:'firme', nota:'olhando a foto da mãe', s:'Obrigada por me trazer até aqui, mãe. Daqui eu levo.' }],
     depois:[
       { q:'bia', s:'Três dias no azul pagando esse aluguel!' },
       { q:'tonhao', s:'Menos mesa, mais capricho. É outra cozinha.' },
-      { q:'dani', e:'alegre', s:'Hoje uma mesa bateu palma pra minha sobremesa!' }] },
+      { q:'dani', e:'alegre', s:'Hoje uma mesa bateu palma pra minha sobremesa!', b:{ s:'Hoje uma mesa bateu palma pra gente!' } }] },
   // v10.5.2: um capítulo a mais no Terraço, para usar a Lia e os coquetéis antes da refeição perfeita. Objetivo: contratar a Lia e 8 coquetéis num dia, 3 vezes
   { cap:10, titulo:'A casa completa', ponto:'terraco', obj:{ equipe:'lia', drinks:8, vezes:3 },
     antes:[   // v12.5: a Cami traz a Lia e o Tonhão tem ciúme da cozinha (docs/ARCO.md §2.1)
@@ -1524,7 +1524,7 @@ const HISTORIA = [
       { q:'bia', e:'firme', s:'Bebida, entrada, prato e sobremesa, sem ninguém esperando. Deixa o salão comigo.' },
       { q:'dani', s:'Se faltar a sobremesa, eu choro.' }],
     depois:[
-      { q:'bia', e:'alegre', s:'Nota 4,5, tio! No Terraço Suíça!' },
+      { q:'bia', e:'alegre', s:'Nota {nota}, tio! No Terraço Suíça!', n0:4.5 },
       { q:'tonhao', nota:'guardando o pote de cominho', s:'Sabe quem ligou? O Bráulio. Disse que o Michelzão anda rondando a cidade.' },
       { q:'bia', s:'O guia das estrelas?' },
       { q:'tonhao', s:'Ele mesmo. Dizem que o crítico chega sem avisar.' },
@@ -1545,6 +1545,7 @@ const HISTORIA = [
       { q:'bia', e:'firme', s:'Gerente de salão, Cami. Você merece.' }] },
   // v10.9: o crítico sem aviso. Objetivo: receber o crítico do Michelzão 2 vezes (guia.n de 2)
   { cap:13, titulo:'O crítico sem aviso', ponto:'terraco', obj:{ critico:2 },
+    depoisB:(sv) => { const f = sv.guia && sv.guia.v && sv.guia.v[1], u = ultimoDia(sv); return !!(f && !f.it.reduce((a, x) => a + x, 0)) || !!(u && !(u.st > 0)); },
     antes:[
       { q:'tonhao', s:'O crítico do Michelzão não usa crachá. Senta, come e anota.' },
       { q:'bia', e:'firme', s:'Então a gente trata todo mundo como se fosse ele. Como sempre.' },
@@ -1553,12 +1554,12 @@ const HISTORIA = [
       { q:'bia', e:'firme', s:'Não vai, tio. Deixa o Bráulio falar. A gente cozinha.' }],
     depois:[
       { q:'bia', s:'Casa lotada por causa de um boato, e o crítico bem no meio.' },
-      { q:'cami', s:'E a gente deu conta.' },
-      { q:'bia', e:'alegre', s:'Deu porque cada um segurou o seu canto. Obrigada, gente.' },
+      { q:'cami', s:'E a gente deu conta.', b:{ s:'E nem todo mundo saiu feliz.', e:'insegura' } },
+      { q:'bia', e:'alegre', s:'Deu porque cada um segurou o seu canto. Obrigada, gente.', b:{ s:'Mas ninguém largou o seu canto. Obrigada, gente.', e:'firme' } },
       { q:'tonhao', nota:'lendo um cartão', s:'O Michelzão deixou um recado: a última visita é um jantar. A gente escolhe a noite.' },
       { q:'dani', e:'alegre', s:'A noite da estrela!' }] },
   // v10.10: a noite da estrela. Objetivo: ganhar a 1ª estrela do Michelzão (guia.est de 1); sem estrela, o capítulo segue e a noite pode ser marcada de novo
-  { cap:14, titulo:'A noite da estrela', ponto:'terraco', obj:{ estrela:1 },
+  { cap:14, titulo:'A noite da estrela', ponto:'terraco', obj:{ estrela:1 }, depoisB:(sv) => !!(sv.guia && sv.guia.bol && sv.guia.bol[5] === 0),   // o Bráulio saiu bravo
     antes:[
       { q:'tonhao', s:'O crítico vem de cara limpa. E o Bráulio reservou uma mesa.' },
       { q:'dani', s:'Ele vem provar o molho?!' },
@@ -1566,7 +1567,7 @@ const HISTORIA = [
       { q:'tonhao', e:'alegre', s:'Panela no fogo, avental no lugar. É só você mandar, chefe.' },
       { q:'bia', e:'firme', nota:'olhando a foto da mãe', s:'Quando a casa estiver pronta, eu marco a noite.' }],
     depois:[
-      { q:'braulio', e:'insegura', nota:'parado na porta, de saída', s:'Esse molho... é o da Rosa.' },
+      { q:'braulio', e:'insegura', nota:'parado na porta, de saída', s:'Esse molho... é o da Rosa.', b:{ e:'insegura', nota:'voltando até a porta', s:'Eu saí sem me despedir. Mas esse cheiro... é o molho da Rosa.' } },
       { q:'bia', e:'firme', s:'É. E agora a cidade inteira sabe de quem é.' },
       { q:'braulio', s:'...Ela cozinhava melhor que eu.' },
       { q:'bia', e:'firme', s:'A porta fica aberta, chef. Pra jantar.' },
@@ -1726,9 +1727,9 @@ const HIST_EXIGENTE = {
           { q:'tonhao', s:'E se ele gostar?' },
           { q:'bia', s:'Paga como ninguém. Se sair bravo, a cidade inteira fica sabendo. Deixa comigo.' } ] };
 /* v10.9: a conversa da 1ª visita do crítico, no fim do dia dela (antes do cartão da ficha). save.convCrit: 0 | 'pend' | 1 */
-const HIST_CRITICO = { falas:[
-  { q:'dani', s:'Bi! Aquele freguês sozinho... ele tinha um caderninho!' },
-  { q:'bia', e:'firme', s:'Eu desconfiei. Servi como sirvo todo mundo.' },
+const HIST_CRITICO = { qualB:(sv) => { const f = sv.guia && sv.guia.v && sv.guia.v[0]; return !!(f && !f.it.reduce((a, x) => a + x, 0)); }, falas:[
+  { q:'dani', s:'Bi! Aquele freguês sozinho... ele tinha um caderninho!', b:{ s:'Bi! Aquele freguês que saiu de cara fechada... ele tinha um caderninho!' } },
+  { q:'bia', e:'firme', s:'Eu desconfiei. Servi como sirvo todo mundo.', b:{ e:'firme', s:'Logo ele! Da próxima vez, ele sai sorrindo.' } },
   { q:'tonhao', s:'Era ele. E deixou a ficha da visita. Olha aí.' } ] };
 /* v10.10: a conversa de quando a noite da estrela termina sem nenhuma estrela (só a primeira vez). save.guia.convRec: 0 | 1 */
 const HIST_RECOMENDA = { falas:[
@@ -1736,20 +1737,20 @@ const HIST_RECOMENDA = { falas:[
   { q:'bia', s:'Recomendado não é estrela.' },
   { q:'bia', e:'firme', s:'Mas ele volta. Eu arrumo a casa e marco outra noite.' } ] };
 /* v11.11.1: a conversa da 1ª nota baixa do dia: as estrelas do fim da fase (`estrelas` ou menos) ou a nota do dia no Gúgou (`ate` ou menos, com `n` ou mais avaliações), só no Modo História. save.convNota: 0 | 'pend' | 1 */
-const HIST_NOTA = { on:true, estrelas:2, ate:2, n:3, falas:[
-  { q:'bia', e:'insegura', nota:'olhando a nota no Gúgou', s:'Eu me esforcei tanto hoje, tio... e não agradei todo mundo. Por quê?' },
-  { q:'tonhao', s:'É a vida, Bia. Prato que agrada a cidade inteira não existe.' },
+const HIST_NOTA = { on:true, estrelas:2, ate:2, n:3, qualB:(sv) => { const u = ultimoDia(sv); return !!u && !u.perd && (u.av == null || u.av > HIST_NOTA.ate * 10); }, falas:[
+  { q:'bia', e:'insegura', nota:'olhando a nota no Gúgou', s:'Eu me esforcei tanto hoje, tio... e não agradei todo mundo. Por quê?', b:{ nota:'olhando as estrelas do dia', s:'Eu me esforcei tanto hoje, tio... e não saiu como eu queria. Por quê?' } },
+  { q:'tonhao', s:'É a vida, Bia. Prato que agrada a cidade inteira não existe.', b:{ s:'É a vida, Bia. Nem todo dia sai redondo.' } },
   { q:'tonhao', e:'firme', s:'O importante é melhorar um pouquinho a cada dia.' },
   { q:'bia', e:'firme', s:'Então amanhã eu faço melhor.' } ] };
 /* v10.5.2: as conversas do meio do capítulo 3 (Garagem), só no Modo História: ficam pendentes no fim do 1º dia em que save.cap === 3 e a reforma zerou
    (convQuit: 0 | 'pend' | 1) ou a nota geral do Gúgou chegou à nota mínima da Garagem (convTeto). Se o capítulo se cumpre no mesmo dia, passam direto a 1 */
 const HIST_QUITOU = {
-  falas:[ { q:'bia', e:'alegre', s:'Última parcela da reforma paga, tio! Paguei uma por uma.' },
+  falas:[ { q:'bia', e:'alegre', s:'A reforma tá paga, tio! Não devo mais nada ao banco.' },
           { q:'tonhao', nota:'rasgando o carnê', s:'A garagem da Rosa é nossa de novo.' },
           { q:'dani', s:'E agora, o dinheiro vai pra onde?' },
           { q:'bia', s:'Pro cofrinho da mudança.' } ] };
 const HIST_TETO = {
-  falas:[ { q:'dani', s:'Bi, olha o Gúgou! Nota 2,7!' },
+  falas:[ { q:'dani', s:'Bi, olha o Gúgou! Nota {nota}!', n0:2.7 },
           { q:'bia', s:'Será que sobe mais?' },
           { q:'tonhao', s:'Garagem tem teto, Bia. Pra nota subir de verdade, só num lugar maior.' },
           { q:'bia', e:'firme', s:'Então eu junto pra mudança.' } ] };
@@ -1798,9 +1799,9 @@ function vontadeFalas(qual, sv, curta){
 }
 /* v9.6.2: a conversa dos entregadores, só no Modo História. v9.6.4: fica pendente no fim do dia anterior ao 1º com motoboy (dia 4) e toca antes de todas as outras conversas de cartão. save.convEnt: 'pend' | 1 (vista) */
 const HIST_ENTREGA = { dia:4,
-  falas:[ { q:'bia', s:'Tio, que história é essa de motoqueiro no balcão pedindo marmita?' },
+  falas:[ { q:'bia', s:'Tio, que história é essa de motoqueiro vindo buscar marmita?' },
           { q:'tonhao', nota:'mostrando o celular', s:'Pus a gente no eFood, o aplicativo de entrega. O pedido cai direto aqui na cozinha.' },
-          { q:'bia', s:'E o moço espera em pé no balcão. Se demorar, vai embora bravo...' },
+          { q:'bia', s:'E o moço vai esperar em pé no balcão? Se a gente demorar, ele vai embora bravo...' },
           { q:'tonhao', s:'Então marmita pronta, leva logo pro balcão. O eFood fica com um pedaço, mas é freguês que nem cabe no salão.' },
           { q:'bia', s:'E dá pra deixar umas prontas antes?' },
           { q:'tonhao', s:'Sem estufa, esfria. Por enquanto, só sai na hora.' } ] };
@@ -1875,12 +1876,12 @@ const liberaTres = (av, i, lim) => av.filter(a => a.s && a.s[i] != null && a.s[i
    e só com cap < 4. `gatilho(st, av, g)` (stats do dia, notas cruas do dia, o jogo) diz se a reclamação aconteceu; sem ele, só a garantia (`ate`) */
 const LIBERA = [
   { id:'bia', dia:2, ate:3, gatilho:(st, av) => st.bravoMesa >= 1 || liberaTres(av, 1, 3), reclama:['A moça corre pra lá e pra cá e não dá conta!', 'Demorou um século pra anotarem o pedido.'],
-    falas:[ { q:'bia', e:'insegura', s:'Hoje um freguês disse que eu corro pra lá e pra cá e não dou conta.' },
+    falas:[ { q:'bia', e:'insegura', s:'Tio, eu corro pra lá e pra cá e não dou conta.' },
             { q:'tonhao', nota:'olhando o pé dela', s:'Também, com esse chinelo! Compra um tênis decente, Bia.' },
             { q:'bia', s:'E uma bandeja, pra levar dois pratos de uma vez...' },
             { q:'tonhao', s:'Tá tudo na lojinha, em Equipe, no seu nome.' } ] },
   { id:'melhorias', dia:3, ate:5, gatilho:(st, av) => !!st.lixoCheio || liberaTres(av, 0, 3), reclama:['Esperei no sol sem nem um copo d\'água.', 'Que calor aqui dentro!'], lixo:'Que cheiro de lixo!',
-    falas:[ { q:'bia', s:'Tio, um moço reclamou que esperou no sol sem nem um copo d\'água.' },
+    falas:[ { q:'bia', s:'Tio, quem espera lá fora não tem nem um copo d\'água.' },
             { q:'tonhao', s:'Dá pra pôr uma torneira lá fora. E um ventilador aqui, que a cozinha tá um forno.' },
             { q:'bia', s:'E um triturador, pra lixeira não encher tão rápido!' },
             { q:'tonhao', s:'Calma, uma coisa de cada vez. Vê nas Melhorias o que cabe no bolso.' } ] },
@@ -1890,11 +1891,11 @@ const LIBERA = [
             { q:'tonhao', s:'Se ninguém olhar, um dia quebra no meio do almoço. Melhor chamar o técnico antes.' },
             { q:'bia', s:'Vou ver na Manutenção quanto custa a revisão.' } ] },
   { id:'salao', dia:1, ate:3, gatilho:(st) => st.lostGrande >= 1 || st.lostBy.semMesa >= 1 || st.lotadoT >= 90, reclama:['Nem consegui sentar.', 'Só tem quatro mesinhas?'],   // v9.6.4: a 1ª família perdida abre o Salão
-    falas:[ { q:'bia', s:'Hoje uma família foi embora da fila: só tem uma mesa de quatro.' },
+    falas:[ { q:'bia', s:'Tio, família grande só cabe numa mesa: a de quatro.' },
             { q:'tonhao', s:'Na garagem ainda cabem umas mesinhas. Cadeira de plástico é baratinha.' },
             { q:'bia', s:'Vou ver no Salão onde encaixar.' } ] },
-  { id:'luxo', dia:3, ate:6, gatilho:(st, av, g) => g.save.decor.espada === 1 && av.some(a => a.s && a.s[4] != null && a.s[4] >= 2.5), reclama:['Que plantinha bonita!', 'Gostei da plantinha na entrada.'],   // v9.6.10: o elogio à planta da dona Cida
-    falas:[ { q:'bia', s:'Tio, elogiaram a plantinha da dona Cida no Gúgou!' },
+  { id:'luxo', dia:3, ate:6, gatilho:(st, av, g) => g.save.decor.espada === 1 && av.some(a => a.s && a.s[4] != null && a.s[4] >= 2.5), reclama:['Que plantinha bonita!', 'Gostei da plantinha na entrada.'], qualB:(sv) => !(sv.avalCom || []).some(x => /plantinha/i.test(x.t)),   // v9.6.10: o elogio à planta da dona Cida
+    falas:[ { q:'bia', s:'Tio, elogiaram a plantinha da dona Cida no Gúgou!', b:{ s:'Tio, a plantinha da dona Cida alegrou a entrada!' } },
             { q:'tonhao', s:'Viu? Um verdinho já muda a cara da garagem.' },
             { q:'bia', e:'alegre', s:'E se a gente pusesse mais? A foto da mãe na parede...' },
             { q:'tonhao', nota:'sorrindo', s:'Isso a Rosa ia gostar. Vê no Luxo.' } ] },
@@ -1940,9 +1941,9 @@ function liberaOf(id){ return LIBERA.find(l => l.id === id) || null; }
 /* v11.3 (etapa 8c, docs/ARCO.md §6): as conversas do arco. Cada entrada: { id, nivel (o ponto), quando:(sv, g) => bool, falas }; `g` é o jogo no fim do dia (g.day.n, g.fimDia = { stars, lucro }, g.stats).
    save.arco[id]: 0 (não vista) | 'pend' (toca no próximo fim de dia) | 1 (vista). Só no Modo História: a 1ª da lista, do nível do ponto, com valor 0 e `quando` verdadeiro vira 'pend', uma por fim de dia */
 const ARCO = [
-  { id:'desanimo', nivel:1, quando:(sv, g) => (g.fimDia.lucro < 0 && g.day.n >= 3) || g.day.n >= 6,
-    falas:[ { q:'bia', e:'insegura', nota:'sentada no degrau, com a foto da mãe na mão', s:'Tio... e se eu não for como a mãe?' },
-            { q:'bia', e:'insegura', s:'Peguei dívida, errei pedido, deixei gente esperando. Acho que não nasci pra isso.' },
+  { id:'desanimo', nivel:1, quando:(sv, g) => (g.fimDia.lucro < 0 && g.day.n >= 3) || g.day.n >= 6, qualB:(sv) => { const u = ultimoDia(sv); return !!u && u.st >= 2; },
+    falas:[ { q:'bia', e:'insegura', nota:'sentada no degrau, com a foto da mãe na mão', s:'Tio... e se eu não for como a mãe?', b:{ s:'Hoje foi bom, tio... Mas e se eu não for como a mãe?' } },
+            { q:'bia', e:'insegura', s:'Peguei dívida, errei pedido, deixei gente esperando. Acho que não nasci pra isso.', b:{ s:'Peguei dívida, e todo mundo conta comigo. E se amanhã der tudo errado?' } },
             { q:'tonhao', s:'A Rosa queimou o arroz no primeiro dia da Casa Aurora. Chorou na despensa.' },
             { q:'tonhao', e:'firme', s:'No outro dia, voltou. Você não precisa ser ela, Bia. Só precisa voltar amanhã.' },
             { q:'bia', e:'firme', nota:'levantando', s:'...Amanhã eu abro o portão.' } ] },
@@ -1961,7 +1962,7 @@ const ARCO = [
             { q:'bia', e:'alegre', s:'O caderno da mãe!' },
             { q:'tonhao', e:'insegura', nota:'folheando', s:'Letra da Rosa. Pastel, salgado, tudo anotado... e eu achando que sabia.' },
             { q:'tonhao', s:'O povo da estrada quer lanche grande. X-tudo, carne-seca. Isso aqui é novo pra mim, Bia.' },
-            { q:'bia', e:'firme', s:'Na garagem o senhor também não sabia pastel, tio, e aprendeu. Tem curso no Cardápio da lojinha.' },
+            { q:'bia', e:'firme', s:'Na garagem o senhor também começou do zero, tio. Tem curso no Cardápio da lojinha.' },
             { q:'tonhao', e:'alegre', s:'...Panela nova, tempero velho. Bora.' } ] },
   { id:'caderno', nivel:2, quando:(sv, g) => sv.cap >= 5 && g.fimDia.lucro > 0,
     falas:[ { q:'tonhao', s:'Bia, me passa o caderno do caixa pra eu conferir.' },
@@ -1988,8 +1989,8 @@ const ARCO = [
             { q:'bia', e:'alegre', s:'Pediu desculpa. E mais uma marmita.' } ] },
   // v11.4: a Avenida (nivel 3) e o Terraço (nivel 4); roteiro em docs/ARCO.md §7
   { id:'cozinhaNova3', nivel:3, quando:(sv, g) => diaNoPonto(sv, g.day.n) >= 1,   // v12.10.2: o fim do 1º dia no ponto (docs/ARCO.md §14)
-    falas:[ { q:'tonhao', e:'insegura', nota:'olhando o fogão novo', s:'Coifa, forno de restaurante... Panqueca, Bia? Eu sou de pastel.' },
-            { q:'bia', e:'firme', s:'Então faz panqueca do jeito que faz pastel: no capricho. Deixa comigo.' },
+    falas:[ { q:'tonhao', e:'insegura', nota:'olhando o fogão novo', s:'Coifa, forno de restaurante... Panqueca, Bia? Eu sou de PF.' },
+            { q:'bia', e:'firme', s:'Então faz panqueca do jeito que faz PF: no capricho. Deixa comigo.' },
             { q:'tonhao', nota:'folheando o caderno', s:'A Rosa anotou uma de panqueca. Nunca vi ela fazer.' },
             { q:'bia', s:'A gente aprende junto. O curso tá no Cardápio da lojinha.' },
             { q:'tonhao', s:'Até lá, vai sair devagar.' },
@@ -2017,7 +2018,7 @@ const ARCO = [
             { q:'joca', s:'Você disse isso, dona Bia?' },
             { q:'bia', e:'alegre', s:'Disse. Agora tira um espresso que faça ele engolir a piada.' } ] },
   { id:'camiPressa', nivel:3, quando:(sv, g) => sv.equipe.cami > 0 && !sv.equipe.camiFora,
-    falas:[ { q:'bia', s:'Cami, a mesa do casal reclamou que o prato chegou antes de eles tirarem o casaco.' },
+    falas:[ { q:'bia', s:'Cami, a mesa dos vovós reclamou que o prato chegou antes de eles tirarem o casaco.' },
             { q:'cami', s:'No rodízio era assim: girou, serviu, próxima!' },
             { q:'bia', e:'firme', s:'Aqui mesa não é número. Pergunta o nome, olha no olho. Rápida você já é.' },
             { q:'cami', e:'alegre', s:'Nome e olho no olho. Anotado, chefe!' } ] },
@@ -2086,8 +2087,8 @@ const ARCO = [
             { q:'lia', s:'...Obrigada, Antônio.' },
             { q:'lia', e:'firme', s:'José Carlos, Daniela: segurem a cozinha pra mim.' },
             { q:'bia', e:'alegre', s:'Vai, Lia. O salão é da Cami, mas essa mesa é sua.' } ] },
-  { id:'roda', nivel:4, quando:(sv, g) => sv.cap === 14,
-    falas:[ { q:'bia', e:'firme', s:'Antes da noite da estrela, eu quero dizer uma coisa a vocês.' },
+  { id:'roda', nivel:4, quando:(sv, g) => sv.cap === 14 && !(sv.guia && sv.guia.est), qualB:(sv) => !!(sv.guia && sv.guia.ult > 0),
+    falas:[ { q:'bia', e:'firme', s:'Antes da noite da estrela, eu quero dizer uma coisa a vocês.', b:{ s:'Antes da próxima noite da estrela, eu quero dizer uma coisa a vocês.' } },
             { q:'bia', s:'Eu comecei numa garagem, com medo de abrir o portão.' },
             { q:'bia', e:'alegre', s:'Hoje eu não tenho medo. Porque nunca mais abri sozinha.' },
             { q:'joca', e:'alegre', s:'Nem eu.' },
@@ -2106,7 +2107,7 @@ const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.15.4';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.15.5';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */

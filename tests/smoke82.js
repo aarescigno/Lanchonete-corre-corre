@@ -72,7 +72,7 @@ const toca=(anselmo)=>{ const H=nova(), {g,L}=H, sv=g.save; sv.conversa=null; sv
   ok(rot.includes('Arco: braulio1') && rot.includes('Arco: braulio1 (sem o Anselmo)'),'CA7 o modo dev lista Arco: braulio1 e Arco: braulio1 (sem o Anselmo)');
   const A=L.ARCO.find(a=>a.id==='braulio1');
   ok(cs.find(c=>c.rot==='Arco: braulio1').falas===A.falas && cs.find(c=>c.rot==='Arco: braulio1 (sem o Anselmo)').falas===A.falasB,'CA7 cada rótulo traz a sua versão das falas');
-  ok(rot.filter(r=>/^Arco: /.test(r)).length===25,'CA7 25 cenas de arco no modo dev (24 entradas e a versão sem o Anselmo)');
+  ok(rot.filter(r=>/^Arco: /.test(r) && !/outra versão/.test(r)).length===25,'CA7 25 cenas de arco no modo dev (24 entradas e a versão sem o Anselmo)');
   g.devConversas('vistas'); ok(g.save.arco.braulio1===1,'CA7 "Conversas: vistas" marca braulio1 como 1'); }
 
 console.log('\n'+(total-fails)+'/'+total+' ok; fails = '+fails);

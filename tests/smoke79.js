@@ -83,22 +83,24 @@ const L0=load({historia:true}).L;
   ok(g.result.tomou===true && pends(sv).length===0,'CA5 no dia em que o banco toma a lanchonete, nenhuma marca (tomou: '+g.result.tomou+')'); }
 
 // ---------- CA6: a fila de fim de dia ----------
+// v12.15.5: a versão B é outra lista; a conversa se reconhece pela última fala, que não muda
+const mesma=(a,b)=>!!a && a.length===b.length && a[a.length-1].s===b[b.length-1].s;
 { const H=nova(), {g,els}=H, sv=base(H); sv.arco.desanimo='pend';
   g.startDay(2); joga(H,400,0);
-  ok(g.state==='dayend' && g.conversa && g.conversa.falas===H.L.ARCO[0].falas,'CA6 pendente: a conversa toca no fim do dia');
+  ok(g.state==='dayend' && g.conversa && mesma(g.conversa.falas,H.L.ARCO[0].falas),'CA6 pendente: a conversa toca no fim do dia');
   const v=vistas(H);
   ok(sv.arco.desanimo===1 && v.length===1 && els['ov-end'].classList.contains('show'),'CA6 ao terminar, vira 1 e os resultados aparecem'); }
 { const H=nova(), {g,els}=H, sv=base(H); sv.arco.desanimo='pend'; sv.libera.bia='pend';
   g.startDay(2); joga(H,400,0);
   const v=vistas(H);
-  ok(v.length===2 && v[0]===H.L.liberaOf('bia').falas && v[1]===H.L.ARCO[0].falas && sv.arco.desanimo===1,'CA6 toca por último, depois da LIBERA'); }
+  ok(v.length===2 && v[0]===H.L.liberaOf('bia').falas && mesma(v[1],H.L.ARCO[0].falas) && sv.arco.desanimo===1,'CA6 toca por último, depois da LIBERA'); }
 { const H=nova(), {g,els}=H, sv=base(H); sv.arco.desanimo='pend'; sv.convEnt='pend'; sv.libera.bia='pend';
   g.startDay(4); joga(H,400,0);
   const v=vistas(H);
   ok(v.length===2 && sv.arco.desanimo==='pend' && sv.convEnt===1 && sv.libera.bia===1,'CA6 o limite de 2 conversas vale: a do arco fica pendente');
   els['btn-next'].fire('click'); g.startDay(5); joga(H,400,0);
   const v2=vistas(H);
-  ok(v2.length>=1 && v2[v2.length-1]===H.L.ARCO[0].falas && sv.arco.desanimo===1,'CA6 no fim do dia seguinte ela toca, por último (depois da conversa do capítulo e das outras)'); }
+  ok(v2.length>=1 && mesma(v2[v2.length-1],H.L.ARCO[0].falas) && sv.arco.desanimo===1,'CA6 no fim do dia seguinte ela toca, por último (depois da conversa do capítulo e das outras)'); }
 
 // ---------- CA7: a mudança de ponto ----------
 { const H=nova(), {g,L}=H, sv=g.save;

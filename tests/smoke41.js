@@ -60,8 +60,8 @@ const aval=(s)=>({ r:s.slice(), s, txt:'x', k:'estudante' });
 // ---------- 4. o fluxo: conversa, abre, selo ----------
 { const H=nova(), {g,els,L}=H; g.save.conversa=null; g.save.bank=5000; g.save.convCard=1; g.save.convDiv=1; g.save.convEnt=1;
   g.startDay(2); joga(H,400,g=>{ g.stats.bravoMesa=1; });
-  ate(H,/freguês disse/);
-  ok(g.conversa && /Hoje um freguês disse/.test(g.conversa.fala.s),'toca a conversa da Bia');
+  ate(H,/corro pra lá e pra cá/);
+  ok(g.conversa && /corro pra lá e pra cá/.test(g.conversa.fala.s),'toca a conversa da Bia');
   passa(H);
   ok(g.save.libera.bia===1 && g.state==='dayend','no fim, libera.bia===1, antes dos resultados'); els['btn-next'].fire('click'); ok(g.state==='shop','e a lojinha abre');
   ok(els['shop-tabs'] && g.liberaNovo.includes('bia'),'liberaNovo traz a Bia');
@@ -79,7 +79,7 @@ const aval=(s)=>({ r:s.slice(), s, txt:'x', k:'estudante' });
 { const H=nova(), {g,els,L}=H; g.save.conversa=null; g.save.bank=5000; g.save.convCard=1; g.save.convDiv=1; g.save.convEnt=1;
   g.save.libera.salao='pend'; g.save.libera.manut='pend'; g.save.libera.bia=1; g.save.convPlanta=1;
   g.startDay(4); joga(H,400);
-  ate(H,/./); ok(g.conversa && /família foi embora/.test(g.conversa.fala.s),'toca a do Salão primeiro (v9.6.10: ordem fixa)');
+  ate(H,/./); ok(g.conversa && /família grande só cabe/.test(g.conversa.fala.s),'toca a do Salão primeiro (v9.6.10: ordem fixa)');
   ate(H,/chama amarela/); ok(g.conversa && /chama amarela/.test(g.conversa.fala.s),'e depois a da Manutenção');
   passa(H); ok(g.save.libera.manut===1 && g.save.libera.salao===1 && g.state==='dayend','as duas tocam antes dos resultados'); }
 

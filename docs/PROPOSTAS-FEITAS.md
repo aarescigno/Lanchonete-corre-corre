@@ -4,6 +4,12 @@ Retornos com destino já feito, movidos de `docs/PROPOSTAS.md` em 30/10/2026 sem
 
 ---
 
+## 30/12 — usuário: as falas precisam ter relação com a situação do jogo
+"precisa revisar a fala das personagens, a bia disse nota 4.5 no terraço, mas a nota estava em 4.8. as falas precisam ter relação com a situação do jogo"
+Destino: v12.15.5 (etapa 30, entregue em 30/12). O banquinho do trio ("mostrar o banquinho") e a estrela no menu da Equipe ("a estrelinha quero nesse menu aqui"), 30/12: v12.15.3.
+
+---
+
 ## 30/12 — usuário: estrelinha dourada na ficha de quem chegou ao máximo
 - "quando um personagem atingir o máximo de upgrades possível, na ficha deles em Equipe aparecer uma estrelinha dourada"
 - Depois: a Bia também ganha (os seis itens dela).

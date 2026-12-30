@@ -54,9 +54,9 @@ const muda=(H)=>{ const {g}=H; g.save.aval=Array(10).fill([4,4,4,4,4]); const b0
 // CA8
 { const c=L.HISTORIA.find(x=>x.cap===6), a=c.antes, n=a.length;
   ok(n===11 && a[3].s==='E aqui cabe até música ao vivo!','CA8: o antes do cap. 6 tem as 4 falas de antes ('+n+' no total)');
-  const T=['E as nossas coisinhas? A chita, o pisca-pisca...','Aqui é outro nível, tio. O que não combina, eu vendo. O novo tá no Luxo.','Espelho, quadro de artista... Bi, eu vou ter medo de encostar em tudo!','Casa nova, avental novo. Mas o tempero é o mesmo.','E a espada da dona Cida?','Vai pra casa da mãe. Lá ela segue cuidando da gente.','E a foto da mãe vem junto. Com moldura nova.'];
+  const T=['E as nossas coisinhas da garagem?','Aqui é outro nível, tio. O que não combina, eu vendo. O novo tá no Luxo.','Espelho, quadro de artista... Bi, eu vou ter medo de encostar em tudo!','Casa nova, avental novo. Mas o tempero é o mesmo.','E a espada da dona Cida?','Vai pra casa da mãe. Lá ela segue cuidando da gente.','E a foto da mãe vem junto. Com moldura nova.'];
   const Q=['tonhao','bia','dani','tonhao','dani','bia','bia'];
-  ok(T.every((t,i)=>a[4+i] && a[4+i].s===t && a[4+i].q===Q[i]) && a[4].nota==='segurando a cortina de chita' && a[4].e==='insegura' && a[5].e==='firme' && a[9].e==='alegre','CA8: as 7 falas novas, na ordem, com os textos da Regra'); }
+  ok(T.every((t,i)=>a[4+i] && a[4+i].s===t && a[4+i].q===Q[i]) && a[4].nota==='olhando as caixas da mudança' && a[4].e==='insegura' && a[5].e==='firme' && a[9].e==='alegre','CA8: as 7 falas novas, na ordem, com os textos da Regra'); }
 // CA9
 { const frase='Os enfeites simples não combinam com a Avenida: voltam pela metade.';
   const cartao=(decor)=>{ const H=jogo('industrial',{ histV:1, capV:6, bank:5000, decor },{historia:true}); H.g.save.aval=Array(10).fill([4,4,4,4,4]); H.L.setShopGrupo('dinheiro'); H.L.setShopTab('mudanca');
