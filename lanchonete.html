@@ -77,7 +77,7 @@ p{margin:calc(var(--u)*6) 0;font-size:max(12px,calc(var(--u)*16));line-height:1.
 .ficha{background:var(--creme);border:calc(var(--u)*3) solid var(--tinta);border-radius:calc(var(--u)*12);padding:calc(var(--u)*6) calc(var(--u)*10);display:grid;grid-template-columns:auto 1fr;column-gap:calc(var(--u)*10);row-gap:calc(var(--u)*2);align-items:start;align-content:start;position:relative}
 .ficha canvas{grid-row:1 / span 3;width:calc(var(--u)*60);height:calc(var(--u)*60);min-width:44px;min-height:44px}
 .ficha b{font-family:var(--fd);font-weight:400;font-size:max(14px,calc(var(--u)*18));align-self:end}
-.ficha .estrela{color:#D9A21B}
+.ficha .estrela,#shop-grid .estrela{color:#D9A21B}
 .ficha .linha{font-size:max(11px,calc(var(--u)*13.5));font-weight:600;line-height:1.25}
 .ficha .tracos{display:flex;flex-wrap:wrap;gap:calc(var(--u)*4);margin-top:calc(var(--u)*3)}
 .ficha .tr{font-style:normal;font-weight:700;font-size:max(10px,calc(var(--u)*11.5));line-height:1.2;background:var(--cromo);color:var(--tinta);border-radius:99px;padding:calc(var(--u)*1.5) calc(var(--u)*8)}
@@ -551,7 +551,7 @@ table.rank tr.me td{background:#fbe7a8}
 
     <div class="ov show" id="ov-menu">
       <div class="panel menu-panel">
-        <span class="vtag" id="vtag" aria-label="Versão 12.15.2">v12.15.2</span>
+        <span class="vtag" id="vtag" aria-label="Versão 12.15.3">v12.15.3</span>
         <h1 class="title">Lanchonete <br>Corre-Corre</h1>
         <p class="tag">Ajude a Bia a atender a freguesia da esquina antes que o cafezinho esfrie!</p>
         <div class="lbl" id="menu-dia">História</div>
@@ -855,7 +855,8 @@ table.rank tr.me td{background:#fbe7a8}
       <div class="panel">
         <h2>Versões</h2>
         <ul class="verlist">
-          <li><b>v12.15.2</b><span class="cur">versão atual</span><br>30/12/2026 &mdash; A Bia e quem da equipe chegam ao máximo ganham uma estrela dourada na ficha. E os músicos sentados não flutuam mais acima das pernas.</li>
+          <li><b>v12.15.3</b><span class="cur">versão atual</span><br>30/12/2026 &mdash; A estrela de quem chegou ao máximo aparece também no menu da Equipe, na lojinha. E os três músicos de cordas agora aparecem sentados no banquinho.</li>
+          <li><b>v12.15.2</b><br>30/12/2026 &mdash; A Bia e quem da equipe chegam ao máximo ganham uma estrela dourada na ficha. E os músicos sentados não flutuam mais acima das pernas.</li>
           <li><b>v12.15.1</b><br>30/12/2026 &mdash; Os músicos sentados ganharam pernas, e as fichas da equipe agora contam as novidades aos poucos, sem adiantar o que vem.</li>
           <li><b>v12.15</b><br>30/12/2026 &mdash; A Bia volta ao centro do salão: anota, serve e cobra. A Cami cuida da casa, das entregas em duas mesas e, como gerente, leva a freguesia da porta até a mesa.</li>
           <li><b>v12.14.7</b><br>30/12/2026 &mdash; O último curso do Anselmo e o da Lia agora também aparecem na aba deles, e o nível do Anselmo mostra até onde ele vai em cada ponto.</li>
@@ -3053,7 +3054,7 @@ const HIST_NOMES = { bia:'Bia', tonhao:'Tonhão', dani:'Dani', joca:'Joca', cami
 const ATU_TXT = { procurando:'Procurando versão nova...', nova:'Tem versão nova: {v}! Seu jogo salvo continua.', igual:'Você já está na versão mais nova ({v}).', erro:'Sem internet agora. Tente de novo mais tarde.', atualizando:'Atualizando...' };
 function atuEstado(remota, atual){ if (typeof remota !== 'string' || !remota.trim()) return 'erro'; return remota.trim() === atual ? 'igual' : 'nova'; }
 const CAIXA_MAX = 14;                                 // livro-caixa (v7.2): quantos dias da carreira ficam guardados
-const VERSAO = 'v12.15.2';                                     // vai no resumo do Caixa
+const VERSAO = 'v12.15.3';                                     // vai no resumo do Caixa
 const DIVULGA_DIA = 4;                                // antes disso, o movimento é o da inauguração (sem custo); v9.0.2: dia 4, e o padrão é o boca a boca
 function divulgaAberta(n, sv){ return devLivre() || n >= DIVULGA_DIA && !(sv && sv.convDiv === 'pend'); }   // no modo dev, desde o dia 1; v9.0.3: no Modo História, só depois da conversa
 /* v9.6.4: a Efood (os entregadores) só abre depois da conversa dos entregadores, no Modo História; antes dela, nenhum tipo com `retira` vem na agenda */
@@ -10819,6 +10820,7 @@ const TRIO = [
   { x:83, look:{ skin:3, hair:4, hairC:'#8C8C8C', pants:'#1E1D21', kid:false, elder:true,  acc:null, glasses:true },  shirt:'#33262B', inst:'viola' },
   { x:122, look:{ skin:0, hair:6, hairC:'#7A2E1B', pants:'#1E1D21', kid:false, elder:false, acc:null, glasses:false }, shirt:'#1F3236', inst:'violoncelo' }
 ];
+const TRIO_BANCO = 19;   // v12.15.3: a meia largura do assento (o quadril tem 13)
 function drawNotas(ctx,x,y,tm,n){
   if (RM){ txt(ctx,'♪',x,y - 6,14,TE_OURO_CL,'center',FB); return; }   // com movimento reduzido, parada
   for (let i = 0; i < n; i++){ const p = (tm * 0.5 + i / n) % 1; ctx.globalAlpha = 1 - p; txt(ctx,i % 2 ? '♫' : '♪',x + Math.sin(p * 6 + i * 2) * 8 + (i - n / 2) * 10,y - p * 34,14,TE_OURO_CL,'center',FB); ctx.globalAlpha = 1; }
@@ -10847,8 +10849,8 @@ function drawTrio(ctx,g,tm){
     const x = 0, y = 0, bow = mv * Math.sin(tm * 3 + i * 1.3), fl = g.eggP ? g.eggP('trio') : 0, f2 = fl && !RM ? 2 : 1;   // v12.12.1: o floreio dos 5 toques (os três juntos)
     ctx.save(); ctx.translate(q.x,yb); ctx.scale(K,K);
     shadowEll(ctx,x,y,20,5,0.18);
-    ctx.strokeStyle = '#3B2416'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 9,y); ctx.lineTo(x - 6,y - 16); ctx.moveTo(x + 9,y); ctx.lineTo(x + 6,y - 16); ctx.stroke();
-    ell(ctx,x,y - 17,12,4); fs(ctx,'#6B452B',2);
+    ctx.strokeStyle = '#3B2416'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(x - 17,y); ctx.lineTo(x - 13,y - 16); ctx.moveTo(x + 17,y); ctx.lineTo(x + 13,y - 16); ctx.stroke();   // v12.15.3: o banquinho mais largo que o quadril, para lerem como sentados
+    ell(ctx,x,y - 17,TRIO_BANCO,5.5); fs(ctx,'#8A5A34',2);
     const cello = q.inst === 'violoncelo';
     drawPerson(ctx,q.look,x,y - 26,{ sit:true, shirt:q.shirt, mood:0, bob:mv * Math.sin(tm * 2 + i) * 0.8 * f2 });
     drawPernasBanco(ctx,q.look.pants,x,y - 27,y,cello ? 9 : 5,true);   // o tronco termina em y - 26
@@ -17870,7 +17872,8 @@ let mudarPede = false;   // o 1º toque em "Mudar" pede a confirmação
 function shopCartoes(grid, grupo){
   shopSecoesVis(grupo).forEach(id => {
     const sc = SHOP_SECOES[id], b = el('button', null); b.type = 'button'; b.setAttribute('data-sec', id);
-    b.appendChild(upgradeIcon(id === 'mudanca' ? iconeMudanca(game.proximoPonto) : sc.icon)); b.appendChild(el('b', null, sc.nome));   // v9.1: o ícone segue o ponto de destino (v10: e o Terraço)
+    b.appendChild(upgradeIcon(id === 'mudanca' ? iconeMudanca(game.proximoPonto) : sc.icon)); const nome = el('b', null, sc.nome); b.appendChild(nome);   // v9.1: o ícone segue o ponto de destino (v10: e o Terraço)
+    if (grupo.id === 'equipe' && fichaNoMax(id, game.manualReal)){ const e = el('span', 'estrela', ' ★'); e.setAttribute('role', 'img'); e.setAttribute('aria-label', 'No máximo'); nome.appendChild(e); }   // v12.15.3: a estrela também no cartão da Equipe
     if (id === 'manut'){   // v8.9.1: a cor segue o pior equipamento, com as faixas das barras
       const pior = Math.min.apply(null, MANUT.equip.map(q => game.manut[q.id]));
       if (pior < MANUT.vermelho){ b.classList.add('perigo'); b.setAttribute('aria-label', 'Manutenção: risco de quebra'); }

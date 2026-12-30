@@ -360,7 +360,8 @@ let mudarPede = false;   // o 1º toque em "Mudar" pede a confirmação
 function shopCartoes(grid, grupo){
   shopSecoesVis(grupo).forEach(id => {
     const sc = SHOP_SECOES[id], b = el('button', null); b.type = 'button'; b.setAttribute('data-sec', id);
-    b.appendChild(upgradeIcon(id === 'mudanca' ? iconeMudanca(game.proximoPonto) : sc.icon)); b.appendChild(el('b', null, sc.nome));   // v9.1: o ícone segue o ponto de destino (v10: e o Terraço)
+    b.appendChild(upgradeIcon(id === 'mudanca' ? iconeMudanca(game.proximoPonto) : sc.icon)); const nome = el('b', null, sc.nome); b.appendChild(nome);   // v9.1: o ícone segue o ponto de destino (v10: e o Terraço)
+    if (grupo.id === 'equipe' && fichaNoMax(id, game.manualReal)){ const e = el('span', 'estrela', ' ★'); e.setAttribute('role', 'img'); e.setAttribute('aria-label', 'No máximo'); nome.appendChild(e); }   // v12.15.3: a estrela também no cartão da Equipe
     if (id === 'manut'){   // v8.9.1: a cor segue o pior equipamento, com as faixas das barras
       const pior = Math.min.apply(null, MANUT.equip.map(q => game.manut[q.id]));
       if (pior < MANUT.vermelho){ b.classList.add('perigo'); b.setAttribute('aria-label', 'Manutenção: risco de quebra'); }

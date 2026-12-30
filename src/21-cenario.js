@@ -735,6 +735,7 @@ const TRIO = [
   { x:83, look:{ skin:3, hair:4, hairC:'#8C8C8C', pants:'#1E1D21', kid:false, elder:true,  acc:null, glasses:true },  shirt:'#33262B', inst:'viola' },
   { x:122, look:{ skin:0, hair:6, hairC:'#7A2E1B', pants:'#1E1D21', kid:false, elder:false, acc:null, glasses:false }, shirt:'#1F3236', inst:'violoncelo' }
 ];
+const TRIO_BANCO = 19;   // v12.15.3: a meia largura do assento (o quadril tem 13)
 function drawNotas(ctx,x,y,tm,n){
   if (RM){ txt(ctx,'♪',x,y - 6,14,TE_OURO_CL,'center',FB); return; }   // com movimento reduzido, parada
   for (let i = 0; i < n; i++){ const p = (tm * 0.5 + i / n) % 1; ctx.globalAlpha = 1 - p; txt(ctx,i % 2 ? '♫' : '♪',x + Math.sin(p * 6 + i * 2) * 8 + (i - n / 2) * 10,y - p * 34,14,TE_OURO_CL,'center',FB); ctx.globalAlpha = 1; }
@@ -763,8 +764,8 @@ function drawTrio(ctx,g,tm){
     const x = 0, y = 0, bow = mv * Math.sin(tm * 3 + i * 1.3), fl = g.eggP ? g.eggP('trio') : 0, f2 = fl && !RM ? 2 : 1;   // v12.12.1: o floreio dos 5 toques (os três juntos)
     ctx.save(); ctx.translate(q.x,yb); ctx.scale(K,K);
     shadowEll(ctx,x,y,20,5,0.18);
-    ctx.strokeStyle = '#3B2416'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 9,y); ctx.lineTo(x - 6,y - 16); ctx.moveTo(x + 9,y); ctx.lineTo(x + 6,y - 16); ctx.stroke();
-    ell(ctx,x,y - 17,12,4); fs(ctx,'#6B452B',2);
+    ctx.strokeStyle = '#3B2416'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(x - 17,y); ctx.lineTo(x - 13,y - 16); ctx.moveTo(x + 17,y); ctx.lineTo(x + 13,y - 16); ctx.stroke();   // v12.15.3: o banquinho mais largo que o quadril, para lerem como sentados
+    ell(ctx,x,y - 17,TRIO_BANCO,5.5); fs(ctx,'#8A5A34',2);
     const cello = q.inst === 'violoncelo';
     drawPerson(ctx,q.look,x,y - 26,{ sit:true, shirt:q.shirt, mood:0, bob:mv * Math.sin(tm * 2 + i) * 0.8 * f2 });
     drawPernasBanco(ctx,q.look.pants,x,y - 27,y,cello ? 9 : 5,true);   // o tronco termina em y - 26
